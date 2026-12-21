@@ -8,6 +8,12 @@ const origin = 'http://localhost'
 const root = path.resolve(__dirname, '../dist')
 
 async function check(page, width) {
+  await page.route('**/assets/index-*.js', route => route.abort(), { times: 1 })
+  const direct = origin + '/kasa/#/?secteur=paris-11e'
+  await page.goto(direct)
+  await page.getByRole('button', { name: 'Recharger la page' }).click()
+  await page.locator('.area-select').waitFor()
+  assert.equal(page.url(), direct)
   await page.goto(origin + '/kasa/')
   const skip = page.locator('.skip-link')
   await skip.waitFor({ state: 'attached' })
