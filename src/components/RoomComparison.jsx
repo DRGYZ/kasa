@@ -47,13 +47,13 @@ export default function RoomComparison({ listings }) {
                 <span className="comparison__number">{position + 1}</span>
                 <strong>{item.title}</strong>
                 {src ? (
-                  <Link id={"room-" + item.id} to={housingLink(item.id, index)}
+                  <Link className="room-views__link" id={"room-" + item.id} to={housingLink(item.id, index)}
                     state={{ catalogueSearch: search, originId: "room-" + item.id, room: active.room.label }}>
                     <span className="room-views__photo">
                       <ListingImage key={src} src={src} alt={photoCaption(src)} showCaptionOnError />
                     </span>
                     <span className="visually-hidden">{item.title} · </span>
-                    Voir la photo {index + 1} <span aria-hidden="true">→</span>
+                    <span className="room-views__action">Voir la photo {index + 1} <span aria-hidden="true">→</span></span>
                   </Link>
                 ) : <p>Aucune vue de cette pièce.</p>}
               </div>
