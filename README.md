@@ -56,3 +56,5 @@ Le nombre à côté de chaque équipement indique combien de logements affichés
 Le lien « Voir le comparatif » permet de revenir à la sélection depuis une carte. Quand les trois places sont prises, les autres cartes proposent ce lien pour libérer une place. Au retour d’une fiche, le focus rejoint le titre du logement dans la grille ou le comparatif d’origine.
 
 Dans la galerie, Tab rejoint la photo sélectionnée. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.
+
+À partir de deux annonces, « Imprimer le comparatif » prépare uniquement la sélection, avec les secteurs, notes, équipements communs et différences. Les numéros relient chaque colonne à son logement.

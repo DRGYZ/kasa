@@ -62,7 +62,10 @@ export default function Comparison({ listings, onRemove }) {
               </tbody>
             </table>
           </div>
-          <p>Copiez l’adresse de cette page pour partager le comparatif et les filtres.</p>
+          <p className="comparison__share">Copiez l’adresse de cette page pour partager le comparatif et les filtres.</p>
+          <button type="button" className="comparison__print" onClick={() => window.print()}>
+            Imprimer le comparatif
+          </button>
         </>
       )}
     </section>
