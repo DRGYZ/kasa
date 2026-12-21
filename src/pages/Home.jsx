@@ -1,14 +1,14 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useLayoutEffect, useRef } from "react"
 import { readSelection, withSelection } from "../utils/comparison"
 import { alternatives } from "../utils/alternatives"
-import { amenityOptions } from "../utils/amenities"
+import EquipmentFilters from "../components/EquipmentFilters"
 import Comparison from "../components/Comparison"
 import { useSearchParams } from "react-router-dom"
 import Banner from "../components/Banner"
 import HousingCard from "../components/HousingCard"
 import logements from "../data/logements.json"
 import { matchesSectorFilter } from "../utils/location"
-import { areas, catalogueResults, equipmentByListing, FILTER_DEFS } from "../utils/catalogue"
+import { areas, catalogueResults, FILTER_DEFS } from "../utils/catalogue"
 
 export default function Home({ photos, onPhoto }) {
   const [params, setParams] = useSearchParams()
@@ -58,7 +58,6 @@ export default function Home({ photos, onPhoto }) {
   const { activeFilter, topRated, selected, matching, ratedCount, filteredListings, invalidFilters } = catalogueResults(params)
   const requested = params.getAll("comparer").length
   const partial = requested !== comparison.length
-  const [showEquipment, setShowEquipment] = useState(selected.length > 0)
 
   function recoverFilters(sector, amenities, rating = topRated) {
     changeFilters(sector, amenities, rating)
@@ -136,38 +135,10 @@ export default function Home({ photos, onPhoto }) {
         </p>
       </div>
 
-      <div className="amenities" role="group" aria-label="Équipements indispensables">
-        <button type="button" className="equipment-toggle" aria-expanded={showEquipment}
-          aria-controls="equipment-options" onClick={() => setShowEquipment(open => !open)}>
-          <span>
-            Équipements{selected.length > 0 && ` (${selected.length})`}
-            {!showEquipment && selected.length > 0 && (
-              <small>{selected.map(option => option.label).join(" · ")}</small>
-            )}
-          </span>
-          <span aria-hidden="true">{showEquipment ? "−" : "+"}</span>
-        </button>
-        <strong>Équipements</strong>
-        <div id="equipment-options">
-          {amenityOptions.map((option) => (
-            <label key={option.id}>
-              <input
-                type="checkbox"
-                checked={selected.includes(option)}
-                onChange={(event) => changeFilters(activeFilter, event.target.checked
-                  ? [...selected, option]
-                  : selected.filter((item) => item !== option))}
-              />
-              {option.label}
-              <span className="filter-pill__count">
-                {filteredListings.filter(item => equipmentByListing.get(item).has(option.label)).length}
-              </span>
-            </label>
-          ))}
-        </div>
-        <button type="button" className="filter-pill" disabled={!topRated && !selected.length && activeFilter === "all"}
-          onClick={() => recoverFilters("all", [], false)}>Réinitialiser</button>
-      </div>
+      <EquipmentFilters selected={selected} listings={filteredListings}
+        onChange={options => changeFilters(activeFilter, options)}
+        filtered={topRated || selected.length > 0 || activeFilter !== "all"}
+        onReset={() => recoverFilters("all", [], false)} />
 
       {comparison.length > 0 && (
         <button type="button" className="jump-results" onClick={() => {

@@ -104,7 +104,7 @@ describe("Page d'accueil et comparaison", () => {
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(
       wifi.filter(({ equipments }) => equipments.includes("Parking")).length,
     )
-    act(() => findButtonByText(".amenities .filter-pill", "Réinitialiser").click())
+    act(() => findButtonByText(".amenities > .filter-pill", "Réinitialiser").click())
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(logements.length)
   })
 
@@ -153,7 +153,7 @@ describe("Page d'accueil et comparaison", () => {
     expect(matches()).toEqual(["Correspond à vos filtres", "Hors résultats · autre secteur · note inférieure à 5/5"])
     act(() => container.querySelectorAll(".amenities input")[1].click())
     expect(matches()[0]).toBe("Hors résultats · sans mention de Parking")
-    act(() => container.querySelector(".amenities .filter-pill").click())
+    act(() => container.querySelector(".amenities > .filter-pill").click())
     expect(matches()).toEqual([])
     expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
   })

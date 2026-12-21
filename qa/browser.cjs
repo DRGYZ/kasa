@@ -230,7 +230,7 @@ async function check(page, width) {
   }
   await remove.click()
   await page.locator('.compare-toggle:focus').waitFor()
-  await page.locator('.amenities .filter-pill').click()
+  await page.locator('.amenities > .filter-pill').click()
   await page.locator('.filter-meta:focus').waitFor()
   assert.match(await page.title(), /Catalogue/)
 
@@ -266,7 +266,7 @@ async function check(page, width) {
   await page.locator('#comparison article a:focus').waitFor()
   assert.equal(await page.locator('#comparison article').count(), 2)
 
-  await page.locator('.amenities .filter-pill').click()
+  await page.locator('.amenities > .filter-pill').click()
   await page.locator('.compare-toggle[aria-pressed=false]').first().click()
   await page.locator('#comparison article').nth(2).waitFor()
   const full = page.url()
@@ -346,6 +346,19 @@ async function check(page, width) {
   await page.locator('.detail-crumb').waitFor()
   assert.equal(await nearby.count(), 0)
 
+  await page.goto(origin + '/kasa/#/?equipement=baignoire')
+  const more = page.locator('.more-amenities summary')
+  await more.waitFor()
+  assert.match(await more.innerText(), /Baignoire/)
+  assert.equal(await page.locator('.dir-a-card').count(), 1)
+  await page.locator('#listing-cb02d69b').waitFor()
+  await more.press('Enter')
+  await page.getByRole('checkbox', { name: /Baignoire/ }).click()
+  await page.locator('.more-amenities input:checked').waitFor({ state: 'detached' })
+  await page.getByRole('button', { name: /Replier la liste · 20 logements/ }).click()
+  await page.locator('.more-amenities summary:focus').waitFor()
+  await page.waitForURL(url => !url.hash.includes('equipement='))
+  assert.equal(await page.locator('.dir-a-card').count(), 20)
   await page.goto(address + '?photo=3')
   await page.reload()
   await page.locator('.detail-comparison').click()

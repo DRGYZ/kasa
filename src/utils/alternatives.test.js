@@ -1,11 +1,11 @@
 import { expect, it } from "vitest"
 import listings from "../data/logements.json"
-import { catalogueResults } from "./catalogue"
+import { catalogueResults, moreAmenities } from "./catalogue"
 import { alternatives } from "./alternatives"
 import { amenitiesOf, amenityOptions } from "./amenities"
 import { areaOptions, matchesSectorFilter } from "./location"
 
-it("vérifie les compromis et leurs compteurs pour toutes les recherches possibles", () => {
+it("vérifie les compromis et leurs compteurs pour les cinq filtres principaux", () => {
   const searches = []
   for (const sector of ["all", "rive-droite", "rive-gauche", "grand-paris", ...areaOptions(listings).map(area => area.id)]) {
     for (const topRated of [true, false]) {
@@ -52,4 +52,20 @@ it("conserve les anciens liens tout en distinguant Paris et les autres localité
   expect(areaOptions(outside)).toContainEqual({ id: "ecouen", label: "Écouen" })
   expect(outside.filter(item => matchesSectorFilter(item, "ecouen"))).toHaveLength(1)
   expect(matchesSectorFilter({ location: "Île-de-France - Paris 12e" }, "grand-paris")).toBe(false)
+})
+
+it("retrouve chaque équipement du catalogue et ses combinaisons par paire", () => {
+  const options = [...amenityOptions, ...moreAmenities]
+  expect(new Set(options.map(item => item.id)).size).toBe(options.length)
+  expect(new Set(options.map(item => item.label))).toEqual(new Set(listings.flatMap(item => [...amenitiesOf(item)])))
+  for (const [index, first] of options.entries()) {
+    for (const second of [null, ...options.slice(index + 1)]) {
+      const pair = second ? [first, second] : [first]
+      const params = new URLSearchParams(pair.map(option => ["equipement", option.id]))
+      const result = catalogueResults(params)
+      expect(result.invalidFilters).toBe(false)
+      expect(result.filteredListings).toEqual(listings.filter(listing =>
+        pair.every(option => amenitiesOf(listing).has(option.label))))
+    }
+  }
 })
