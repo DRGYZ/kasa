@@ -31,6 +31,8 @@ Le lien « Voir le comparatif » permet de revenir à la sélection depuis une c
 
 À partir de deux annonces, « Imprimer le comparatif » prépare uniquement la sélection, avec les secteurs, notes, équipements communs et différences. Les numéros relient chaque colonne à son logement.
 
+Sur petit écran, ouvrez « Équipements » pour choisir vos critères. Une recherche partagée qui contient des équipements les affiche directement.
+
 ## Partager une recherche
 
 Pour cibler un lieu précis, sélectionnez un arrondissement ou une commune. Ce choix remplace le grand secteur et conserve la note, les équipements et le comparatif. Par exemple, `#/?secteur=paris-11e` retrouve les trois annonces du 11e. Le menu indique les résultats disponibles dans chaque lieu.

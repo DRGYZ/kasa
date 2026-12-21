@@ -61,7 +61,7 @@ describe("Page d'accueil et comparaison", () => {
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(
       wifi.filter(({ equipments }) => equipments.includes("Parking")).length,
     )
-    act(() => findButtonByText(".amenities button", "Réinitialiser").click())
+    act(() => findButtonByText(".amenities .filter-pill", "Réinitialiser").click())
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(logements.length)
   })
 

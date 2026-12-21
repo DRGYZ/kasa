@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { readSelection, withSelection } from "../utils/comparison"
 import { alternatives } from "../utils/alternatives"
 import { amenityOptions, amenitiesOf } from "../utils/amenities"
@@ -48,6 +49,7 @@ export default function Home({ photos, onPhoto }) {
   const activeFilter = scopes.find(({ id }) => id === params.get("secteur"))?.id ?? "all"
   const topRated = params.get("note") === "5" || params.get("secteur") === "top-rated"
   const selected = amenityOptions.filter(({ id }) => params.getAll("equipement").includes(id))
+  const [showEquipment, setShowEquipment] = useState(selected.length > 0)
   const equipped = logements.filter((item) =>
     selected.every(({ label }) => equipmentByListing.get(item).has(label)),
   )
@@ -75,9 +77,9 @@ export default function Home({ photos, onPhoto }) {
     <main className="home">
       <Banner
         className="banner--home"
-        eyebrow="Sélection architecturale · Paris"
+        eyebrow={`Île-de-France · ${logements.length} annonces`}
         title="Chez vous, partout et ailleurs"
-        subtitle="Comparez jusqu’à trois logements parmi 20 annonces fictives en Île-de-France."
+        subtitle="Comparez trois logements fictifs."
       />
 
       <div className="filter-bar">
@@ -119,22 +121,29 @@ export default function Home({ photos, onPhoto }) {
       </div>
 
       <div className="amenities" role="group" aria-label="Équipements indispensables">
+        <button type="button" className="equipment-toggle" aria-expanded={showEquipment}
+          aria-controls="equipment-options" onClick={() => setShowEquipment(open => !open)}>
+          Équipements{selected.length > 0 && ` (${selected.length})`}
+          <span aria-hidden="true">{showEquipment ? "−" : "+"}</span>
+        </button>
         <strong>Équipements</strong>
-        {amenityOptions.map((option) => (
-          <label key={option.id}>
-            <input
-              type="checkbox"
-              checked={selected.includes(option)}
-              onChange={(event) => changeFilters(activeFilter, event.target.checked
-                ? [...selected, option]
-                : selected.filter((item) => item !== option))}
-            />
-            {option.label}
-            <span className="filter-pill__count">
-              {filteredListings.filter(item => equipmentByListing.get(item).has(option.label)).length}
-            </span>
-          </label>
-        ))}
+        <div id="equipment-options">
+          {amenityOptions.map((option) => (
+            <label key={option.id}>
+              <input
+                type="checkbox"
+                checked={selected.includes(option)}
+                onChange={(event) => changeFilters(activeFilter, event.target.checked
+                  ? [...selected, option]
+                  : selected.filter((item) => item !== option))}
+              />
+              {option.label}
+              <span className="filter-pill__count">
+                {filteredListings.filter(item => equipmentByListing.get(item).has(option.label)).length}
+              </span>
+            </label>
+          ))}
+        </div>
         <button type="button" className="filter-pill" disabled={!topRated && !selected.length && activeFilter === "all"}
           onClick={() => recoverFilters("all", [], false)}>Réinitialiser</button>
       </div>

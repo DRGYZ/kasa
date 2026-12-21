@@ -29,6 +29,10 @@ async function check(page, width) {
   assert.equal(await last.locator('img').count(), 0)
   await last.scrollIntoViewIfNeeded()
   await last.locator('.triptych__lead img').waitFor()
+  if (width === 320) {
+    assert(await page.locator('.amenities input').first().isHidden())
+    await page.locator('.equipment-toggle').click()
+  }
   await page.locator('.amenities input').first().click()
   await page.waitForSelector('.amenities input:checked')
   for (const index of [0, 1, 2]) {
@@ -120,7 +124,7 @@ async function check(page, width) {
   }
   await remove.click()
   await page.locator('.compare-toggle:focus').waitFor()
-  await page.locator('.amenities button').click()
+  await page.locator('.amenities .filter-pill').click()
   await page.locator('.filter-meta:focus').waitFor()
   assert.match(await page.title(), /Catalogue/)
 
@@ -150,7 +154,7 @@ async function check(page, width) {
   await page.locator('#comparison article a:focus').waitFor()
   assert.equal(await page.locator('#comparison article').count(), 2)
 
-  await page.locator('.amenities button').click()
+  await page.locator('.amenities .filter-pill').click()
   await page.locator('.compare-toggle[aria-pressed=false]').first().click()
   await page.locator('#comparison article').nth(2).waitFor()
   const full = page.url()
@@ -171,6 +175,7 @@ async function checkTouch(page) {
   const compare = page.locator('.compare-toggle').first()
   await compare.waitFor()
   assert((await compare.boundingBox()).height >= 44)
+  assert((await page.locator('.dir-a-card').first().boundingBox()).y < 600)
   await compare.tap()
   await page.locator('.card-cta').first().tap()
   const second = page.locator('.stage-a__thumb').nth(1)
