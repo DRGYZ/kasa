@@ -78,6 +78,13 @@ async function check(page, width) {
   await page.reload()
   const comparison = page.locator('.comparison__scroll')
   await comparison.waitFor()
+  await page.locator('.jump-results').press('Enter')
+  await page.locator('.home__grid:focus').waitFor()
+  await page.waitForFunction(() => {
+    const rect = document.querySelector('.dir-a-card').getBoundingClientRect()
+    return rect.top >= 0 && rect.top < innerHeight / 2
+  })
+  await page.locator('.dir-a-card .card__img').first().waitFor()
   const equipmentTable = comparison.getByRole('table', { name: 'Équipements qui varient entre les logements' })
   assert(await equipmentTable.getByRole('cell', { name: 'Non indiqué', exact: true }).count() > 0)
   assert(await equipmentTable.getByRole('cell', { name: 'Oui', exact: true }).count() > 0)
@@ -218,6 +225,8 @@ async function check(page, width) {
   const removeDesk = page.getByRole('button', { name: 'Retirer Bureau · 1 logement' })
   await removeDesk.waitFor()
   assert.match(await page.locator('.comparison__match').innerText(), /Hors résultats.*Bureau/)
+  await page.getByRole('button', { name: 'Voir les recherches proches' }).press('Enter')
+  await page.locator('.no-matches:focus').waitFor()
   await audit(page, 'Aucun résultat')
   await removeDesk.click()
   await page.locator('.filter-meta:focus').filter({ hasText: '1 logement affiché' }).waitFor()

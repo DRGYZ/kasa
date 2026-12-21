@@ -16,6 +16,7 @@ export default function Home({ photos, onPhoto }) {
 
   // Adding a second listing inserts the full table above the cards. Keep
   // the pressed button in place without moving visitors using the table.
+  const results = useRef(null)
   const anchor = useRef(null)
   useLayoutEffect(() => {
     const saved = anchor.current
@@ -163,11 +164,21 @@ export default function Home({ photos, onPhoto }) {
           onClick={() => recoverFilters("all", [], false)}>Réinitialiser</button>
       </div>
 
+      {comparison.length > 0 && (
+        <button type="button" className="jump-results" onClick={() => {
+          results.current.focus({ preventScroll: true })
+          results.current.scrollIntoView({ block: "start" })
+        }}>
+          {filteredListings.length ? "Passer le comparatif et voir les annonces" : "Voir les recherches proches"}
+          <span aria-hidden="true"> ↓</span>
+        </button>
+      )}
+
       <Comparison photos={photos} listings={comparison} onRemove={removeListing}
         sector={activeFilter} selected={selected} topRated={topRated} />
 
       {!filteredListings.length && (
-        <div className="no-matches">
+        <div className="no-matches" role="region" aria-label="Recherches proches" ref={results} tabIndex={-1}>
           <p>Aucun logement ne réunit ces critères. Essayez une recherche proche.</p>
           {alternatives(logements, activeFilter, selected, topRated).map(option => (
             <button key={option.label} className="filter-pill" type="button"
@@ -177,7 +188,8 @@ export default function Home({ photos, onPhoto }) {
           ))}
         </div>
       )}
-      <section className="home__grid" aria-label="Annonces Kasa">
+      <section className="home__grid" aria-label="Annonces Kasa" tabIndex={-1}
+        ref={filteredListings.length ? results : null}>
         {filteredListings.map((item, index) => (
           <HousingCard
             key={item.id}
