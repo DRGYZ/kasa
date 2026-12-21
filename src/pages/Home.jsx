@@ -106,9 +106,9 @@ export default function Home({ photos, onPhoto }) {
     <main className="home">
       <Banner
         className="banner--home"
-        eyebrow={`Île-de-France · ${logements.length} annonces`}
+        eyebrow={`${logements.length} annonces fictives`}
         title="Chez vous, partout et ailleurs"
-        subtitle="Comparez trois logements fictifs."
+        subtitle="Jusqu’à 3 logements à comparer."
       />
 
       {(invalidFilters || partial) && (

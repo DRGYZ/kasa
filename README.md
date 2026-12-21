@@ -4,6 +4,8 @@ Catalogue de locations réalisé pour le parcours Développeur d’application J
 
 [Voir la démo](https://drgyz.github.io/kasa/) · [Guide détaillé](docs/guide.md) · [Tests navigateur](qa/README.md)
 
+![Filtres de recherche et galeries de deux logements parisiens](docs/screenshots/accueil.jpg)
+
 ## Démarrer
 
 Depuis la racine du dépôt, utilisez Node.js 24 et npm.

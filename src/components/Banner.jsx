@@ -4,7 +4,7 @@ export default function Banner({
   title,
   subtitle = "",
   eyebrow = "",
-  image = "banner",
+  image,
   className = "",
 }) {
   const imageUrl = (width) => assetPath(`images/${image}-${width}.webp`)
@@ -19,7 +19,7 @@ export default function Banner({
           {subtitle ? <p className="banner__sub">{subtitle}</p> : null}
         </div>
       ) : null}
-      <picture className="banner__media">
+      {image && <picture className="banner__media">
         <img
           src={imageUrl(800)}
           srcSet={[400, 800, 1600].map(width => `${imageUrl(width)} ${width}w`).join(", ")}
@@ -29,7 +29,7 @@ export default function Banner({
           onLoad={event => { event.currentTarget.hidden = false }}
           fetchPriority="high"
         />
-      </picture>
+      </picture>}
     </section>
   )
 }
