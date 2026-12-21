@@ -93,6 +93,15 @@ async function check(page, width) {
   await page.locator('.filter-meta:focus').waitFor()
   assert.match(await page.title(), /Catalogue/)
 
+  const area = page.getByLabel('Arrondissement ou commune')
+  await area.selectOption('paris-11e')
+  await page.locator('.filter-meta').filter({ hasText: '3 logements affichés' }).waitFor()
+  await page.reload()
+  assert.equal(await area.inputValue(), 'paris-11e')
+  assert.equal(await page.locator('.dir-a-card').count(), 3)
+  await area.selectOption('arnouville')
+  await page.locator('.filter-meta').filter({ hasText: '2 logements affichés' }).waitFor()
+
   const kept = '?secteur=rive-gauche&note=5&equipement=wifi&equipement=parking&equipement=lift&equipement=washer'
   await page.goto(origin + '/kasa/#/' + kept + '&equipement=desk&comparer=c67ab8a7')
   await page.getByRole('button', { name: 'Retirer Bureau · 1 logement' }).click()

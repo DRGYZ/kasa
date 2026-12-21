@@ -24,6 +24,17 @@ export function parseLocation(location = "") {
   }
 }
 
+export function areaOptions(listings) {
+  const areas = new Set(listings.map(item => parseLocation(item.location).area).filter(Boolean))
+  return [...areas]
+    .sort((a, b) => a.localeCompare(b, "fr", { numeric: true }))
+    .map(label => ({ id: areaId(label), label }))
+}
+
+function areaId(area) {
+  return area.toLowerCase().normalize("NFD").replace(/\p{Mark}/gu, "").replaceAll(" ", "-")
+}
+
 export function matchesSectorFilter(item, filterId) {
   const { area } = parseLocation(item.location)
   if (filterId === "rive-droite") return RIVE_DROITE.has(area)
@@ -31,5 +42,5 @@ export function matchesSectorFilter(item, filterId) {
   if (filterId === "grand-paris") {
     return Boolean(area) && !RIVE_DROITE.has(area) && !RIVE_GAUCHE.has(area)
   }
-  return true
+  return filterId === "all" || Boolean(area && areaId(area) === filterId)
 }

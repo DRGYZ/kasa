@@ -38,6 +38,18 @@ function findButtonByText(selector, label) {
 }
 
 describe("Page d'accueil et comparaison", () => {
+  it("respecte le lieu exact et revient au secteur sans perdre la comparaison", async () => {
+    await visit("/?secteur=la-defense&comparer=c67ab8a7")
+    const select = container.querySelector(".area-select")
+    expect(select.value).toBe("la-defense")
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(1)
+    expect(container.querySelector(".dir-a-card__title").textContent).toContain("la Défense")
+    act(() => findButtonByText(".filter-pill", "Paris Rive Droite").click())
+    expect(select.value).toBe("all")
+    expect(location.hash).toContain("secteur=rive-droite")
+    expect(location.hash).toContain("comparer=c67ab8a7")
+  })
+
   it("restaure les équipements du lien et combine les deux orthographes du Wi-Fi", async () => {
     await visit("/?equipement=wifi")
     const wifi = logements.filter(({ equipments }) =>

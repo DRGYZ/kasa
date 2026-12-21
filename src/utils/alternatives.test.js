@@ -2,11 +2,11 @@ import { expect, it } from "vitest"
 import listings from "../data/logements.json"
 import { alternatives } from "./alternatives"
 import { amenitiesOf, amenityOptions } from "./amenities"
-import { matchesSectorFilter } from "./location"
+import { areaOptions, matchesSectorFilter } from "./location"
 
 it("vérifie les compromis et leurs compteurs pour toutes les recherches possibles", () => {
   const searches = []
-  for (const sector of ["all", "rive-droite", "rive-gauche", "grand-paris"]) {
+  for (const sector of ["all", "rive-droite", "rive-gauche", "grand-paris", ...areaOptions(listings).map(area => area.id)]) {
     for (const topRated of [true, false]) {
       for (let mask = 0; mask < 2 ** amenityOptions.length; mask++) {
         const amenities = amenityOptions.filter((_, bit) => mask & (1 << bit))

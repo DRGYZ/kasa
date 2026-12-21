@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom"
 import Banner from "../components/Banner"
 import HousingCard from "../components/HousingCard"
 import logements from "../data/logements.json"
-import { matchesSectorFilter } from "../utils/location"
+import { areaOptions, matchesSectorFilter } from "../utils/location"
 
 const FILTER_DEFS = [
   { id: "all", label: "Tous" },
@@ -14,6 +14,8 @@ const FILTER_DEFS = [
   { id: "grand-paris", label: "Grand Paris" },
 ]
 
+const areas = areaOptions(logements)
+const scopes = [...FILTER_DEFS, ...areas]
 const equipmentByListing = new Map(logements.map(item => [item, amenitiesOf(item)]))
 
 export default function Home() {
@@ -43,12 +45,12 @@ export default function Home() {
     toggleListing(item)
     if (comparison.length > 1) viewComparison()
     else {
-      const target = document.getElementById(`compare-${item.id}`) ?? document.querySelector(".filter-pill[aria-pressed=true]")
+      const target = document.getElementById(`compare-${item.id}`) ?? document.querySelector(".filter-pill[aria-pressed=true]") ?? document.querySelector(".area-select")
       target.focus()
     }
   }
 
-  const activeFilter = FILTER_DEFS.find(({ id }) => id === params.get("secteur"))?.id ?? "all"
+  const activeFilter = scopes.find(({ id }) => id === params.get("secteur"))?.id ?? "all"
   const topRated = params.get("note") === "5" || params.get("secteur") === "top-rated"
   const selected = amenityOptions.filter(({ id }) => params.getAll("equipement").includes(id))
   const equipped = logements.filter((item) =>
@@ -99,6 +101,19 @@ export default function Home() {
           ))}
         </div>
 
+        <select
+          className="area-select"
+          aria-label="Arrondissement ou commune"
+          value={areas.some(area => area.id === activeFilter) ? activeFilter : "all"}
+          onChange={event => changeFilters(event.target.value, selected)}
+        >
+          <option value="all">Arrondissement ou commune</option>
+          {areas.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label} ({matching.filter(item => matchesSectorFilter(item, id)).length})
+            </option>
+          ))}
+        </select>
         <button type="button" className="filter-pill rating-filter" aria-pressed={topRated}
           onClick={() => changeFilters(activeFilter, selected, !topRated)}>
           Note 5/5 <span className="filter-pill__count">{ratedCount}</span>
