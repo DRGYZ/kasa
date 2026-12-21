@@ -148,6 +148,20 @@ describe("Page d'accueil et comparaison", () => {
 })
 
 describe("Fiche logement", () => {
+  it("réessaie uniquement la photo indisponible sans changer la sélection", async () => {
+    const listing = logements.find(item => item.pictures.length >= 2)
+    const address = `/housing/${listing.id}?photo=2`
+    await visit(address)
+    const photo = container.querySelector(".slideshow__img")
+    act(() => photo.dispatchEvent(new Event("error")))
+    expect(photo.alt).toContain("Photo indisponible")
+    act(() => container.querySelector(".gallery-retry").click())
+    expect(photo.getAttribute("src")).toBe(listing.pictures[1])
+    expect(document.activeElement).toBe(photo)
+    expect(container.querySelector(".gallery-retry")).toBeNull()
+    expect(location.hash).toBe("#" + address)
+  })
+
   it("retire les panneaux repliés de la navigation", async () => {
     await visit(`/housing/${logements[0].id}`)
     const button = container.querySelector(".collapse__header")

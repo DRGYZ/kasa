@@ -71,6 +71,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
       >
         <ListingImage
           className="slideshow__img"
+          retryable
           src={pictures[currentIndex]}
           alt={`${title} - ${currentIndex + 1}`}
         />

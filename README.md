@@ -36,7 +36,7 @@ Les équipements cochés sont tous requis. Les compteurs de secteur suivent les 
 
 Le comparateur garde jusqu’à trois annonces dans le lien, même lorsqu’un filtre masque une carte. Les équipements communs sont regroupés. Le tableau distingue les équipements annoncés de ceux qui ne sont pas renseignés.
 
-Une miniature choisie sur la carte reste sélectionnée à l’ouverture de la fiche. Copiez le lien de la fiche pour partager la photo visible (`?photo=2`, par exemple). Le lien « Retour aux annonces » retrouve les filtres et le comparatif de la visite.
+Si une photo de la galerie est indisponible, « Recharger la photo » réessaie sans quitter la fiche ni changer de position. Une miniature choisie sur la carte reste sélectionnée à l’ouverture de la fiche. Copiez le lien de la fiche pour partager la photo visible (`?photo=2`, par exemple). Le lien « Retour aux annonces » retrouve les filtres et le comparatif de la visite.
 
 ## Parcours navigateur facultatif
 
@@ -68,3 +68,5 @@ Le lien « Voir le comparatif » permet de revenir à la sélection depuis une c
 Dans la galerie, Tab rejoint la photo sélectionnée. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.
 
 À partir de deux annonces, « Imprimer le comparatif » prépare uniquement la sélection, avec les secteurs, notes, équipements communs et différences. Les numéros relient chaque colonne à son logement.
+
+Les polices variables Plus Jakarta Sans, JetBrains Mono proviennent de Fontsource 5.3.1 (sous-ensemble latin). Les fichiers WOFF2 et leurs licences SIL OFL 1.1 sont dans `public/fonts/`. Le navigateur charge les polices depuis le site.
