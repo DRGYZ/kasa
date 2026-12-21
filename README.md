@@ -27,6 +27,8 @@ Ajoutez `#/?comparer=c67ab8a7&comparer=b9123946` à l’adresse de départ. Les 
 
 Depuis une fiche, « Ajouter au comparatif » retrouve vos filtres et place le focus sur le logement ajouté. Si vous avez déjà trois choix, vous pouvez consulter la sélection intacte ou choisir précisément l’annonce à remplacer. La nouvelle fiche prend sa place et conserve la photo affichée. Le bouton Précédent du navigateur permet de retrouver la fiche avec le comparatif précédent.
 
+Les nombres indiquent le résultat de chaque changement. Sur une note ou un équipement déjà sélectionné, la flèche indique combien de logements seraient affichés si vous retiriez seulement ce critère.
+
 Avec une sélection active, le bouton sous les filtres permet de passer directement aux annonces ou aux recherches proches si aucun logement ne correspond. Le comparatif conserve les choix.
 
 Sur un lien de comparaison, les photos des annonces situées sous le tableau attendent que les cartes approchent de l’écran. La grille sans sélection continue à charger ses deux premières cartes immédiatement.

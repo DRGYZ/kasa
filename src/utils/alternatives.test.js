@@ -18,7 +18,17 @@ it("vérifie les compromis et leurs compteurs pour les cinq filtres principaux",
         const params = new URLSearchParams({ secteur: sector })
         if (topRated) params.set("note", "5")
         for (const { id } of amenities) params.append("equipement", id)
-        expect(catalogueResults(params).filteredListings).toEqual(results)
+        const view = catalogueResults(params)
+        expect(view.filteredListings).toEqual(results)
+        const toggled = new URLSearchParams(params)
+        if (topRated) toggled.delete("note")
+        else toggled.set("note", "5")
+        expect(view.ratedCount).toBe(catalogueResults(toggled).filteredListings.length)
+        for (const option of amenities) {
+          const fewer = new URLSearchParams(params)
+          fewer.delete("equipement", option.id)
+          expect(view.countsWithout.get(option)).toBe(catalogueResults(fewer).filteredListings.length)
+        }
         const count = results.length
         const size = amenities.length + Number(sector !== "all") + Number(topRated)
         searches.push({ sector, topRated, amenities, count, size })

@@ -2,22 +2,25 @@ import { useState } from "react"
 import { amenityOptions } from "../utils/amenities"
 import { equipmentByListing, moreAmenities } from "../utils/catalogue"
 
-export default function EquipmentFilters({ selected, listings, onChange, filtered, onReset }) {
+export default function EquipmentFilters({ selected, countsWithout, listings, onChange, filtered, onReset }) {
   const [expanded, setExpanded] = useState(selected.length > 0)
   const extra = selected.filter(option => moreAmenities.includes(option))
   const names = options => options.map(option => option.label).join(" · ")
 
   function checkbox(option) {
+    const checked = selected.includes(option)
     return (
       <label key={option.id}>
-        <input type="checkbox" checked={selected.includes(option)}
+        <input type="checkbox" checked={checked}
           onChange={event => onChange(event.target.checked
             ? [...selected, option]
             : selected.filter(item => item !== option))}
         />
         {option.label}
+        {checked && <span className="visually-hidden">Résultats sans cet équipement</span>}
         <span className="filter-pill__count">
-          {listings.filter(item => equipmentByListing.get(item).has(option.label)).length}
+          {checked && <span aria-hidden="true">→ </span>}
+          {countsWithout.get(option) ?? listings.filter(item => equipmentByListing.get(item).has(option.label)).length}
         </span>
       </label>
     )

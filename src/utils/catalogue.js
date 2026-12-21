@@ -32,8 +32,20 @@ export function catalogueResults(params) {
     selected.every(({ label }) => equipmentByListing.get(item).has(label)),
   )
   const matching = topRated ? equipped.filter((item) => Number(item.rating) === 5) : equipped
-  const ratedCount = equipped.filter((item) => matchesSectorFilter(item, activeFilter) && Number(item.rating) === 5).length
+  const ratedCount = equipped.filter(item =>
+    matchesSectorFilter(item, activeFilter) && (topRated || Number(item.rating) === 5),
+  ).length
   const filteredListings = matching.filter((item) => matchesSectorFilter(item, activeFilter))
+
+  // A home can reappear after one toggle only if it misses that criterion alone.
+  const countsWithout = new Map(selected.map(option => [option, filteredListings.length]))
+  if (selected.length) {
+    for (const item of logements) {
+      if ((topRated && Number(item.rating) !== 5) || !matchesSectorFilter(item, activeFilter)) continue
+      const missing = selected.filter(option => !equipmentByListing.get(item).has(option.label))
+      if (missing.length === 1) countsWithout.set(missing[0], countsWithout.get(missing[0]) + 1)
+    }
+  }
 
   const sectors = params.getAll("secteur")
   const ratings = params.getAll("note")
@@ -42,5 +54,5 @@ export function catalogueResults(params) {
     ratings.some(value => value !== "5") ||
     requested.length !== selected.length
 
-  return { activeFilter, topRated, selected, matching, ratedCount, filteredListings, invalidFilters }
+  return { activeFilter, topRated, selected, matching, ratedCount, countsWithout, filteredListings, invalidFilters }
 }

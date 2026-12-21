@@ -63,8 +63,12 @@ async function check(page, width) {
   }
   assert.equal(await page.locator('.dir-a-card').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s')
   await audit(page, 'Équipements')
-  await page.locator('.amenities input').first().click()
+  const firstOption = page.locator('.amenities input').first()
+  const position = await firstOption.evaluate(el => el.offsetTop)
+  await firstOption.click()
   await page.waitForSelector('.amenities input:checked')
+  assert.equal(await firstOption.evaluate(el => el.offsetTop), position)
+  assert.equal(await page.locator('.amenities .filter-pill__count').first().innerText(), '→ 20')
   if (width === 320) {
     const equipment = page.locator('.equipment-toggle')
     await equipment.press('Enter')

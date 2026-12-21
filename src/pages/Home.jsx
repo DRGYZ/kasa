@@ -55,7 +55,7 @@ export default function Home({ photos, onPhoto }) {
     toggleListing(item)
   }
 
-  const { activeFilter, topRated, selected, matching, ratedCount, filteredListings, invalidFilters } = catalogueResults(params)
+  const { activeFilter, topRated, selected, matching, ratedCount, countsWithout, filteredListings, invalidFilters } = catalogueResults(params)
   const requested = params.getAll("comparer").length
   const partial = requested !== comparison.length
 
@@ -128,17 +128,22 @@ export default function Home({ photos, onPhoto }) {
         </select>
         <button type="button" className="filter-pill rating-filter" aria-pressed={topRated}
           onClick={() => changeFilters(activeFilter, selected, !topRated)}>
-          Note 5/5 <span className="filter-pill__count">{ratedCount}</span>
+          Note 5/5
+          {topRated && <span className="visually-hidden">Résultats sans ce filtre</span>}
+          <span className="filter-pill__count">{topRated && <span aria-hidden="true">→ </span>}{ratedCount}</span>
         </button>
         <p className="filter-meta" role="status" tabIndex={-1}>
           {filteredListings.length} logement{filteredListings.length > 1 ? "s" : ""} affiché{filteredListings.length > 1 ? "s" : ""}
         </p>
       </div>
 
-      <EquipmentFilters selected={selected} listings={filteredListings}
+      <EquipmentFilters selected={selected} countsWithout={countsWithout} listings={filteredListings}
         onChange={options => changeFilters(activeFilter, options)}
         filtered={topRated || selected.length > 0 || activeFilter !== "all"}
         onReset={() => recoverFilters("all", [], false)} />
+      {(topRated || selected.length > 0) && (
+        <small className="filter-hint">→ Nombre de logements si vous retirez ce filtre</small>
+      )}
 
       {comparison.length > 0 && (
         <button type="button" className="jump-results" onClick={() => {

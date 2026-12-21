@@ -86,6 +86,13 @@
 }
 .home__grid, .no-matches { scroll-margin-block: 16px; }
 
+.filter-hint {
+  display: block;
+  margin: -8px 0 16px;
+  color: $ink-muted;
+  font-size: 13px;
+}
+
 .filter-meta {
   margin: 0;
   font-family: $font-mono;
@@ -155,6 +162,7 @@
 
   input { accent-color: $ink; width: 17px; height: 17px; }
   #equipment-options { display: contents; }
+  .filter-pill__count { white-space: nowrap; }
   .equipment-toggle { display: none; }
   button { margin-left: auto; }
   button:disabled { opacity: .55; cursor: default; }
