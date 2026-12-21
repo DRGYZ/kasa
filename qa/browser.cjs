@@ -142,6 +142,12 @@ async function check(page, width) {
   await page.locator('.detail-comparison').filter({ hasText: 'Comparatif complet' }).click()
   await page.locator('#comparison-title:focus').waitFor()
   assert.equal(page.url(), full)
+  await page.getByRole('link', { name: 'À propos' }).click()
+  await page.getByRole('heading', { name: 'À propos de Kasa' }).waitFor()
+  await page.reload()
+  await page.getByRole('link', { name: 'Accueil', exact: true }).click()
+  await page.locator('#comparison article').nth(2).waitFor()
+  assert.equal(page.url(), full)
 }
 
 async function run() {

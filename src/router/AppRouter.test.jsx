@@ -142,6 +142,21 @@ describe("Page d'accueil et comparaison", () => {
     expect(location.hash).not.toContain("desk")
   })
 
+  it("retrouve le catalogue après une visite de la page À propos depuis une photo", async () => {
+    const query = "?secteur=paris-11e&comparer=c67ab8a7"
+    await visit("/" + query)
+    act(() => container.querySelector(".triptych__thumb").click())
+    await act(async () => container.querySelector(".card-cta").click())
+    expect(location.hash).toContain("photo=2")
+    await act(async () => container.querySelector('.header__nav a[href="#/about"]').click())
+    expect(location.hash).toBe("#/about")
+    expect(container.querySelector("h1").textContent).toBe("À propos de Kasa")
+    await act(async () => container.querySelector(".header__brand").click())
+    expect(location.hash).toBe("#/" + query)
+    expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(3)
+  })
+
   it("filtre les annonces par secteur", async () => {
     await visit("/")
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(20)

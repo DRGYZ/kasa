@@ -12,19 +12,23 @@ const ABOUT_SECTIONS = [
   },
   {
     title: "Service",
-    content: "Nos équipes vous accompagnent tout au long de votre expérience pour vous offrir un suivi sur mesure. De la réservation au départ, Kasa reste disponible quand vous en avez besoin.",
+    content: "Vous pouvez comparer jusqu’à trois logements et imprimer les différences. La mention « Non indiqué » signifie que l’annonce ne précise pas si l’équipement est disponible.",
   },
   {
     title: "Sécurité",
-    content: "La sécurité est la priorité de Kasa. Nos standards comme notre accompagnement sont pensés pour offrir une tranquillité d'esprit totale aux voyageurs et aux hôtes.",
+    content: "Kasa ne prend ni réservation ni paiement. Si vous partagez l’adresse du catalogue, elle inclut les logements du comparatif et les filtres choisis. Retirez les annonces et réinitialisez les filtres pour partager le catalogue complet.",
   },
 ]
 
 export default function About() {
   return (
     <main className="about">
-      <h1 className="visually-hidden">À propos de Kasa</h1>
-      <Banner className="banner--about" image="about-banner" />
+      <Banner
+        className="banner--about"
+        image="about-banner"
+        title="À propos de Kasa"
+        subtitle="Explorez les quartiers, comparez les équipements et partagez votre sélection dans ce catalogue de démonstration."
+      />
 
       <div className="about__collapses about-stack">
         {ABOUT_SECTIONS.map((section, index) => (

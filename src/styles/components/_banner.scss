@@ -11,7 +11,7 @@
   box-shadow: $shadow-card;
 }
 
-.banner--home {
+:is(.banner--home, .banner--about) {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   min-height: 196px;
@@ -66,21 +66,12 @@
   }
 }
 
-.banner--about {
-  min-height: 180px;
-
-  .banner__media {
-    min-height: 180px;
-    height: 180px;
-  }
-}
-
 @media (max-width: 768px) {
   .banner {
     margin-bottom: 18px;
   }
 
-  .banner--home {
+  :is(.banner--home, .banner--about) {
     grid-template-columns: 1fr;
     min-height: 0;
   }
@@ -90,7 +81,7 @@
     order: 2;
   }
 
-  .banner--home .banner__media {
+  :is(.banner--home, .banner--about) .banner__media {
     min-height: 108px;
     height: 108px;
     order: 1;
@@ -98,14 +89,5 @@
 
   .banner__title {
     font-size: 22px;
-  }
-
-  .banner--about {
-    min-height: 132px;
-
-    .banner__media {
-      min-height: 132px;
-      height: 132px;
-    }
   }
 }
