@@ -93,6 +93,17 @@ describe("Page d'accueil et comparaison", () => {
     expect(lead.alt).toBe(listing.title)
   })
 
+  it("ajoute depuis la fiche et place le focus sur le nouveau choix sans perdre le secteur", async () => {
+    await visit("/?secteur=paris-11e&comparer=unknown&comparer=c67ab8a7")
+    const id = container.querySelector(".compare-toggle").id.slice("compare-".length)
+    await act(async () => container.querySelector(".card-cta").click())
+    await act(async () => container.querySelector(".detail-comparison").click())
+    expect(location.hash).toContain("secteur=paris-11e")
+    expect(location.hash).not.toContain("unknown")
+    expect(document.activeElement.id).toBe(`selection-${id}`)
+    expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
+  })
+
   it("compare trois logements distincts indépendamment des filtres", async () => {
     const ids = logements.slice(0, 4).map(({ id }) => id)
     await visit("/?comparer=unknown&comparer=" + [ids[0], ...ids].join("&comparer="))

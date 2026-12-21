@@ -1,0 +1,17 @@
+import listings from "../data/logements.json"
+
+const byId = new Map(listings.map(listing => [listing.id, listing]))
+
+export function readSelection(params) {
+  return [...new Set(params.getAll("comparer"))]
+    .map(id => byId.get(id))
+    .filter(Boolean)
+    .slice(0, 3)
+}
+
+export function withSelection(params, selection) {
+  const next = new URLSearchParams(params)
+  next.delete("comparer")
+  selection.slice(0, 3).forEach(({ id }) => next.append("comparer", id))
+  return next
+}

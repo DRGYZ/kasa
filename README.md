@@ -21,6 +21,8 @@ Ajoutez `#/?comparer=c67ab8a7&comparer=b9123946` à l’adresse de départ. Les 
 
 ![Équipements communs et différences entre deux appartements parisiens](docs/screenshots/comparatif.png)
 
+Depuis une fiche, « Ajouter au comparatif » retrouve vos filtres et place le focus sur le logement ajouté. Si vous avez déjà trois choix, le lien permet de les gérer sans remplacer une annonce.
+
 Le comparateur garde jusqu’à trois annonces dans le lien, même lorsqu’un filtre masque une carte. Les équipements communs sont regroupés. Le tableau distingue les équipements annoncés de ceux qui ne sont pas renseignés.
 
 Le lien « Voir le comparatif » permet de revenir à la sélection depuis une carte. Quand les trois places sont prises, les autres cartes proposent ce lien pour libérer une place. Au retour d’une fiche, le focus rejoint le titre du logement dans la grille ou le comparatif d’origine.

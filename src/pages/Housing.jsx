@@ -1,3 +1,4 @@
+import { readSelection, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom"
 import logements from "../data/logements.json"
@@ -23,6 +24,11 @@ export default function Housing() {
     ? [...new Set([...logement.tags, locationTag])]
     : logement.tags
   const equipments = [...amenitiesOf(logement)]
+  const filters = new URLSearchParams(state?.catalogueSearch)
+  const selection = readSelection(filters)
+  const included = selection.includes(logement)
+  const full = selection.length === 3 && !included
+  const destination = included || full ? selection : [...selection, logement]
   const photo = Number(params.get("photo"))
   const index = Number.isInteger(photo) && photo >= 1 && photo <= logement.pictures.length ? photo - 1 : 0
 
@@ -50,6 +56,15 @@ export default function Housing() {
             {locationTag ? ` · ${locationTag}` : ""}
           </p>
           <Tags tags={housingTags} />
+          <Link
+            className="detail-comparison"
+            to={{ pathname: "/", search: withSelection(filters, destination).toString() }}
+            state={{ originId: full ? "comparison-title" : `selection-${id}` }}
+          >
+            {included ? "Voir dans le comparatif" : full
+              ? "Comparatif complet · Gérer mes 3 choix"
+              : "Ajouter au comparatif"}
+          </Link>
         </div>
 
         <div className="housing__right detail-a__host-box">

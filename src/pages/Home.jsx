@@ -1,3 +1,4 @@
+import { readSelection, withSelection } from "../utils/comparison"
 import { alternatives } from "../utils/alternatives"
 import { amenityOptions, amenitiesOf } from "../utils/amenities"
 import Comparison from "../components/Comparison"
@@ -20,19 +21,13 @@ const equipmentByListing = new Map(logements.map(item => [item, amenitiesOf(item
 
 export default function Home() {
   const [params, setParams] = useSearchParams()
-  const comparison = [...new Set(params.getAll("comparer"))]
-    .map((id) => logements.find((listing) => listing.id === id))
-    .filter(Boolean)
-    .slice(0, 3)
+  const comparison = readSelection(params)
 
   function toggleListing(listing) {
-    const next = new URLSearchParams(params)
-    next.delete("comparer")
     const updated = comparison.includes(listing)
-      ? comparison.filter((item) => item !== listing)
+      ? comparison.filter(item => item !== listing)
       : [...comparison, listing]
-    updated.slice(0, 3).forEach(({ id }) => next.append("comparer", id))
-    setParams(next, { replace: true, preventScrollReset: true })
+    setParams(withSelection(params, updated), { replace: true, preventScrollReset: true })
   }
 
   function viewComparison() {

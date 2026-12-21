@@ -109,6 +109,24 @@ async function check(page, width) {
   assert.equal(await page.locator('.dir-a-card').count(), 1)
   assert.equal(await page.locator('.comparison article').count(), 1)
   assert.equal(await page.locator('.amenities input:checked').count(), 4)
+  await page.locator('.card-cta').click()
+  await page.getByText('Ajouter au comparatif', { exact: true }).click()
+  await page.locator('#comparison article a:focus').waitFor()
+  assert.equal(await page.locator('#comparison article').count(), 2)
+  assert.equal(await page.locator('.amenities input:checked').count(), 4)
+  await page.locator('#comparison article a').last().click()
+  await page.getByText('Voir dans le comparatif', { exact: true }).click()
+  await page.locator('#comparison article a:focus').waitFor()
+  assert.equal(await page.locator('#comparison article').count(), 2)
+
+  await page.locator('.amenities button').click()
+  await page.locator('.compare-toggle[aria-pressed=false]').first().click()
+  await page.locator('#comparison article').nth(2).waitFor()
+  const full = page.url()
+  await page.locator('.dir-a-card').filter({ hasNot: page.locator('.compare-toggle') }).first().locator('.card-cta').click()
+  await page.locator('.detail-comparison').filter({ hasText: 'Comparatif complet' }).click()
+  await page.locator('#comparison-title:focus').waitFor()
+  assert.equal(page.url(), full)
 }
 
 async function run() {
