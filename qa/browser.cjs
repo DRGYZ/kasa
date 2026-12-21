@@ -7,6 +7,21 @@ const browserType = require('playwright-core')[engine]
 const origin = 'http://localhost'
 const root = path.resolve(__dirname, '../dist')
 
+// Chromium emits readable page dictionaries. Check pagination without
+// writing files or adding a PDF parser to the project.
+async function checkPaper(page, label) {
+  if (engine !== 'chromium' || page.viewportSize().width !== 320) return
+  await page.evaluate(() => document.fonts.ready)
+  for (const format of ['A4', 'Letter']) {
+    const pdf = await page.pdf({
+      format, margin: { top: '12mm', bottom: '12mm', left: '12mm', right: '12mm' },
+    })
+    const count = pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length
+    assert.equal(count, 1, label + ' on ' + format)
+    console.log(format, label, count)
+  }
+}
+
 async function audit(page, state) {
   if (!process.argv.includes('--axe')) return
   if (!await page.evaluate(() => Boolean(window.axe))) {
@@ -80,6 +95,7 @@ async function check(page, width) {
   assert(await page.locator('.comparison table').isVisible())
   assert(await page.locator('.comparison__print').isHidden())
   assert.equal(await page.locator('.comparison__match:visible').count(), 0)
+  await checkPaper(page, 'comparison')
   await page.emulateMedia({ media: 'screen' })
   const catalogue = page.url()
   await page.reload()
