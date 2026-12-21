@@ -53,6 +53,22 @@ describe("Page d'accueil et comparaison", () => {
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(logements.length)
   })
 
+  it("compte les logements compatibles avec chaque équipement dans le secteur et la note", async () => {
+    await visit("/?secteur=rive-gauche&note=5")
+    const counts = container.querySelectorAll(".amenities .filter-pill__count")
+    expect(counts[3].textContent).toBe("0")
+    act(() => container.querySelector(".rating-filter").click())
+    const count = counts[3].textContent
+    act(() => container.querySelectorAll(".amenities input")[3].click())
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(Number(count))
+  })
+
+  it("affiche les mêmes libellés dans les filtres et sur la fiche", async () => {
+    const listing = logements.find(item => item.equipments.includes("WIFI"))
+    await visit(`/housing/${listing.id}`)
+    expect(container.querySelector(".amenity-list").textContent).toContain("Wi-Fi")
+  })
+
   it("remplace une photo inaccessible puis charge la suivante", async () => {
     await visit("/")
     const listing = logements.find(({ pictures }) => pictures.length > 1)

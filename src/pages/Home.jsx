@@ -1,3 +1,4 @@
+import { amenityOptions, amenitiesOf } from "../utils/amenities"
 import Comparison from "../components/Comparison"
 import { useSearchParams } from "react-router-dom"
 import Banner from "../components/Banner"
@@ -12,13 +13,7 @@ const FILTER_DEFS = [
   { id: "grand-paris", label: "Grand Paris" },
 ]
 
-const AMENITIES = [
-  { id: "wifi", label: "Wi-Fi", values: ["WIFI", "Wi-fi"] },
-  { id: "parking", label: "Parking", values: ["Parking"] },
-  { id: "lift", label: "Ascenseur", values: ["Ascenseur"] },
-  { id: "desk", label: "Bureau", values: ["Bureau"] },
-  { id: "washer", label: "Lave-linge", values: ["Machine à laver"] },
-]
+const equipmentByListing = new Map(logements.map(item => [item, amenitiesOf(item)]))
 
 export default function Home() {
   const [params, setParams] = useSearchParams()
@@ -54,9 +49,9 @@ export default function Home() {
 
   const activeFilter = FILTER_DEFS.find(({ id }) => id === params.get("secteur"))?.id ?? "all"
   const topRated = params.get("note") === "5" || params.get("secteur") === "top-rated"
-  const selected = AMENITIES.filter(({ id }) => params.getAll("equipement").includes(id))
+  const selected = amenityOptions.filter(({ id }) => params.getAll("equipement").includes(id))
   const equipped = logements.filter((item) =>
-    selected.every(({ values }) => values.some((name) => item.equipments.includes(name))),
+    selected.every(({ label }) => equipmentByListing.get(item).has(label)),
   )
   const matching = topRated ? equipped.filter((item) => Number(item.rating) === 5) : equipped
   const ratedCount = equipped.filter((item) => matchesSectorFilter(item, activeFilter) && Number(item.rating) === 5).length
@@ -109,7 +104,7 @@ export default function Home() {
 
       <div className="amenities" role="group" aria-label="Équipements indispensables">
         <strong>Équipements</strong>
-        {AMENITIES.map((option) => (
+        {amenityOptions.map((option) => (
           <label key={option.id}>
             <input
               type="checkbox"
@@ -119,6 +114,9 @@ export default function Home() {
                 : selected.filter((item) => item !== option))}
             />
             {option.label}
+            <span className="filter-pill__count">
+              {filteredListings.filter(item => equipmentByListing.get(item).has(option.label)).length}
+            </span>
           </label>
         ))}
         <button type="button" className="filter-pill" disabled={!topRated && !selected.length && activeFilter === "all"}

@@ -1,0 +1,17 @@
+const aliases = new Map([
+  ["WIFI", "Wi-Fi"], ["Wi-fi", "Wi-Fi"], ["TV", "Télévision"],
+  ["SDB", "Salle de bains"], ["Machine à laver", "Lave-linge"],
+])
+
+export const amenityOptions = [
+  { id: "wifi", label: "Wi-Fi" },
+  { id: "parking", label: "Parking" },
+  { id: "lift", label: "Ascenseur" },
+  { id: "desk", label: "Bureau" },
+  { id: "washer", label: "Lave-linge" },
+]
+
+// Filters, comparison and listing details use the same labels.
+export function amenitiesOf(listing) {
+  return new Set(listing.equipments.map(name => aliases.get(name) ?? name))
+}

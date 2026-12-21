@@ -1,3 +1,4 @@
+import { amenitiesOf } from "../utils/amenities"
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom"
 import logements from "../data/logements.json"
 import Slideshow from "../components/Slideshow"
@@ -21,7 +22,7 @@ export default function Housing() {
   const housingTags = locationTag
     ? [...new Set([...logement.tags, locationTag])]
     : logement.tags
-  const equipments = logement.equipments || []
+  const equipments = [...amenitiesOf(logement)]
   const photo = Number(params.get("photo"))
   const index = Number.isInteger(photo) && photo >= 1 && photo <= logement.pictures.length ? photo - 1 : 0
 

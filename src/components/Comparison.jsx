@@ -1,16 +1,11 @@
+import { amenitiesOf } from "../utils/amenities"
 import { Link, useLocation } from "react-router-dom"
 import { parseLocation } from "../utils/location"
-
-const synonyms = new Map([
-  ["WIFI", "Wi-Fi"], ["Wi-fi", "Wi-Fi"], ["TV", "Télévision"], ["SDB", "Salle de bains"],
-])
 
 export default function Comparison({ listings, onRemove }) {
   const { search } = useLocation()
   if (!listings.length) return null
-  const equipment = listings.map(({ equipments }) =>
-    new Set(equipments.map((item) => synonyms.get(item) ?? item)),
-  )
+  const equipment = listings.map(amenitiesOf)
   const common = [...(equipment[0] ?? [])].filter((name) =>
     equipment.every((items) => items.has(name)),
   )
