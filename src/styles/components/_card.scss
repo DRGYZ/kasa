@@ -54,15 +54,15 @@
   }
 }
 
-.triptych__lead:has(.triptych__description) {
+.triptych__lead:has(.listing-image-caption) {
   // Let a wrapped description make the card taller than the photo.
   aspect-ratio: auto;
   display: grid;
-  img, .triptych__description { grid-area: 1 / 1; }
+  img, .listing-image-caption { grid-area: 1 / 1; }
   img { height: auto; aspect-ratio: 16 / 11; }
 }
 
-.triptych__description {
+.listing-image-caption {
   position: relative;
   display: grid;
   align-content: center;

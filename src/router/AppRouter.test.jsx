@@ -137,7 +137,7 @@ describe("Page d'accueil et comparaison", () => {
     act(() => thumbnail.click())
     expect(lead.getAttribute("src")).toBe(listing.pictures[1])
     expect(lead.alt).toContain("chaussons")
-    expect(lead.closest("a").querySelector(".triptych__description")).toBeNull()
+    expect(lead.closest("a").querySelector(".listing-image-caption")).toBeNull()
     expect(lead.closest("a").getAttribute("aria-description")).toBe(lead.alt)
   })
 

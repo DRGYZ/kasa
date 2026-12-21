@@ -26,7 +26,7 @@ export default function ListingImage({ src, alt, showCaptionOnError = false, ret
         onError={unavailable ? undefined : () => setFailedSource(src)}
       />
       {showCaptionOnError && unavailable && (
-        <span className="triptych__description" aria-hidden="true">{alt}</span>
+        <span className="listing-image-caption" aria-hidden="true">{alt}</span>
       )}
       {retryable && !loaded && !unavailable && (
         <span className="gallery-loading" role="status">Chargement de la photo…</span>
