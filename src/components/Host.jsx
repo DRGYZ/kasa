@@ -1,4 +1,4 @@
-import ListingImage from "./ListingImage"
+import HostAvatar from "./HostAvatar"
 export default function Host({ name = "", picture = "" }) {
   return (
     <div className="host">
@@ -6,15 +6,7 @@ export default function Host({ name = "", picture = "" }) {
         <p className="host__name">{name}</p>
         <p className="host__role">Hôte fictif</p>
       </div>
-      {picture ? (
-        <ListingImage
-          className="host__img"
-          src={picture}
-          alt={name}
-          loading="lazy"
-          decoding="async"
-        />
-      ) : null}
+      <HostAvatar className="host__img" name={name} picture={picture} />
     </div>
   )
 }

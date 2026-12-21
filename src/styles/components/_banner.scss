@@ -59,6 +59,8 @@
   min-height: 196px;
   background: #1e293b;
 
+  img[hidden] { display: none; }
+
   img {
     position: absolute;
     inset: 0;

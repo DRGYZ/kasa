@@ -1,3 +1,4 @@
+import HostAvatar from "./HostAvatar"
 import { photoCaption } from "../utils/photoCaption"
 import { housingLink } from "../utils/comparison"
 import ListingImage from "./ListingImage"
@@ -117,15 +118,9 @@ export default function HousingCard({
 
         <div className="dir-a-card__footer">
           <div className="host-mini">
-            {loadImages && host?.picture ? (
-              <ListingImage
-                className="host-mini__avatar"
-                src={host.picture}
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-            ) : null}
+            {loadImages && host?.name && (
+              <HostAvatar className="host-mini__avatar" name={host.name} picture={host.picture} />
+            )}
             <span className="host-mini__name">Hôte : {host?.name || ""}</span>
           </div>
           <Link to={details} state={returnState} className="card-cta" aria-label={`Voir le logement · ${title}`}>

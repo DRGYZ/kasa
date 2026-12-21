@@ -75,6 +75,9 @@ async function check(page, width) {
   assert.equal(await last.locator('img').count(), 0)
   await last.scrollIntoViewIfNeeded()
   await last.locator('.triptych__lead img').waitFor()
+  const initials = await last.locator('.host-initials').innerText()
+  const host = (await last.locator('.host-mini__name').innerText()).split(' : ')[1]
+  assert.equal(initials, host.split(' ').slice(0, 2).map(part => part[0]).join(''))
   if (width === 320) {
     assert(await page.locator('.amenities input').first().isHidden())
     await page.locator('.equipment-toggle').click()

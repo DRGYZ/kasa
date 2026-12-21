@@ -34,6 +34,18 @@
   flex-shrink: 0;
 }
 
+.host-initials {
+  display: grid;
+  place-items: center;
+  font: 700 16px $font-sans;
+  background: $accent-soft;
+  color: $accent-ink;
+
+  &.host-mini__avatar {
+    font-size: 10px;
+  }
+}
+
 @media (max-width: 768px) {
   .host {
     gap: 10px;

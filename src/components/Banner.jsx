@@ -25,6 +25,8 @@ export default function Banner({
           srcSet={[400, 800, 1600].map(width => `${imageUrl(width)} ${width}w`).join(", ")}
           sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1240px) 49vw, 582px"
           alt=""
+          onError={event => { event.currentTarget.hidden = true }}
+          onLoad={event => { event.currentTarget.hidden = false }}
           fetchPriority="high"
         />
       </picture>
