@@ -11,6 +11,9 @@ async function check(page, width) {
   await page.locator('.skip-link:focus').waitFor()
   await page.keyboard.press('Enter')
   await page.locator('main:focus').waitFor()
+  await page.emulateMedia({ forcedColors: 'active' })
+  assert.equal(await page.locator('.filter-pill[aria-pressed=true]').evaluate(el => getComputedStyle(el).textDecorationLine), 'underline')
+  await page.emulateMedia({ forcedColors: 'none' })
   const last = page.locator('.dir-a-card').last()
   await last.waitFor({ state: 'attached' })
   assert.equal(await last.locator('img').count(), 0)
@@ -22,6 +25,7 @@ async function check(page, width) {
   await page.locator('.comparison article').nth(2).waitFor()
   const spacing = await page.addStyleTag({ content:
     'html{font-size:150%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  await page.waitForFunction(() => getComputedStyle(document.documentElement).fontSize === '24px')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await spacing.evaluate(el => el.remove())
   await page.emulateMedia({ media: 'print' })
