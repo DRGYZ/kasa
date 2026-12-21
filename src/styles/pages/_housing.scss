@@ -240,6 +240,7 @@
       border: 0;
       box-shadow: none;
     }
+    .housing:focus { outline: none; }
     .housing::before {
       content: "Kasa · Annonce fictive";
       font: 700 11pt $font-mono;

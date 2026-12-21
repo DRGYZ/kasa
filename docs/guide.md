@@ -40,6 +40,10 @@ En bas de fiche, « À découvrir aussi » présente les autres résultats du m�
 
 Quand plusieurs logements sont sélectionnés, ouvrez une fiche du comparatif. En bas de page, « Dans votre comparatif » mène directement aux autres fiches, à la dernière photo consultée. Le retour aux annonces retrouve les filtres et la fiche dans le comparatif.
 
+## Données de démonstration
+
+Les filtres et les suggestions de voisinage suivent le champ `location`. Les titres et descriptions ont été relus et raccourcis. Le texte d’origine de la maison de cinq pièces mentionnait Le Vésinet pour une annonce classée à Arnouville. Celui de l’appartement pour deux mentionnait la rue de Rivoli pour une annonce classée dans le 13e. Ces indications contradictoires ont été retirées des textes et des mots-clés. Les mots-clés désignent aussi des points d’intérêt et ne déterminent pas le secteur. Les secteurs, identifiants, notes, équipements et photos sont inchangés.
+
 ## Imprimer une fiche
 
 « Imprimer la fiche » reprend la description et les équipements même si vous les avez repliés. L’index numéroté décrit chaque photo avec un lien vers sa vue et indique celle que vous consultiez. Les liens ne reprennent ni filtres ni comparatif. La fiche reste lisible hors connexion, mais les liens nécessitent l’accès au site.

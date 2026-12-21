@@ -392,7 +392,7 @@ async function check(page, width) {
   assert.equal(await nearby.count(), 2)
   await nearby.first().click()
   await page.waitForURL(/housing\/d60ca600/)
-  await page.getByRole('heading', { name: 'Appartement moderne sur parc' }).waitFor()
+  await page.getByRole('heading', { name: 'Appartement avec vue sur le parc' }).waitFor()
   await page.locator('.detail-crumb').click()
   await page.locator('#listing-d60ca600:focus').waitFor()
   assert.match(page.url(), /comparer=c67ab8a7&secteur=paris-11e&equipement=wifi/)

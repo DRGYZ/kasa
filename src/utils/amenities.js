@@ -1,5 +1,8 @@
 const aliases = new Map([
   ["WIFI", "Wi-Fi"], ["Wi-fi", "Wi-Fi"], ["TV", "Télévision"],
+  ["Sèche Cheveux", "Sèche-cheveux"], ["Sèche linge", "Sèche-linge"],
+  ["Chambre Séparée", "Chambre séparée"], ["Micro-Ondes", "Micro-ondes"],
+  ["Frigo Américain", "Frigo américain"], ["Lit King Size", "Lit king size"],
   ["SDB", "Salle de bains"], ["Machine à laver", "Lave-linge"],
 ])
 

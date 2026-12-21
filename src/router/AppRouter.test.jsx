@@ -86,7 +86,7 @@ describe("Page d'accueil et comparaison", () => {
     const select = container.querySelector(".area-select")
     expect(select.value).toBe("la-defense")
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(1)
-    expect(container.querySelector(".dir-a-card__title").textContent).toContain("la Défense")
+    expect(container.querySelector(".dir-a-card__title").textContent).toBe("Loft à La Défense")
     act(() => findButtonByText(".filter-pill", "Paris Rive Droite").click())
     expect(select.value).toBe("all")
     expect(location.hash).toContain("secteur=rive-droite")

@@ -23,6 +23,6 @@ node qa/browser.cjs firefox
 node qa/browser.cjs webkit
 ```
 
-Chromium génère en mémoire des PDF A4 et Letter pour le comparatif de trois logements. Le test vérifie la pagination des exemples avec des marges de 12 mm. Les résultats peuvent varier selon les réglages de l’imprimante.
+Chromium génère en mémoire des PDF A4 et Letter pour le comparatif de trois logements et pour une fiche individuelle avec les panneaux repliés. Le test vérifie la pagination des exemples avec des marges de 12 mm. Les résultats peuvent varier selon les réglages de l’imprimante.
 
 Chaque moteur vérifie aussi un parcours tactile à 360 px. Pour exécuter ce parcours seul, lancez `node qa/browser.cjs webkit --touch` ou remplacez `webkit` par `chromium` ou `firefox`. Firefox simule les gestes sur une fenêtre de bureau. Chromium et WebKit utilisent la fenêtre mobile émulée. Les vérifications sur les moteurs de bureau ne couvrent pas les appareils mobiles réels.
