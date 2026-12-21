@@ -1,12 +1,16 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
-const { chromium } = require('playwright-core')
+const engine = process.argv[2] ?? 'chromium'
+assert(['chromium', 'firefox', 'webkit'].includes(engine), 'Unknown browser engine')
+const browserType = require('playwright-core')[engine]
 
 const origin = 'http://localhost'
 const root = path.resolve(__dirname, '../dist')
 
 async function check(page, width) {
   await page.goto(origin + '/kasa/')
+  const skip = page.locator('.skip-link')
+  await skip.waitFor({ state: 'attached' })
   await page.keyboard.press('Tab')
   await page.locator('.skip-link:focus').waitFor()
   await page.keyboard.press('Enter')
@@ -21,8 +25,10 @@ async function check(page, width) {
   await last.locator('.triptych__lead img').waitFor()
   await page.locator('.amenities input').first().click()
   await page.waitForSelector('.amenities input:checked')
-  for (const index of [0, 1, 2]) await page.locator('.compare-toggle').nth(index).click()
-  await page.locator('.comparison article').nth(2).waitFor()
+  for (const index of [0, 1, 2]) {
+    await page.locator('.compare-toggle').nth(index).click()
+    await page.locator('.comparison article').nth(index).waitFor()
+  }
   const spacing = await page.addStyleTag({ content:
     'html{font-size:150%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
   await page.waitForFunction(() => getComputedStyle(document.documentElement).fontSize === '24px')
@@ -87,8 +93,8 @@ async function check(page, width) {
 }
 
 async function run() {
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
+  const browser = await browserType.launch({
+    executablePath: engine === 'chromium' ? process.env.CHROMIUM_PATH : undefined,
   })
   try {
     for (const width of [320, 1366]) {
@@ -109,7 +115,7 @@ async function run() {
       assert.deepEqual(errors, [])
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await page.close()
-      console.log(width + 'px OK')
+      console.log(engine, width + 'px OK')
     }
   } finally {
     await browser.close()
