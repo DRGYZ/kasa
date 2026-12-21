@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import { HashRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom"
 import Header from "../components/Header"
 import Footer from "../components/Footer"
@@ -45,9 +45,9 @@ export default function AppRouter() {
   // Retain explicit photo choices while cards are filtered out or unmounted.
   // Shared catalogue URLs still contain only filters and the comparison.
   const [photos, setPhotos] = useState({})
-  function rememberPhoto(id, index) {
-    setPhotos(previous => ({ ...previous, [id]: index }))
-  }
+  const rememberPhoto = useCallback((id, index) => {
+    setPhotos(previous => (previous[id] ?? 0) === index ? previous : { ...previous, [id]: index })
+  }, [])
 
   return (
     <HashRouter>

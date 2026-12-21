@@ -183,6 +183,14 @@ async function check(page, width) {
   await page.getByRole('link', { name: 'Accueil', exact: true }).click()
   await page.locator('#comparison article').nth(2).waitFor()
   assert.equal(page.url(), full)
+
+  await page.goto(address + '?photo=3')
+  await page.reload()
+  await page.locator('.detail-comparison').click()
+  await page.locator('#comparison article a:focus').waitFor()
+  assert.match(await page.locator('#comparison article a').getAttribute('href'), /photo=3$/)
+  assert.equal(await page.locator('.triptych__badge').first().innerText(), 'Photo 3 / 5')
+  assert(!page.url().includes('photo='))
 }
 
 async function checkTouch(page) {

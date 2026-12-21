@@ -1,7 +1,8 @@
+import { useEffect } from "react"
 import ShareLink from "../components/ShareLink"
 import { housingLink, readSelection, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
-import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom"
+import { Link, Navigate, useLocation, useNavigationType, useParams, useSearchParams } from "react-router-dom"
 import logements from "../data/logements.json"
 import Slideshow from "../components/Slideshow"
 import Tags from "../components/Tags"
@@ -13,8 +14,18 @@ import { parseLocation } from "../utils/location"
 export default function Housing({ onPhoto }) {
   const { id } = useParams()
   const { state } = useLocation()
+  const navigation = useNavigationType()
   const [params, setParams] = useSearchParams()
   const logement = logements.find((item) => item.id === id)
+
+  const photo = Number(params.get("photo"))
+  const index = Number.isInteger(photo) && photo >= 1 && photo <= logement?.pictures.length ? photo - 1 : 0
+
+  // The URL also changes through direct links, reload and browser history.
+  // Keep the catalogue in sync even if no slideshow button was pressed.
+  useEffect(() => {
+    if (navigation === "POP" && logement) onPhoto(id, index)
+  }, [navigation, logement, id, index, onPhoto])
 
   if (!logement) {
     return <Navigate to="/404" replace />
@@ -30,12 +41,11 @@ export default function Housing({ onPhoto }) {
   const included = selection.includes(logement)
   const full = selection.length === 3 && !included
   const destination = included || full ? selection : [...selection, logement]
-  const photo = Number(params.get("photo"))
-  const index = Number.isInteger(photo) && photo >= 1 && photo <= logement.pictures.length ? photo - 1 : 0
 
   const photoLink = housingLink(id, index)
 
   function selectPhoto(nextIndex) {
+    // Record the choice before a fast Back action can interrupt the route update.
     onPhoto(id, nextIndex)
     const next = new URLSearchParams(params)
     if (nextIndex === 0) next.delete("photo")

@@ -251,6 +251,16 @@ describe("Fiche logement", () => {
     expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
   })
 
+  it("conserve la photo d’un lien direct lors de l’ajout au comparatif", async () => {
+    const listing = logements.find(item => item.pictures.length >= 3)
+    const address = `/housing/${listing.id}?photo=3`
+    await visit(address)
+    await act(async () => container.querySelector(".detail-comparison").click())
+    expect(container.querySelector(".comparison article a").hash).toBe("#" + address)
+    expect(container.querySelector(".card__img").getAttribute("src")).toBe(listing.pictures[2])
+    expect(location.hash).not.toContain("photo=")
+  })
+
   it("ignore une photo absente du catalogue", async () => {
     const listing = logements[0]
     await visit(`/housing/${listing.id}?photo=999`)
