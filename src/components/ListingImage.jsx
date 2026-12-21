@@ -1,7 +1,7 @@
 import { useRef, useState } from "react"
 import placeholder from "../assets/photo-unavailable.svg"
 
-export default function ListingImage({ src, alt, retryable = false, ...props }) {
+export default function ListingImage({ src, alt, retryable = false, onRetry, ...props }) {
   const [failedSource, setFailedSource] = useState(null)
   const unavailable = failedSource === src
   const image = useRef(null)
@@ -9,6 +9,7 @@ export default function ListingImage({ src, alt, retryable = false, ...props }) 
   function retry() {
     image.current.focus({ preventScroll: true })
     setFailedSource(null)
+    onRetry?.(src)
   }
 
   return (

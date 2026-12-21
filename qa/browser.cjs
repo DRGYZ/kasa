@@ -61,13 +61,18 @@ async function check(page, width) {
   // Let only the retry succeed, using a local image as a stand-in.
   await page.locator('.gallery-retry').waitFor()
   const original = require('../src/data/logements.json')[0].pictures[1]
-  await page.route(original, route => route.fulfill({ path: path.join(root, 'images/banner-400.webp') }), { times: 1 })
+  await page.route(original, route => route.fulfill({ path: path.join(root, 'images/banner-400.webp') }))
   await page.locator('.gallery-retry').click()
   await page.waitForFunction(() => {
     const photo = document.querySelector('.slideshow__img')
     return photo.complete && photo.naturalWidth > 0 && !photo.alt.includes('indisponible')
   })
   assert.match(page.url(), /photo=2/)
+  await page.waitForFunction(url => {
+    const thumb = document.querySelector('.stage-a__thumb.is-active img')
+    return thumb.src === url && thumb.naturalWidth > 0
+  }, original)
+  await page.unroute(original)
   const current = page.locator('.slideshow [aria-pressed=true]:visible')
   await current.press('End')
   await page.waitForFunction(() => document.activeElement.matches('.slideshow [aria-pressed=true]:last-child'))

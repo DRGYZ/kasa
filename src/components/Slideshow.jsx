@@ -1,10 +1,16 @@
 import ListingImage from "./ListingImage"
-import { useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 
 export default function Slideshow({ pictures = [], title = "", index, onSelect }) {
   const touchStart = useRef(null)
   const stripRef = useRef(null)
   const total = pictures.length
+  // The thumbnail can have its own failed request for the same URL.
+  // Refresh only that image on retry, preserving the button and focus.
+  const [retries, setRetries] = useState({})
+  function retryThumbnail(src) {
+    setRetries(counts => ({ ...counts, [src]: (counts[src] ?? 0) + 1 }))
+  }
 
   const currentIndex = index >= total ? 0 : index
   const showControls = total > 1
@@ -81,6 +87,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
           <ListingImage
             className="slideshow__img"
             retryable
+            onRetry={retryThumbnail}
             src={pictures[currentIndex]}
             alt={`${title} - ${currentIndex + 1}`}
           />
@@ -126,7 +133,13 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
                 aria-label={`Afficher la photo ${idx + 1} sur ${total}`}
                 aria-pressed={idx === currentIndex}
               >
-                <ListingImage src={pic} alt="" loading={idx < 4 ? "eager" : "lazy"} decoding="async" />
+                <ListingImage
+                  key={retries[pic] ?? 0}
+                  src={pic}
+                  alt=""
+                  loading={idx < 4 ? "eager" : "lazy"}
+                  decoding="async"
+                />
                 <span className="stage-a__thumb-num">{formatThumbNumber(idx)}</span>
               </button>
             ))}

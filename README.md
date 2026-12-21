@@ -41,7 +41,7 @@ Le nombre à côté de chaque équipement indique combien de logements affichés
 
 La galerie conserve la même rangée de commandes et les mêmes miniatures lors du passage entre ordinateur et mobile. Tab rejoint la photo sélectionnée. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.
 
-Si une photo de la galerie est indisponible, « Recharger la photo » réessaie sans quitter la fiche ni changer de position. Une miniature choisie sur la carte reste sélectionnée à l’ouverture de la fiche. Copiez le lien de la fiche pour partager la photo visible (`?photo=2`, par exemple). Le lien « Retour aux annonces » retrouve les filtres et le comparatif de la visite.
+Si une photo de la galerie est indisponible, « Recharger la photo » recharge aussi sa miniature sans quitter la fiche ni changer de position. Une miniature choisie sur la carte reste sélectionnée à l’ouverture de la fiche. Copiez le lien de la fiche pour partager la photo visible (`?photo=2`, par exemple). Le lien « Retour aux annonces » retrouve les filtres et le comparatif de la visite.
 
 ## Structure du projet
 
