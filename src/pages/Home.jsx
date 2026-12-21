@@ -138,7 +138,7 @@ export default function Home() {
             rating={item.rating}
             tags={item.tags}
             host={item.host}
-            loading={index < 4 ? "eager" : "lazy"}
+            loading={index < 2 ? "eager" : "lazy"}
           />
         ))}
       </section>

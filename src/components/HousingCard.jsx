@@ -1,5 +1,5 @@
 import ListingImage from "./ListingImage"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { parseLocation } from "../utils/location"
 
@@ -18,6 +18,20 @@ export default function HousingCard({
   loading = "lazy",
 }) {
   const { search } = useLocation()
+  const card = useRef(null)
+  const [approached, setApproached] = useState(false)
+  const loadImages = loading === "eager" || approached || typeof IntersectionObserver === "undefined"
+
+  // The catalogue uses full-size remote photos even for small previews.
+  // Limit preloading to nearby cards, then keep their images mounted.
+  useEffect(() => {
+    if (loadImages) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setApproached(true)
+    }, { rootMargin: "400px 0px" })
+    observer.observe(card.current)
+    return () => observer.disconnect()
+  }, [loadImages])
   const [activePhotoIndex, setActivePhotoIndex] = useState(0)
 
   const pics = pictures && pictures.length > 0 ? pictures : [cover]
@@ -33,20 +47,20 @@ export default function HousingCard({
   const areaLabel = area || label
 
   return (
-    <article className="card dir-a-card">
+    <article className="card dir-a-card" ref={card}>
       <div className={`triptych ${isSingle ? "triptych--single" : ""}`.trim()}>
         <Link
           to={details} state={returnState}
           className="triptych__lead"
           aria-label={`Ouvrir ${title}`}
         >
-          <ListingImage
+          {loadImages && <ListingImage
             className="card__img"
             src={pics[safeIdx]}
             alt={title}
             loading={loading}
             decoding="async"
-          />
+          />}
           <span className="triptych__badge">
             {pics.length} photo{pics.length > 1 ? "s" : ""}
           </span>
@@ -63,7 +77,7 @@ export default function HousingCard({
                 onClick={() => setActivePhotoIndex(picIdx)}
                 aria-label={`Comparer la photo ${picIdx + 1} de ${title}`}
               >
-                <ListingImage src={pics[picIdx]} alt="" loading={loading} decoding="async" />
+                {loadImages && <ListingImage src={pics[picIdx]} alt="" loading={loading} decoding="async" />}
               </button>
             ))}
           </div>
@@ -102,7 +116,7 @@ export default function HousingCard({
 
         <div className="dir-a-card__footer">
           <div className="host-mini">
-            {host?.picture ? (
+            {loadImages && host?.picture ? (
               <ListingImage
                 className="host-mini__avatar"
                 src={host.picture}

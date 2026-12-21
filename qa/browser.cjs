@@ -7,6 +7,11 @@ const root = path.resolve(__dirname, '../dist')
 
 async function check(page, width) {
   await page.goto(origin + '/kasa/')
+  const last = page.locator('.dir-a-card').last()
+  await last.waitFor({ state: 'attached' })
+  assert.equal(await last.locator('img').count(), 0)
+  await last.scrollIntoViewIfNeeded()
+  await last.locator('.triptych__lead img').waitFor()
   await page.locator('.amenities input').first().click()
   await page.waitForSelector('.amenities input:checked')
   for (const index of [0, 1, 2]) await page.locator('.compare-toggle').nth(index).click()
