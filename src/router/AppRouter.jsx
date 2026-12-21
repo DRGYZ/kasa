@@ -37,6 +37,11 @@ function RouteFocus() {
           && params.getAll("comparer").length === document.querySelectorAll("#comparison article").length) {
         title.focus({ preventScroll: true })
         title.scrollIntoView?.({ block: "start" })
+      } else if (samePage && main) {
+        // A pasted search can leave the old card focused thousands of
+        // pixels below the new filters or a partial-link notice.
+        main.focus({ preventScroll: true })
+        document.documentElement.scrollTop = 0
       }
       return
     }

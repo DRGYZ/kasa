@@ -387,7 +387,10 @@ async function check(page, width) {
   assert.equal(page.url(), full)
   assert.equal(await page.locator('#comparison article a:focus').innerText(), secondTitle)
 
+  await page.locator('.compare-toggle').last().focus()
   await page.goto(origin + '/kasa/#/?secteur=paris-11e&equipement=wifi&equipement=unknown&comparer=c67ab8a7&comparer=old')
+  await page.locator('main:focus').waitFor()
+  await page.waitForFunction(() => window.scrollY === 0)
   const repair = page.locator('.catalogue-notice')
   await repair.waitFor()
   assert.match(await repair.innerText(), /1 annonce sur 2/)
