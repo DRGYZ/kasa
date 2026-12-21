@@ -37,3 +37,16 @@ Les équipements cochés sont tous requis. Les compteurs de secteur suivent les 
 Le comparateur garde jusqu’à trois annonces dans le lien, même lorsqu’un filtre masque une carte. Les équipements communs sont regroupés. Le tableau distingue les équipements annoncés de ceux qui ne sont pas renseignés.
 
 Une miniature choisie sur la carte reste sélectionnée à l’ouverture de la fiche. Copiez le lien de la fiche pour partager la photo visible (`?photo=2`, par exemple). Le lien « Retour aux annonces » retrouve les filtres et le comparatif de la visite.
+
+## Parcours navigateur facultatif
+
+Avec Node.js 24, depuis la racine du dépôt, Playwright vérifie le parcours à 320 et 1366 px sans serveur ni requêtes externes. Le moteur de test reste séparé de l’application.
+
+```sh
+npm install --prefix qa --no-save --package-lock=false playwright-core@1.66.1
+node qa/node_modules/playwright-core/cli.js install chromium --only-shell
+npm run build
+node qa/browser.cjs
+```
+
+Si Chromium est déjà installé, définissez `CHROMIUM_PATH` avec le chemin de son exécutable et ignorez la commande d’installation du navigateur.

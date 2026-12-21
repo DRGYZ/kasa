@@ -1,0 +1,64 @@
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const { chromium } = require('playwright-core')
+
+const origin = 'http://localhost'
+const root = path.resolve(__dirname, '../dist')
+
+async function check(page, width) {
+  await page.goto(origin + '/kasa/')
+  await page.locator('.amenities input').first().click()
+  await page.waitForSelector('.amenities input:checked')
+  for (const index of [0, 1, 2]) await page.locator('.compare-toggle').nth(index).click()
+  await page.locator('.comparison article').nth(2).waitFor()
+  const catalogue = page.url()
+  await page.reload()
+  const comparison = page.locator('.comparison__scroll')
+  await comparison.waitFor()
+  assert.equal(await page.locator('.comparison article').count(), 3)
+  if (width <= 375) assert(await comparison.evaluate(el => el.scrollWidth <= el.clientWidth))
+  // Remote listing assets are blocked to exercise the local placeholder.
+  await page.waitForSelector('.triptych__lead img[alt*="indisponible"]')
+  await page.locator('.triptych__thumb').first().click()
+  await page.locator('.card-cta').first().click()
+  await page.locator('.slideshow').waitFor()
+  assert.match(page.url(), /photo=2/)
+  await page.locator('.detail-crumb').click()
+  await comparison.waitFor()
+  assert.equal(page.url(), catalogue)
+}
+
+async function run() {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  })
+  try {
+    for (const width of [320, 1366]) {
+      const page = await browser.newPage({ viewport: { width, height: 820 }, reducedMotion: 'reduce' })
+      page.setDefaultTimeout(5000)
+      const errors = []
+      page.on('pageerror', error => errors.push(error.message))
+      // Serve only the checkout. The test never depends on remote services.
+      await page.route('**/*', route => {
+        const url = new URL(route.request().url())
+        if (url.origin !== origin) return route.abort()
+        const relative = decodeURIComponent(url.pathname).replace(/^\/kasa\//, '/')
+        const file = path.resolve(root, '.' + relative, relative.endsWith('/') ? 'index.html' : '')
+        if (!file.startsWith(root + path.sep)) return route.abort()
+        return route.fulfill({ path: file })
+      })
+      await check(page, width)
+      assert.deepEqual(errors, [])
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await page.close()
+      console.log(width + 'px OK')
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+run().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})
