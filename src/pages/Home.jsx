@@ -139,7 +139,12 @@ export default function Home({ photos, onPhoto }) {
       <div className="amenities" role="group" aria-label="Équipements indispensables">
         <button type="button" className="equipment-toggle" aria-expanded={showEquipment}
           aria-controls="equipment-options" onClick={() => setShowEquipment(open => !open)}>
-          Équipements{selected.length > 0 && ` (${selected.length})`}
+          <span>
+            Équipements{selected.length > 0 && ` (${selected.length})`}
+            {!showEquipment && selected.length > 0 && (
+              <small>{selected.map(option => option.label).join(" · ")}</small>
+            )}
+          </span>
           <span aria-hidden="true">{showEquipment ? "−" : "+"}</span>
         </button>
         <strong>Équipements</strong>

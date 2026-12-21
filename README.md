@@ -41,7 +41,7 @@ Le lien « Voir le comparatif » permet de revenir à la sélection depuis une c
 
 À partir de deux annonces, « Imprimer le comparatif » prépare uniquement la sélection, avec les secteurs, notes, équipements communs et différences. Les numéros relient chaque colonne à son logement.
 
-Sur petit écran, ouvrez « Équipements » pour choisir vos critères. Une recherche partagée qui contient des équipements les affiche directement.
+Sur petit écran, ouvrez « Équipements » pour choisir vos critères. Une fois la liste repliée, les équipements choisis restent visibles sous son titre. Une recherche partagée qui contient des équipements les affiche directement.
 
 ## Partager une recherche
 

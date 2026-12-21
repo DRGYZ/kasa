@@ -50,6 +50,13 @@ async function check(page, width) {
   await audit(page, 'Équipements')
   await page.locator('.amenities input').first().click()
   await page.waitForSelector('.amenities input:checked')
+  if (width === 320) {
+    const equipment = page.locator('.equipment-toggle')
+    await equipment.press('Enter')
+    assert.match(await equipment.innerText(), /Wi-Fi/)
+    assert(await page.locator('.amenities input').first().isHidden())
+    await equipment.press('Enter')
+  }
   for (const index of [0, 1, 2]) {
     const toggle = page.locator('.compare-toggle').nth(index)
     await toggle.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
