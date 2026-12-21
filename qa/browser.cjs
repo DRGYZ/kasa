@@ -237,9 +237,11 @@ async function check(page, width) {
   await page.waitForFunction(() => document.querySelector('.stage-a__main img')?.naturalWidth > 0)
   await page.unroute(original)
   const current = page.locator('.slideshow [aria-pressed=true]:visible')
-  assert(await current.evaluate(button => button.dispatchEvent(new KeyboardEvent('keydown', {
-    key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true,
-  }))))
+  for (const modifier of ['altKey', 'shiftKey']) {
+    assert(await current.evaluate((button, key) => button.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'ArrowLeft', [key]: true, bubbles: true, cancelable: true,
+    })), modifier))
+  }
   await current.press('End')
   await page.waitForFunction(() => document.activeElement.matches('.slideshow [aria-pressed=true]:last-child'))
   const selected = await current.elementHandle()

@@ -41,7 +41,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
   const goTo = (nextIdx) => onSelect(nextIdx)
 
   function navigate(event) {
-    if (event.altKey || event.metaKey || event.ctrlKey) return
+    if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return
     const next = {
       ArrowLeft: (currentIndex + total - 1) % total,
       ArrowRight: (currentIndex + 1) % total,
