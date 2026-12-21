@@ -85,6 +85,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
           onTouchCancel={() => { touchStart.current = null }}
         >
           <ListingImage
+            key={pictures[currentIndex]}
             className="slideshow__img"
             retryable
             onRetry={retryThumbnail}

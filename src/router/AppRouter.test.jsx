@@ -267,30 +267,44 @@ describe("Fiche logement", () => {
     expect(container.querySelector(".slideshow img").getAttribute("src")).toBe(listing.pictures[0])
   })
 
+  it("ignore une erreur tardive sur la photo précédente", async () => {
+    const listing = logements.find(({ pictures }) => pictures.length > 1)
+    await visit(`/housing/${listing.id}`)
+    const previous = container.querySelector(".slideshow__img")
+    act(() => galleryButton("Image suivante").click())
+    act(() => previous.dispatchEvent(new Event("error")))
+    const active = container.querySelector(".slideshow__img")
+    expect(active.getAttribute("src")).toBe(listing.pictures[1])
+    expect(container.querySelector(".gallery-loading")).not.toBeNull()
+    expect(container.querySelector(".gallery-retry")).toBeNull()
+    act(() => active.dispatchEvent(new Event("load")))
+    expect(container.querySelector(".gallery-loading")).toBeNull()
+  })
+
   it("revient à la dernière photo puis à la première", async () => {
     const listing = logements.find(({ pictures }) => pictures.length > 1)
     await visit(`/housing/${listing.id}`)
-    const photo = container.querySelector(".slideshow img")
-    expect(photo.getAttribute("src")).toBe(listing.pictures[0])
+    const photo = () => container.querySelector(".slideshow__img")
+    expect(photo().getAttribute("src")).toBe(listing.pictures[0])
 
     act(() => galleryButton("Image précédente").click())
-    expect(photo.getAttribute("src")).toBe(listing.pictures.at(-1))
-    expect(container.querySelector('[role="status"]').textContent).toBe(
+    expect(photo().getAttribute("src")).toBe(listing.pictures.at(-1))
+    expect(container.querySelector('p[role="status"]').textContent).toBe(
       `Image ${listing.pictures.length} sur ${listing.pictures.length}`,
     )
 
     act(() => galleryButton("Image suivante").click())
-    expect(photo.getAttribute("src")).toBe(listing.pictures[0])
+    expect(photo().getAttribute("src")).toBe(listing.pictures[0])
   })
 
   it("saute à une miniature et replie/déplie Description", async () => {
     const listing = logements.find(({ pictures }) => pictures.length > 2)
     await visit(`/housing/${listing.id}`)
-    const photo = container.querySelector(".slideshow img")
+    const photo = () => container.querySelector(".slideshow__img")
 
     act(() => galleryButton(`Afficher la photo 2 sur ${listing.pictures.length}`).click())
-    expect(photo.getAttribute("src")).toBe(listing.pictures[1])
-    expect(container.querySelector('[role="status"]').textContent).toBe(
+    expect(photo().getAttribute("src")).toBe(listing.pictures[1])
+    expect(container.querySelector('p[role="status"]').textContent).toBe(
       `Image 2 sur ${listing.pictures.length}`,
     )
 

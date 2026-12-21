@@ -99,8 +99,20 @@ async function check(page, width) {
   // Let only the retry succeed, using a local image as a stand-in.
   await page.locator('.gallery-retry').waitFor()
   const original = require('../src/data/logements.json')[0].pictures[1]
-  await page.route(original, route => route.fulfill({ path: path.join(root, 'images/banner-400.webp') }))
-  await page.locator('.gallery-retry').click()
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  await page.route(original, async route => {
+    await pending
+    await route.fulfill({ path: path.join(root, 'images/banner-400.webp') })
+  })
+  try {
+    await page.locator('.gallery-retry').click()
+    await page.locator('.gallery-loading').waitFor()
+    assert.equal(await page.locator('.gallery-retry').count(), 0)
+  } finally {
+    release()
+  }
+  await page.locator('.gallery-loading').waitFor({ state: 'detached' })
   await page.waitForFunction(() => {
     const photo = document.querySelector('.slideshow__img')
     return photo.complete && photo.naturalWidth > 0 && !photo.alt.includes('indisponible')

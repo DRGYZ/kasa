@@ -36,6 +36,14 @@
   }
 }
 
+.gallery-loading {
+  position: absolute;
+  inset: 40% 0 auto;
+  text-align: center;
+  color: $ink;
+  font-size: 14px;
+}
+
 .gallery-retry {
   position: absolute;
   top: 12px;
