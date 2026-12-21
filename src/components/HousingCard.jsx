@@ -7,6 +7,9 @@ export default function HousingCard({
   id,
   title,
   cover,
+  compared,
+  limitReached,
+  onCompare,
   pictures = [],
   location = "",
   rating = "0",
@@ -64,6 +67,13 @@ export default function HousingCard({
       <div className="dir-a-card__body">
         <div className="dir-a-card__meta">
           {areaLabel ? <span className="arr-chip">{areaLabel}</span> : <span />}
+          <button type="button" className="compare-toggle"
+            aria-label={`Comparer ${title}`}
+            aria-pressed={compared}
+            disabled={limitReached && !compared}
+            onClick={onCompare}>
+            {compared ? "✓ Sélectionné" : "+ Comparer"}
+          </button>
           <span className="rating-inline" aria-label={`Note ${rating} sur 5`}>
             <span className="rating-inline__star" aria-hidden="true">★</span>
             <span>{rating}/5</span>

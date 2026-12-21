@@ -1,3 +1,4 @@
+import Comparison from "../components/Comparison"
 import { useSearchParams } from "react-router-dom"
 import Banner from "../components/Banner"
 import HousingCard from "../components/HousingCard"
@@ -22,6 +23,21 @@ const AMENITIES = [
 
 export default function Home() {
   const [params, setParams] = useSearchParams()
+  const comparison = [...new Set(params.getAll("comparer"))]
+    .map((id) => logements.find((listing) => listing.id === id))
+    .filter(Boolean)
+    .slice(0, 3)
+
+  function toggleListing(listing) {
+    const next = new URLSearchParams(params)
+    next.delete("comparer")
+    const updated = comparison.includes(listing)
+      ? comparison.filter((item) => item !== listing)
+      : [...comparison, listing]
+    updated.slice(0, 3).forEach(({ id }) => next.append("comparer", id))
+    setParams(next, { replace: true, preventScrollReset: true })
+  }
+
   const activeFilter = FILTER_DEFS.find(({ id }) => id === params.get("secteur"))?.id ?? "all"
   const selected = AMENITIES.filter(({ id }) => params.getAll("equipement").includes(id))
   const matching = logements.filter((item) =>
@@ -86,6 +102,8 @@ export default function Home() {
           onClick={() => changeFilters("all", [])}>Réinitialiser</button>
       </div>
 
+      <Comparison listings={comparison} onRemove={toggleListing} />
+
       {!filteredListings.length && (
         <p>Aucun logement ne réunit ces critères. Retirez un équipement ou changez de secteur.</p>
       )}
@@ -95,6 +113,9 @@ export default function Home() {
             key={item.id}
             id={item.id}
             title={item.title}
+            compared={comparison.includes(item)}
+            limitReached={comparison.length === 3}
+            onCompare={() => toggleListing(item)}
             cover={item.cover}
             pictures={item.pictures}
             location={item.location}

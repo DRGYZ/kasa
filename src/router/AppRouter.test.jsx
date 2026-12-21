@@ -65,6 +65,20 @@ describe("Page d'accueil et comparaison", () => {
     expect(lead.alt).toBe(listing.title)
   })
 
+  it("compare trois logements distincts indépendamment des filtres", async () => {
+    const ids = logements.slice(0, 4).map(({ id }) => id)
+    await visit("/?comparer=unknown&comparer=" + [ids[0], ...ids].join("&comparer="))
+    expect(container.querySelectorAll(".comparison article")).toHaveLength(3)
+    expect(container.querySelectorAll(".comparison thead th")).toHaveLength(4)
+    expect(container.querySelectorAll(".compare-toggle:disabled")).toHaveLength(17)
+    act(() => findButtonByText(".filter-pill", "Paris Rive Gauche").click())
+    expect(container.querySelectorAll(".comparison article")).toHaveLength(3)
+    act(() => container.querySelector(".comparison button").click())
+    expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
+    expect(location.hash).not.toContain(ids[0])
+    expect(container.querySelectorAll(".compare-toggle:disabled")).toHaveLength(0)
+  })
+
   it("filtre les annonces par secteur", async () => {
     await visit("/")
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(20)

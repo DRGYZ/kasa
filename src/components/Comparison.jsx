@@ -1,0 +1,74 @@
+import { Link } from "react-router-dom"
+import { parseLocation } from "../utils/location"
+
+const synonyms = new Map([
+  ["WIFI", "Wi-Fi"], ["Wi-fi", "Wi-Fi"], ["TV", "Télévision"], ["SDB", "Salle de bains"],
+])
+
+export default function Comparison({ listings, onRemove }) {
+  const equipment = listings.map(({ equipments }) =>
+    new Set(equipments.map((item) => synonyms.get(item) ?? item)),
+  )
+  const common = [...(equipment[0] ?? [])].filter((name) =>
+    equipment.every((items) => items.has(name)),
+  )
+  const differences = [...new Set(equipment.flatMap((items) => [...items]))]
+    .filter((name) => !common.includes(name))
+    .sort((a, b) => a.localeCompare(b, "fr"))
+
+  return (
+    <section className="comparison" aria-label="Comparateur de logements">
+      <h2 role="status">Comparatif · {listings.length}/3</h2>
+      {listings.length < 2 && <p>Choisissez {listings.length ? "un autre logement" : "deux ou trois logements"} pour comparer leurs équipements.</p>}
+      {listings.length > 0 && (
+        <div className="comparison__list">
+          {listings.map((item, index) => (
+            <article key={item.id}>
+              <span className="comparison__number">{index + 1}</span>
+              <Link to={`/housing/${item.id}`}>{item.title}</Link>
+              <p>{parseLocation(item.location).area ?? item.location} · {item.rating}/5</p>
+              <button type="button" aria-label={`Retirer ${item.title}`} onClick={() => onRemove(item)}>Retirer</button>
+            </article>
+          ))}
+        </div>
+      )}
+      {listings.length > 1 && (
+        <>
+          <p><strong>En commun</strong> · {common.join(", ") || "Aucun équipement commun indiqué"}</p>
+          <p className="comparison__short">— = équipement non indiqué</p>
+          <div className="comparison__scroll" role="region" aria-label="Différences entre logements" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Équipement</th>
+                  {listings.map((item, index) => (
+                    <th key={item.id} scope="col" aria-label={item.title}>
+                      <span className="comparison__number">{index + 1}</span>
+                      <span className="comparison__long">{item.title}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {differences.map((name) => (
+                  <tr key={name}>
+                    <th scope="row">{name}</th>
+                    {listings.map((item, index) => (
+                      <td key={item.id}>
+                        <span className="comparison__long">{equipment[index].has(name) ? "Oui" : "Non indiqué"}</span>
+                        <span className="comparison__short">
+                          {equipment[index].has(name) ? "Oui" : "—"}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>Copiez l’adresse de cette page pour partager le comparatif et les filtres.</p>
+        </>
+      )}
+    </section>
+  )
+}
