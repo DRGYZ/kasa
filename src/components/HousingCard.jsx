@@ -1,6 +1,6 @@
 import { housingLink } from "../utils/comparison"
 import ListingImage from "./ListingImage"
-import { useEffect, useRef, useState } from "react"
+import { useNearbyImages } from "./useNearbyImages"
 import { Link, useLocation } from "react-router-dom"
 import { parseLocation } from "../utils/location"
 
@@ -22,20 +22,7 @@ export default function HousingCard({
   loading = "lazy",
 }) {
   const { search } = useLocation()
-  const card = useRef(null)
-  const [approached, setApproached] = useState(false)
-  const loadImages = loading === "eager" || approached || typeof IntersectionObserver === "undefined"
-
-  // The catalogue uses full-size remote photos even for small previews.
-  // Limit preloading to nearby cards, then keep their images mounted.
-  useEffect(() => {
-    if (loadImages) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setApproached(true)
-    }, { rootMargin: "400px 0px" })
-    observer.observe(card.current)
-    return () => observer.disconnect()
-  }, [loadImages])
+  const [card, loadImages] = useNearbyImages(loading === "eager")
 
   const pics = pictures && pictures.length > 0 ? pictures : [cover]
   const safeIdx = activePhotoIndex >= pics.length ? 0 : activePhotoIndex

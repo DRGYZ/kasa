@@ -19,6 +19,7 @@ afterEach(() => {
   act(() => root.unmount())
   container.remove()
   window.history.replaceState(null, "", "/")
+  vi.unstubAllGlobals()
   delete globalThis.IS_REACT_ACT_ENVIRONMENT
 })
 
@@ -38,6 +39,31 @@ function findButtonByText(selector, label) {
 }
 
 describe("Page d'accueil et comparaison", () => {
+  it("observe les cartes éloignées ensemble et libère celles qui quittent la recherche", async () => {
+    const pending = new Set()
+    let instances = 0
+    let notify
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback) { instances++; notify = callback }
+      observe(node) { pending.add(node) }
+      unobserve(node) { pending.delete(node) }
+      disconnect() { pending.clear() }
+    })
+    await visit("/")
+    expect(instances).toBe(1)
+    expect(pending.size).toBe(logements.length - 2)
+    const [revealed, removed] = pending
+    expect(revealed.querySelector("img")).toBeNull()
+    act(() => notify([{ target: revealed, isIntersecting: true }]))
+    expect(revealed.querySelector("img")).toBeTruthy()
+    expect(pending.has(revealed)).toBe(false)
+    act(() => findButtonByText(".filter-pill", "Hors Paris").click())
+    expect(pending.has(removed)).toBe(false)
+    act(() => notify([{ target: removed, isIntersecting: true }]))
+    expect(removed.querySelector("img")).toBeNull()
+    expect(instances).toBe(1)
+  })
+
   it("respecte le lieu exact et revient au secteur sans perdre la comparaison", async () => {
     await visit("/?secteur=la-defense&comparer=c67ab8a7")
     const select = container.querySelector(".area-select")
