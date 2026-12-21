@@ -1,24 +1,14 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { readSelection, withSelection } from "../utils/comparison"
 import { alternatives } from "../utils/alternatives"
-import { amenityOptions, amenitiesOf } from "../utils/amenities"
+import { amenityOptions } from "../utils/amenities"
 import Comparison from "../components/Comparison"
 import { useSearchParams } from "react-router-dom"
 import Banner from "../components/Banner"
 import HousingCard from "../components/HousingCard"
 import logements from "../data/logements.json"
-import { areaOptions, matchesSectorFilter } from "../utils/location"
-
-const FILTER_DEFS = [
-  { id: "all", label: "Tous" },
-  { id: "rive-droite", label: "Paris Rive Droite" },
-  { id: "rive-gauche", label: "Paris Rive Gauche" },
-  { id: "grand-paris", label: "Hors Paris" },
-]
-
-const areas = areaOptions(logements)
-const scopes = [...FILTER_DEFS, ...areas]
-const equipmentByListing = new Map(logements.map(item => [item, amenitiesOf(item)]))
+import { matchesSectorFilter } from "../utils/location"
+import { areas, catalogueResults, equipmentByListing, FILTER_DEFS } from "../utils/catalogue"
 
 export default function Home({ photos, onPhoto }) {
   const [params, setParams] = useSearchParams()
@@ -64,16 +54,8 @@ export default function Home({ photos, onPhoto }) {
     toggleListing(item)
   }
 
-  const activeFilter = scopes.find(({ id }) => id === params.get("secteur"))?.id ?? "all"
-  const topRated = params.get("note") === "5" || params.get("secteur") === "top-rated"
-  const selected = amenityOptions.filter(({ id }) => params.getAll("equipement").includes(id))
+  const { activeFilter, topRated, selected, matching, ratedCount, filteredListings } = catalogueResults(params)
   const [showEquipment, setShowEquipment] = useState(selected.length > 0)
-  const equipped = logements.filter((item) =>
-    selected.every(({ label }) => equipmentByListing.get(item).has(label)),
-  )
-  const matching = topRated ? equipped.filter((item) => Number(item.rating) === 5) : equipped
-  const ratedCount = equipped.filter((item) => matchesSectorFilter(item, activeFilter) && Number(item.rating) === 5).length
-  const filteredListings = matching.filter((item) => matchesSectorFilter(item, activeFilter))
 
   function recoverFilters(sector, amenities, rating = topRated) {
     changeFilters(sector, amenities, rating)

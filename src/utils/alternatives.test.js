@@ -1,5 +1,6 @@
 import { expect, it } from "vitest"
 import listings from "../data/logements.json"
+import { catalogueResults } from "./catalogue"
 import { alternatives } from "./alternatives"
 import { amenitiesOf, amenityOptions } from "./amenities"
 import { areaOptions, matchesSectorFilter } from "./location"
@@ -10,10 +11,15 @@ it("vérifie les compromis et leurs compteurs pour toutes les recherches possibl
     for (const topRated of [true, false]) {
       for (let mask = 0; mask < 2 ** amenityOptions.length; mask++) {
         const amenities = amenityOptions.filter((_, bit) => mask & (1 << bit))
-        const count = listings.filter(item =>
+        const results = listings.filter(item =>
           matchesSectorFilter(item, sector) && (!topRated || Number(item.rating) === 5) &&
           amenities.every(({ label }) => amenitiesOf(item).has(label)),
-        ).length
+        )
+        const params = new URLSearchParams({ secteur: sector })
+        if (topRated) params.set("note", "5")
+        for (const { id } of amenities) params.append("equipement", id)
+        expect(catalogueResults(params).filteredListings).toEqual(results)
+        const count = results.length
         const size = amenities.length + Number(sector !== "all") + Number(topRated)
         searches.push({ sector, topRated, amenities, count, size })
       }

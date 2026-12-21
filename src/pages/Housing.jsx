@@ -9,6 +9,7 @@ import Tags from "../components/Tags"
 import Host from "../components/Host"
 import Rating from "../components/Rating"
 import Collapse from "../components/Collapse"
+import { catalogueResults } from "../utils/catalogue"
 import { parseLocation } from "../utils/location"
 
 export default function Housing({ photos, onPhoto }) {
@@ -32,6 +33,10 @@ export default function Housing({ photos, onPhoto }) {
   const full = selection.length === 3 && !included
   const destination = included || full ? selection : [...selection, logement]
 
+  const nearby = catalogueResults(filters).filteredListings.filter(item =>
+    locationTag && item !== logement && parseLocation(item.location).area === locationTag &&
+    !(included && selection.includes(item)),
+  )
   const photoLink = housingLink(id, index)
 
   return (
@@ -107,6 +112,22 @@ export default function Housing({ photos, onPhoto }) {
               state={{ catalogueSearch: state.catalogueSearch, originId: `selection-${item.id}` }}
             >
               <span className="comparison__number">{position + 1}</span>
+              <span>{item.title}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </nav>
+      )}
+      {nearby.length > 0 && (
+        <nav className="selection-nav nearby" aria-labelledby="nearby-title">
+          <h2 id="nearby-title">À découvrir aussi · {locationTag}</h2>
+          {nearby.map(item => (
+            <Link
+              key={item.id}
+              to={housingLink(item.id, photos[item.id])}
+              state={{ catalogueSearch: state?.catalogueSearch, originId: `listing-${item.id}` }}
+            >
+              <span>{item.rating}/5</span>
               <span>{item.title}</span>
               <span aria-hidden="true">→</span>
             </Link>
