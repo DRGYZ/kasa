@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from "react"
 export default function Slideshow({ pictures = [], title = "", index, onSelect }) {
   const viewer = useRef(null)
   const opener = useRef(null)
+  const closeButton = useRef(null)
   const [expanded, setExpanded] = useState(false)
   const touchStart = useRef(null)
   const stripRef = useRef(null)
@@ -49,7 +50,10 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
     }[event.key]
     if (!Number.isInteger(next)) return
     event.preventDefault()
+    // A replacement photo unmounts its retry button. Keep arrow keys
+    // inside the viewer even when the next photo also fails.
     if (!expanded) stripRef.current.children[next].focus()
+    else if (event.target.closest(".photo-viewer__image")) closeButton.current.focus()
     if (next !== currentIndex) goTo(next)
   }
 
@@ -173,11 +177,8 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
           opener.current?.focus({ preventScroll: true })
         }}>
         <div className="photo-viewer__toolbar">
-          <button type="button" className="gallery-close" onClick={() => viewer.current.close()}>Fermer</button>
-          <span role="status" aria-atomic="true">
-            {currentIndex + 1} / {total}
-            <span className="visually-hidden"> · {caption ?? title}</span>
-          </span>
+          <button ref={closeButton} type="button" className="gallery-close" onClick={() => viewer.current.close()}>Fermer</button>
+          <span aria-hidden="true">{currentIndex + 1} / {total}</span>
           {showControls && <>
             <button type="button" className="gallery-btn" onClick={goPrev} aria-label="Photo précédente">‹</button>
             <button type="button" className="gallery-btn" onClick={goNext} aria-label="Photo suivante">›</button>
@@ -187,6 +188,10 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
           onTouchCancel={() => { touchStart.current = null }}>
           {expanded && photo}
         </div>
+        <p className="photo-viewer__caption" role="status" aria-atomic="true">
+          <span className="visually-hidden">Image {currentIndex + 1} sur {total} · </span>
+          {caption ?? title}
+        </p>
       </dialog>
     </section>
   )

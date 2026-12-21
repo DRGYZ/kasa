@@ -46,7 +46,7 @@ Un lien vers une photo inconnue, ambiguë ou mal numérotée ouvre la première 
 
 Lorsque vous maintenez une flèche pour parcourir les photos, la galerie et le lien « Partager cette vue » suivent chaque changement. La barre d’adresse regroupe les changements rapides pour respecter les limites de l’historique du navigateur.
 
-Les 87 photos ont chacune une légende en français. Elle reste lisible sous la galerie si le téléchargement échoue. Les miniatures annoncent la scène avant le changement de photo. Le fichier `src/data/photoCaptions.json` associe chaque description au nom du fichier, indépendamment de sa place dans la galerie.
+Les 87 photos ont chacune une légende en français. Elle reste lisible sous la galerie et en vue agrandie si le téléchargement échoue. Les miniatures annoncent la scène avant le changement de photo. Le fichier `src/data/photoCaptions.json` associe chaque description au nom du fichier, indépendamment de sa place dans la galerie.
 
 La galerie conserve la même rangée de commandes et les mêmes miniatures lors du passage entre ordinateur et mobile. Tab rejoint la photo sélectionnée. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.
 
