@@ -18,7 +18,7 @@ Si un arrondissement ou une commune ne donne aucun résultat, le catalogue propo
 
 Les nombres indiquent le résultat de chaque changement. Sur une note ou un équipement déjà sélectionné, la flèche indique combien de logements seraient affichés si vous retiriez seulement ce critère.
 
-Avec une sélection active, le bouton sous les filtres permet de passer directement aux annonces ou aux recherches proches si aucun logement ne correspond. Le comparatif conserve les choix.
+Avec une sélection active, le bouton sous les filtres permet de passer directement aux annonces ou aux recherches proches si aucun logement ne correspond. Le comparatif conserve les choix. Si tous les résultats sont déjà sélectionnés et qu’il reste une place, « Trouver un autre logement » propose les plus petits changements de filtres possibles. Les compteurs précédés de + excluent les annonces du comparatif, y compris celles hors résultats.
 
 Sur un lien de comparaison, les photos des annonces situées sous le tableau attendent que les cartes approchent de l’écran. La grille sans sélection continue à charger ses deux premières cartes immédiatement.
 

@@ -324,6 +324,13 @@ async function check(page, width) {
   assert.match(page.url(), /equipement=wifi/)
   assert.doesNotMatch(page.url(), /parking|secteur|note=/)
 
+  await page.goto(origin + '/kasa/#/?secteur=ecouen&comparer=af6d2d48')
+  await page.getByRole('button', { name: 'Trouver un autre logement' }).press('Enter')
+  await page.locator('.no-matches:focus').waitFor()
+  await page.getByRole('button', { name: /Hors Paris.*4 autres logements/ }).click()
+  await page.locator('.filter-meta:focus').filter({ hasText: '5 logements affichés' }).waitFor()
+  assert.equal(await page.locator('.comparison article').count(), 1)
+  assert.equal(await page.locator('.no-matches').count(), 0)
   const kept = '?secteur=rive-gauche&note=5&equipement=wifi&equipement=parking&equipement=lift&equipement=washer'
   await page.goto(origin + '/kasa/#/' + kept + '&equipement=desk&comparer=c67ab8a7')
   const removeDesk = page.getByRole('button', { name: 'Retirer Bureau · 1 logement' })

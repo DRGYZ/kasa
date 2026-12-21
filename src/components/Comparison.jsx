@@ -21,7 +21,7 @@ function SearchMatch({ item, sector, selected, topRated }) {
   )
 }
 
-export default function Comparison({ listings, onRemove, onInclude, photos, sector, selected, topRated }) {
+export default function Comparison({ hasChoices, listings, onRemove, onInclude, photos, sector, selected, topRated }) {
   const { search } = useLocation()
   const [markedId, setMarkedId] = useState(null)
   const marked = listings.find(item => item.id === markedId)
@@ -39,7 +39,7 @@ export default function Comparison({ listings, onRemove, onInclude, photos, sect
   return (
     <section id="comparison" className="comparison" aria-label="Comparateur de logements">
       <h2 id="comparison-title" tabIndex={-1} aria-live="polite" aria-atomic="true">Comparatif · {listings.length}/3</h2>
-      {listings.length === 1 && <p>Choisissez un autre logement pour comparer les équipements.</p>}
+      {hasChoices && listings.length === 1 && <p>Choisissez un autre logement pour comparer les équipements.</p>}
       <div className="comparison__list">
         {listings.map((item, index) => (
           <article key={item.id}>

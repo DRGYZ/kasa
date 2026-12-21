@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { readSelection, withSelection } from "../utils/comparison"
-import { alternatives } from "../utils/alternatives"
+import SearchSuggestions from "../components/SearchSuggestions"
 import EquipmentFilters from "../components/EquipmentFilters"
 import Comparison from "../components/Comparison"
 import { useLocation, useSearchParams } from "react-router-dom"
@@ -85,6 +85,9 @@ export default function Home({ photos, onPhoto }) {
   }
 
   const { activeFilter, wider, topRated, selected, matching, ratedCount, countsWithout, filteredListings, invalidFilters } = catalogueResults(params)
+  const exhausted = filteredListings.length > 0 && comparison.length < 3 &&
+    filteredListings.every(item => comparison.includes(item))
+  const suggest = exhausted || !filteredListings.length
   const requested = params.getAll("comparer").length
   const partial = requested !== comparison.length
 
@@ -179,34 +182,21 @@ export default function Home({ photos, onPhoto }) {
           results.current.focus({ preventScroll: true })
           results.current.scrollIntoView({ block: "start" })
         }}>
-          {filteredListings.length ? "Passer le comparatif et voir les annonces" : "Voir les recherches proches"}
+          {exhausted ? "Trouver un autre logement" : filteredListings.length ? "Passer le comparatif et voir les annonces" : "Voir les recherches proches"}
           <span aria-hidden="true"> ↓</span>
         </button>
       )}
 
-      <Comparison photos={photos} listings={comparison} onRemove={removeListing}
+      <Comparison hasChoices={!suggest} photos={photos} listings={comparison} onRemove={removeListing}
         sector={activeFilter} selected={selected} topRated={topRated}
         onInclude={option => recoverFilters(option.sector, option.amenities, option.topRated)} />
 
-      {!filteredListings.length && (
-        <div className="no-matches" role="region" aria-label="Recherches proches" ref={results} tabIndex={-1}>
-          <p>Aucun logement ne réunit ces critères. Essayez une recherche proche.</p>
-          {wider && (
-            <button type="button" className="filter-pill"
-              onClick={() => recoverFilters(wider.id, selected)}>
-              Élargir à « {wider.label} » · {wider.count} logement{wider.count > 1 ? "s" : ""}
-            </button>
-          )}
-          {alternatives(logements, activeFilter, selected, topRated).map(option => (
-            <button key={option.label} className="filter-pill" type="button"
-              onClick={() => recoverFilters(option.sector, option.amenities, option.topRated)}>
-              {option.cost === 1 && option.sector !== activeFilter ? "Tous les secteurs" : `Retirer ${option.label}`} · {option.count} logement{option.count > 1 ? "s" : ""}
-            </button>
-          ))}
-        </div>
+      {suggest && (
+        <SearchSuggestions target={results} sector={activeFilter} amenities={selected} topRated={topRated}
+          wider={wider} matching={matching} excluded={exhausted ? comparison : []} onChoose={recoverFilters} />
       )}
       <section className="home__grid" aria-label="Annonces Kasa" tabIndex={-1}
-        ref={filteredListings.length ? results : null}>
+        ref={suggest ? null : results}>
         {filteredListings.map((item, index) => (
           <HousingCard
             key={item.id}

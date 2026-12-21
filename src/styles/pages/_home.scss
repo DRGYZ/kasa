@@ -365,6 +365,7 @@
 .rating-filter { margin-right: auto; }
 .rating-filter[aria-pressed="true"] { background: $accent-ink; border-color: $accent-ink; }
 .no-matches {
+  margin-bottom: 20px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

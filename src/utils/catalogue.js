@@ -25,7 +25,7 @@ const allAmenities = [...amenityOptions, ...moreAmenities]
 
 // When an exact area is empty, the surrounding sector may be enough.
 // Skip it if clearing the location would give exactly the same homes.
-function widerSector(area, matching) {
+export function widerSector(area, matching) {
   if (!areas.some(option => option.id === area)) return null
   const local = logements.find(item => matchesSectorFilter(item, area))
   const sector = FILTER_DEFS.find(option => option.id !== "all" && matchesSectorFilter(local, option.id))
