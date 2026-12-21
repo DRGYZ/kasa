@@ -84,6 +84,7 @@ main {
 }
 
 @media screen and (pointer: coarse) {
+  .area-select { font-size: max(1rem, 16px); }
   .header__brand, .header__nav a, .dir-a-card__title a, .card-cta,
   .detail-crumb, .comparison article a {
     display: inline-flex;
