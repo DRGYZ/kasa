@@ -13,17 +13,17 @@ export function usePhotoSelection(listing, photos, onPhoto) {
   )
   const linkedIndex = values.length && !invalid ? number - 1 : 0
   const index = photos[id] ?? linkedIndex
-  const pending = useRef()
+  const cancelPending = useRef()
   const lastWrite = useRef(-Infinity)
 
   // A direct link or history traversal takes priority over a pending photo.
   useLayoutEffect(() => {
     if (navigation === "POP" && listing) {
-      clearTimeout(pending.current)
+      cancelPending.current?.()
       onPhoto(id, linkedIndex)
     }
   }, [navigation, key, listing, id, linkedIndex, onPhoto])
-  useLayoutEffect(() => () => clearTimeout(pending.current), [id])
+  useLayoutEffect(() => () => cancelPending.current?.(), [id])
 
   function selectPhoto(nextIndex) {
     if (nextIndex === index && !invalid) return
@@ -31,16 +31,29 @@ export function usePhotoSelection(listing, photos, onPhoto) {
     // can otherwise exhaust WebKit’s limit on history writes.
     onPhoto(id, nextIndex)
     function writePhoto() {
+      cancelPending.current?.()
       const next = new URLSearchParams(params)
       if (nextIndex === 0) next.delete("photo")
       else next.set("photo", String(nextIndex + 1))
       lastWrite.current = performance.now()
       setParams(next, { replace: true, state, preventScrollReset: true })
     }
-    clearTimeout(pending.current)
+    cancelPending.current?.()
     const wait = 160 - (performance.now() - lastWrite.current)
-    if (wait > 0) pending.current = setTimeout(writePhoto, wait)
-    else writePhoto()
+    if (wait <= 0) return writePhoto()
+
+    // A link may leave the detail page during the throttle window. Update
+    // this entry before the router pushes another so Back keeps the photo.
+    function beforeLink(event) {
+      if (event.target.closest?.("a[href]")) writePhoto()
+    }
+    const timer = setTimeout(writePhoto, wait)
+    document.addEventListener("click", beforeLink, true)
+    cancelPending.current = () => {
+      clearTimeout(timer)
+      document.removeEventListener("click", beforeLink, true)
+      cancelPending.current = undefined
+    }
   }
 
   return { index, invalid, selectPhoto }

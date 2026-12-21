@@ -252,10 +252,22 @@ async function check(page, width) {
   await page.locator('.swap-choice summary').press('Enter')
   assert.equal(await page.locator('.swap-choice a:visible').count(), 3)
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-  await page.locator('.swap-choice a').nth(1).press('Enter')
+  // Follow a link before the second photo update can reach its timer.
+  const finalView = await page.evaluate(async () => {
+    const next = document.querySelectorAll('.stage-a__overlay-nav .gallery-btn')[1]
+    const frame = () => new Promise(resolve => requestAnimationFrame(() => resolve()))
+    next.click()
+    await frame()
+    next.click()
+    await frame()
+    const view = document.querySelector('.stage-a__counter').textContent
+    document.querySelectorAll('.swap-choice a')[1].click()
+    return view
+  })
   await page.locator('#comparison article a:focus').waitFor()
   assert.equal(await page.locator('#comparison article a').nth(1).innerText(), replacement)
   await page.goBack()
+  assert.equal(await page.locator('.stage-a__counter').textContent(), finalView)
   await page.locator('.detail-comparison').filter({ hasText: 'Comparatif complet' }).click()
   await page.locator('#comparison-title:focus').waitFor()
   assert.equal(page.url(), full)
