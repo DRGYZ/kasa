@@ -151,7 +151,8 @@ export default function Home({ photos, onPhoto }) {
       )}
 
       <Comparison photos={photos} listings={comparison} onRemove={removeListing}
-        sector={activeFilter} selected={selected} topRated={topRated} />
+        sector={activeFilter} selected={selected} topRated={topRated}
+        onInclude={option => recoverFilters(option.sector, option.amenities, option.topRated)} />
 
       {!filteredListings.length && (
         <div className="no-matches" role="region" aria-label="Recherches proches" ref={results} tabIndex={-1}>

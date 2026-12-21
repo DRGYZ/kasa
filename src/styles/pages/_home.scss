@@ -228,6 +228,12 @@
     margin: 14px 0;
     article { padding: 12px; background: $bg-amenity; border-radius: 10px; }
   }
+  &__recovery {
+    padding: 10px 0;
+    border-block: 1px solid $border;
+    margin-bottom: 14px;
+    button { min-height: 44px; margin-block: 6px; }
+  }
   p.comparison__match { font-weight: 600; color: $ink; }
   &__scroll { overflow-x: auto; margin: 14px 0; }
   table { width: 100%; border-collapse: collapse; text-align: left; }
@@ -328,7 +334,7 @@
     color: black;
 
     .header, .footer, .skip-link, .home > :not(.comparison),
-    .comparison button, .comparison__match, .share-link { display: none; }
+    .comparison button, .comparison__match, .comparison__recovery, .share-link { display: none; }
 
     #root, .home, .comparison {
       display: block;

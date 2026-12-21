@@ -3,7 +3,7 @@ import { housingLink, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
 import { Link, useLocation } from "react-router-dom"
 import { parseLocation } from "../utils/location"
-import { filterGaps } from "../utils/alternatives"
+import { filterGaps, includeSelection } from "../utils/alternatives"
 
 function SearchMatch({ item, sector, selected, topRated }) {
   if (sector === "all" && !selected.length && !topRated) return null
@@ -19,9 +19,10 @@ function SearchMatch({ item, sector, selected, topRated }) {
   )
 }
 
-export default function Comparison({ listings, onRemove, photos, sector, selected, topRated }) {
+export default function Comparison({ listings, onRemove, onInclude, photos, sector, selected, topRated }) {
   const { search } = useLocation()
   if (!listings.length) return null
+  const recovery = includeSelection(listings, sector, selected, topRated)
   const equipment = listings.map(amenitiesOf)
   const common = [...(equipment[0] ?? [])].filter((name) =>
     equipment.every((items) => items.has(name)),
@@ -46,6 +47,14 @@ export default function Comparison({ listings, onRemove, photos, sector, selecte
           </article>
         ))}
       </div>
+      {recovery && (
+        <div className="comparison__recovery">
+          <p>Filtres à retirer pour retrouver toute la sélection · {recovery.label}</p>
+          <button type="button" onClick={() => onInclude(recovery)}>
+            Inclure {listings.length === 1 ? "ce logement" : "ces " + listings.length + " logements"} dans les résultats
+          </button>
+        </div>
+      )}
       {listings.length > 1 && (
         <>
           <p><strong>En commun</strong> · {common.join(", ") || "Aucun équipement commun indiqué"}</p>

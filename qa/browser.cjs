@@ -243,6 +243,14 @@ async function check(page, width) {
   await area.selectOption('arnouville')
   await page.locator('.filter-meta').filter({ hasText: '2 logements affichés' }).waitFor()
 
+  await page.goto(origin + '/kasa/#/?secteur=paris-17e&note=5&equipement=wifi&equipement=parking&comparer=c67ab8a7&comparer=b9123946')
+  await page.getByRole('button', { name: 'Inclure ces 2 logements dans les résultats' }).press('Enter')
+  await page.locator('.filter-meta:focus').filter({ hasText: '18 logements affichés' }).waitFor()
+  assert.equal(await page.locator('.comparison__recovery').count(), 0)
+  assert.equal(await page.locator('.compare-toggle[aria-pressed=true]').count(), 2)
+  assert.match(page.url(), /equipement=wifi/)
+  assert.doesNotMatch(page.url(), /parking|secteur|note=/)
+
   const kept = '?secteur=rive-gauche&note=5&equipement=wifi&equipement=parking&equipement=lift&equipement=washer'
   await page.goto(origin + '/kasa/#/' + kept + '&equipement=desk&comparer=c67ab8a7')
   const removeDesk = page.getByRole('button', { name: 'Retirer Bureau · 1 logement' })
