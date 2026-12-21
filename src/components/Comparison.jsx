@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { parseLocation } from "../utils/location"
 
 const synonyms = new Map([
@@ -6,6 +6,7 @@ const synonyms = new Map([
 ])
 
 export default function Comparison({ listings, onRemove }) {
+  const { search } = useLocation()
   const equipment = listings.map(({ equipments }) =>
     new Set(equipments.map((item) => synonyms.get(item) ?? item)),
   )
@@ -25,7 +26,7 @@ export default function Comparison({ listings, onRemove }) {
           {listings.map((item, index) => (
             <article key={item.id}>
               <span className="comparison__number">{index + 1}</span>
-              <Link to={`/housing/${item.id}`}>{item.title}</Link>
+              <Link to={`/housing/${item.id}`} state={{ catalogueSearch: search }}>{item.title}</Link>
               <p>{parseLocation(item.location).area ?? item.location} · {item.rating}/5</p>
               <button type="button" aria-label={`Retirer ${item.title}`} onClick={() => onRemove(item)}>Retirer</button>
             </article>

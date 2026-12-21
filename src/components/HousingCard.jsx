@@ -1,6 +1,6 @@
 import ListingImage from "./ListingImage"
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { parseLocation } from "../utils/location"
 
 export default function HousingCard({
@@ -17,10 +17,16 @@ export default function HousingCard({
   host = null,
   loading = "lazy",
 }) {
+  const { search } = useLocation()
   const [activePhotoIndex, setActivePhotoIndex] = useState(0)
 
   const pics = pictures && pictures.length > 0 ? pictures : [cover]
   const safeIdx = activePhotoIndex >= pics.length ? 0 : activePhotoIndex
+  const details = {
+    pathname: `/housing/${id}`,
+    search: safeIdx ? `?photo=${safeIdx + 1}` : "",
+  }
+  const returnState = { catalogueSearch: search }
   const secondaryIndices = pics.map((_, idx) => idx).filter((idx) => idx !== safeIdx).slice(0, 2)
   const isSingle = pics.length <= 1
   const { area, label } = parseLocation(location)
@@ -30,7 +36,7 @@ export default function HousingCard({
     <article className="card dir-a-card">
       <div className={`triptych ${isSingle ? "triptych--single" : ""}`.trim()}>
         <Link
-          to={`/housing/${id}`}
+          to={details} state={returnState}
           className="triptych__lead"
           aria-label={`Ouvrir ${title}`}
         >
@@ -81,7 +87,7 @@ export default function HousingCard({
         </div>
 
         <h2 className="card__title dir-a-card__title">
-          <Link to={`/housing/${id}`}>{title}</Link>
+          <Link to={details} state={returnState}>{title}</Link>
         </h2>
 
         {tags.length > 0 ? (
@@ -107,7 +113,7 @@ export default function HousingCard({
             ) : null}
             <span className="host-mini__name">Hôte : {host?.name || ""}</span>
           </div>
-          <Link to={`/housing/${id}`} className="card-cta">
+          <Link to={details} state={returnState} className="card-cta">
             Voir le logement →
           </Link>
         </div>

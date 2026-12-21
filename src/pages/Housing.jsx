@@ -1,4 +1,4 @@
-import { Link, Navigate, useParams } from "react-router-dom"
+import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom"
 import logements from "../data/logements.json"
 import Slideshow from "../components/Slideshow"
 import Tags from "../components/Tags"
@@ -9,6 +9,8 @@ import { parseLocation } from "../utils/location"
 
 export default function Housing() {
   const { id } = useParams()
+  const { state } = useLocation()
+  const [params, setParams] = useSearchParams()
   const logement = logements.find((item) => item.id === id)
 
   if (!logement) {
@@ -20,15 +22,24 @@ export default function Housing() {
     ? [...new Set([...logement.tags, locationTag])]
     : logement.tags
   const equipments = logement.equipments || []
+  const photo = Number(params.get("photo"))
+  const index = Number.isInteger(photo) && photo >= 1 && photo <= logement.pictures.length ? photo - 1 : 0
+
+  function selectPhoto(nextIndex) {
+    const next = new URLSearchParams(params)
+    if (nextIndex === 0) next.delete("photo")
+    else next.set("photo", String(nextIndex + 1))
+    setParams(next, { replace: true, state, preventScrollReset: true })
+  }
 
   return (
     <main className="housing">
-      <Link to="/" className="detail-crumb">
+      <Link to={{ pathname: "/", search: state?.catalogueSearch ?? "" }} className="detail-crumb">
         <span>← Retour aux annonces</span>
         {locationTag ? <span className="detail-crumb__route">{locationTag}</span> : null}
       </Link>
 
-      <Slideshow key={logement.id} pictures={logement.pictures} title={logement.title} />
+      <Slideshow index={index} onSelect={selectPhoto} key={logement.id} pictures={logement.pictures} title={logement.title} />
 
       <section className="housing__top detail-a__header">
         <div className="housing__left detail-a__main-meta">

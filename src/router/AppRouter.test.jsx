@@ -118,6 +118,28 @@ describe("Fiche logement", () => {
     }
   })
 
+  it("ouvre la photo choisie et conserve le comparatif au retour", async () => {
+    const listing = logements.find(({ pictures }) => pictures.length > 2)
+    const query = `?comparer=${listing.id}`
+    await visit("/" + query)
+    const thumb = galleryButton(`Comparer la photo 2 de ${listing.title}`)
+    act(() => thumb.click())
+    await act(async () => thumb.closest(".dir-a-card").querySelector(".card-cta").click())
+    expect(location.hash).toContain("?photo=2")
+    expect(container.querySelector(".slideshow img").getAttribute("src")).toBe(listing.pictures[1])
+    act(() => galleryButton("Image suivante").click())
+    expect(location.hash).toContain("?photo=3")
+    await act(async () => container.querySelector(".detail-crumb").click())
+    expect(location.hash).toBe("#/" + query)
+    expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
+  })
+
+  it("ignore une photo absente du catalogue", async () => {
+    const listing = logements[0]
+    await visit(`/housing/${listing.id}?photo=999`)
+    expect(container.querySelector(".slideshow img").getAttribute("src")).toBe(listing.pictures[0])
+  })
+
   it("revient à la dernière photo puis à la première", async () => {
     const listing = logements.find(({ pictures }) => pictures.length > 1)
     await visit(`/housing/${listing.id}`)

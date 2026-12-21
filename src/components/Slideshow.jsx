@@ -1,9 +1,8 @@
 import ListingImage from "./ListingImage"
-import { useRef, useState } from "react"
+import { useRef } from "react"
 
-export default function Slideshow({ pictures = [], title = "" }) {
-  const [index, setIndex] = useState(0)
-  const touchStartX = useRef(null)
+export default function Slideshow({ pictures = [], title = "", index, onSelect }) {
+  const touchStart = useRef(null)
   const stripRef = useRef(null)
   const total = pictures.length
 
@@ -15,12 +14,12 @@ export default function Slideshow({ pictures = [], title = "" }) {
   const syncStripThumb = (nextIdx) => {
     const btn = stripRef.current?.children?.[nextIdx]
     if (btn && typeof btn.scrollIntoView === "function") {
-      btn.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" })
+      btn.scrollIntoView({ block: "nearest", inline: "center", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
     }
   }
 
   const goTo = (nextIdx) => {
-    setIndex(nextIdx)
+    onSelect(nextIdx)
     syncStripThumb(nextIdx)
   }
 
@@ -28,17 +27,18 @@ export default function Slideshow({ pictures = [], title = "" }) {
   const goNext = () => goTo(currentIndex === total - 1 ? 0 : currentIndex + 1)
 
   const handleTouchStart = (event) => {
-    touchStartX.current = event.touches?.[0]?.clientX ?? null
+    touchStart.current = event.touches.length === 1 ? event.touches[0] : null
   }
 
   const handleTouchEnd = (event) => {
-    if (!showControls || touchStartX.current === null) return
-    const endX = event.changedTouches?.[0]?.clientX ?? null
-    if (endX === null) return
-    const deltaX = endX - touchStartX.current
-    touchStartX.current = null
-    if (Math.abs(deltaX) > 42) {
-      if (deltaX < 0) goNext()
+    const start = touchStart.current
+    touchStart.current = null
+    const end = event.changedTouches[0]
+    if (!showControls || !start || !end || end.identifier !== start.identifier) return
+    const dx = end.clientX - start.clientX
+    const dy = end.clientY - start.clientY
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) goNext()
       else goPrev()
     }
   }
@@ -54,6 +54,7 @@ export default function Slideshow({ pictures = [], title = "" }) {
         className="stage-a__main"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => { touchStart.current = null }}
       >
         <ListingImage
           className="slideshow__img"

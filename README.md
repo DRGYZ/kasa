@@ -35,3 +35,5 @@ Le workflow GitHub Actions exécute la même vérification sur `main` puis publi
 Les équipements cochés sont tous requis. Les compteurs de secteur suivent les équipements et le lien conserve les critères, par exemple `#/?secteur=rive-gauche&equipement=wifi`. Les variantes « WIFI » et « Wi-fi » sont regroupées. Le retour navigateur depuis une fiche retrouve la recherche.
 
 Le comparateur garde jusqu’à trois annonces dans le lien, même lorsqu’un filtre masque une carte. Les équipements communs sont regroupés. Le tableau distingue les équipements annoncés de ceux qui ne sont pas renseignés.
+
+Une miniature choisie sur la carte reste sélectionnée à l’ouverture de la fiche. Copiez le lien de la fiche pour partager la photo visible (`?photo=2`, par exemple). Le lien « Retour aux annonces » retrouve les filtres et le comparatif de la visite.
