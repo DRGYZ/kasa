@@ -108,6 +108,16 @@ describe("Page d'accueil et comparaison", () => {
 })
 
 describe("Fiche logement", () => {
+  it("retire les panneaux repliés de la navigation", async () => {
+    await visit(`/housing/${logements[0].id}`)
+    const button = container.querySelector(".collapse__header")
+    const panel = document.getElementById(button.getAttribute("aria-controls"))
+    for (let i = 0; i < 2; i++) {
+      expect(panel.hasAttribute("inert")).toBe(button.getAttribute("aria-expanded") === "false")
+      act(() => button.click())
+    }
+  })
+
   it("revient à la dernière photo puis à la première", async () => {
     const listing = logements.find(({ pictures }) => pictures.length > 1)
     await visit(`/housing/${listing.id}`)

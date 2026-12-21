@@ -18,7 +18,7 @@ export default function Comparison({ listings, onRemove }) {
 
   return (
     <section className="comparison" aria-label="Comparateur de logements">
-      <h2 role="status">Comparatif · {listings.length}/3</h2>
+      <h2 aria-live="polite" aria-atomic="true">Comparatif · {listings.length}/3</h2>
       {listings.length < 2 && <p>Choisissez {listings.length ? "un autre logement" : "deux ou trois logements"} pour comparer leurs équipements.</p>}
       {listings.length > 0 && (
         <div className="comparison__list">

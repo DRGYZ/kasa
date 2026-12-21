@@ -20,7 +20,7 @@ export default function Collapse({ title, badge = "", defaultOpen = false, child
         </span>
       </button>
 
-      <div className="collapse__content" id={contentId}>
+      <div className="collapse__content" id={contentId} inert={!isOpen}>
         <div className="collapse__inner-wrap">
           <div className="collapse__inner">{children}</div>
         </div>
