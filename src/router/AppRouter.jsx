@@ -19,9 +19,9 @@ function RouteFocus() {
   useLayoutEffect(() => {
     const from = previous.current
     const samePage = from?.pathname === pathname
-    // A pasted shortlist is a new hash entry, even from another catalogue.
-    // Local filter and photo changes replace their entry and keep focus.
-    const shared = pathname === "/" && !state && action === "POP"
+    // A pasted shortlist or photo is a new hash entry, even on the same
+    // page. Local updates replace the current entry and keep focus.
+    const shared = !state && action === "POP" && (pathname === "/" || pathname.startsWith("/housing/"))
     if (samePage && !shared) return
     const main = document.querySelector("main")
     const title = main?.querySelector("h1")?.textContent
@@ -38,8 +38,8 @@ function RouteFocus() {
         title.focus({ preventScroll: true })
         title.scrollIntoView?.({ block: "start" })
       } else if (samePage && main) {
-        // A pasted search can leave the old card focused thousands of
-        // pixels below the new filters or a partial-link notice.
+        // The previous control can be far below new search criteria,
+        // a partial-link notice or the requested photo.
         main.focus({ preventScroll: true })
         document.documentElement.scrollTop = 0
       }
