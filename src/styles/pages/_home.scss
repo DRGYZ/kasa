@@ -223,10 +223,11 @@
   background: $bg-surface;
   border: 1px solid $border;
   border-radius: $radius-card;
-  font-size: 14px;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
   line-height: 1.55;
   color: $ink;
-  h2 { font-size: 16px; scroll-margin-top: 24px; }
+  h2 { font-size: 1rem; scroll-margin-top: 24px; }
   p { color: $ink-muted; margin: 4px 0; }
   a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   &__list {
@@ -243,7 +244,7 @@
     button { min-height: 44px; margin-block: 6px; }
   }
   p.comparison__match { font-weight: 600; color: $ink; }
-  &__scroll { overflow-x: auto; margin: 14px 0; }
+  &__scroll { container-type: inline-size; overflow-x: auto; margin: 14px 0; }
   table { width: 100%; border-collapse: collapse; text-align: left; }
   td, th { padding: 10px; min-width: 9rem; border-bottom: 1px solid $border; }
   thead th { background: $ink; color: white; }
@@ -255,16 +256,25 @@
   margin-right: 6px;
   background: $accent-soft;
   color: $accent-ink;
-  font: 700 13px/24px $font-mono;
-  width: 24px;
+  font: 700 .8125rem/1.5rem $font-mono;
+  width: 1.5rem;
   text-align: center;
   border-radius: 50%;
+}
+@container (max-width: 13rem) {
+  .comparison table {
+    font-size: .75rem;
+    line-height: 1.35;
+    th:first-child { width: 52%; hyphens: auto; }
+    th, td { padding-inline: 1px; }
+    th .comparison__number { width: 1.125rem; line-height: 1.125rem; }
+  }
 }
 .comparison__priority { display: block; font-size: .8rem; font-weight: 500; }
 .comparison__short { display: none; }
 @media (max-width: 760px) {
   .comparison {
-    table { table-layout: fixed; font-size: 13px; }
+    table { table-layout: fixed; font-size: .8125rem; }
     th, td { min-width: 0; padding: 8px 3px; text-align: center; overflow-wrap: anywhere; }
     th:first-child { width: 44%; text-align: left; }
     th .comparison__number { margin: 0; }

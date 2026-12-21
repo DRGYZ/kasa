@@ -59,7 +59,7 @@ export default function Comparison({ listings, onRemove, onInclude, photos, sect
       {listings.length > 1 && (
         <>
           <p><strong>En commun</strong> · {common.join(", ") || "Aucun équipement commun indiqué"}</p>
-          <p className="comparison__short">— = équipement non indiqué</p>
+          <p className="comparison__short">✓ = indiqué · — = non indiqué</p>
           <div className="comparison__scroll" role="region" aria-label="Différences entre logements" tabIndex={0}>
             <table aria-label="Équipements qui varient entre les logements">
               <thead>
@@ -86,7 +86,7 @@ export default function Comparison({ listings, onRemove, onInclude, photos, sect
                       return (
                         <td key={item.id} aria-label={value}>
                           <span className="comparison__long">{value}</span>
-                          <span className="comparison__short" aria-hidden="true">{included ? "Oui" : "—"}</span>
+                          <span className="comparison__short" aria-hidden="true">{included ? "✓" : "—"}</span>
                         </td>
                       )
                     })}
