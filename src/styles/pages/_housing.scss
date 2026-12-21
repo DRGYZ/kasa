@@ -1,5 +1,14 @@
 @use "../utils/variables" as *;
 
+.photo-notice {
+  color: $ink;
+  background: $accent-soft;
+  padding: 12px 16px;
+  margin: 0 0 12px;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+
 .detail-crumb {
   display: inline-flex;
   align-items: center;

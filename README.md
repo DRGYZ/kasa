@@ -15,6 +15,8 @@ npm run dev
 
 Vite sert l’application sous `/kasa/`. Les annonces proviennent de `src/data/logements.json` et les photos de logements sont hébergées par OpenClassrooms. Une icône locale remplace les images distantes indisponibles. Les deux bannières locales utilisent des WebP adaptés à la largeur de l’écran.
 
+Un lien vers une photo inconnue, ambiguë ou mal numérotée ouvre la première vue et affiche une explication.
+
 Lorsque vous maintenez une flèche pour parcourir les photos, la galerie et le lien « Partager cette vue » suivent chaque changement. La barre d’adresse regroupe les changements rapides pour respecter les limites de l’historique du navigateur.
 
 ## Comparer deux logements

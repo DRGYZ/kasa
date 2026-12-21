@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef } from "react"
+import { usePhotoSelection } from "./usePhotoSelection"
 import ShareLink from "../components/ShareLink"
 import { housingLink, readSelection, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
-import { Link, Navigate, useLocation, useNavigationType, useParams, useSearchParams } from "react-router-dom"
+import { Link, Navigate, useLocation, useParams } from "react-router-dom"
 import logements from "../data/logements.json"
 import Slideshow from "../components/Slideshow"
 import Tags from "../components/Tags"
@@ -14,25 +14,8 @@ import { parseLocation } from "../utils/location"
 export default function Housing({ photos, onPhoto }) {
   const { id } = useParams()
   const { state } = useLocation()
-  const navigation = useNavigationType()
-  const [params, setParams] = useSearchParams()
   const logement = logements.find((item) => item.id === id)
-
-  const photo = Number(params.get("photo"))
-  const linkedIndex = Number.isInteger(photo) && photo >= 1 && photo <= logement?.pictures.length ? photo - 1 : 0
-
-  const index = photos[id] ?? linkedIndex
-  const pending = useRef()
-  const lastWrite = useRef(-Infinity)
-
-  // A direct link or history traversal takes priority over a pending photo.
-  useLayoutEffect(() => {
-    if (navigation === "POP" && logement) {
-      clearTimeout(pending.current)
-      onPhoto(id, linkedIndex)
-    }
-  }, [navigation, logement, id, linkedIndex, onPhoto])
-  useLayoutEffect(() => () => clearTimeout(pending.current), [id])
+  const { index, invalid, selectPhoto } = usePhotoSelection(logement, photos, onPhoto)
 
   if (!logement) {
     return <Navigate to="/404" replace />
@@ -51,24 +34,6 @@ export default function Housing({ photos, onPhoto }) {
 
   const photoLink = housingLink(id, index)
 
-  function selectPhoto(nextIndex) {
-    if (nextIndex === index) return
-    // Keep the image, catalogue and share link immediate. Holding an arrow
-    // can otherwise exhaust WebKit’s limit on history writes.
-    onPhoto(id, nextIndex)
-    function writePhoto() {
-      const next = new URLSearchParams(params)
-      if (nextIndex === 0) next.delete("photo")
-      else next.set("photo", String(nextIndex + 1))
-      lastWrite.current = performance.now()
-      setParams(next, { replace: true, state, preventScrollReset: true })
-    }
-    clearTimeout(pending.current)
-    const wait = 160 - (performance.now() - lastWrite.current)
-    if (wait > 0) pending.current = setTimeout(writePhoto, wait)
-    else writePhoto()
-  }
-
   return (
     <main className="housing" key={id}>
       <Link to={{ pathname: "/", search: state?.catalogueSearch ?? "" }} state={{ originId: state?.originId }} className="detail-crumb">
@@ -76,6 +41,9 @@ export default function Housing({ photos, onPhoto }) {
         {locationTag ? <span className="detail-crumb__route">{locationTag}</span> : null}
       </Link>
 
+      {invalid && <p className="photo-notice" role="status">
+        Cette photo ne figure pas dans l’annonce. La galerie s’ouvre sur la première photo.
+      </p>}
       <Slideshow index={index} onSelect={selectPhoto} pictures={logement.pictures} title={logement.title} />
 
       <ShareLink

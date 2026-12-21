@@ -272,10 +272,14 @@ describe("Fiche logement", () => {
     expect(location.hash).not.toContain("photo=")
   })
 
-  it("ignore une photo absente du catalogue", async () => {
+  it.each(["999", "2e0", "0x2", "2&photo=3", ""])("signale un lien photo invalide (%s)", async value => {
     const listing = logements[0]
-    await visit(`/housing/${listing.id}?photo=999`)
+    await visit(`/housing/${listing.id}?photo=${value}`)
+    expect(container.querySelector(".photo-notice")).not.toBeNull()
     expect(container.querySelector(".slideshow img").getAttribute("src")).toBe(listing.pictures[0])
+    act(() => galleryButton("Image suivante").click())
+    expect(container.querySelector(".photo-notice")).toBeNull()
+    expect(location.hash).toBe(`#/housing/${listing.id}?photo=2`)
   })
 
   it("regroupe les changements rapides sans retarder la photo ni le lien partagé", async () => {
