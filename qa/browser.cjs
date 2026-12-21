@@ -142,6 +142,9 @@ async function check(page, width) {
   }, original)
   await page.unroute(original)
   const current = page.locator('.slideshow [aria-pressed=true]:visible')
+  assert(await current.evaluate(button => button.dispatchEvent(new KeyboardEvent('keydown', {
+    key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true,
+  }))))
   await current.press('End')
   await page.waitForFunction(() => document.activeElement.matches('.slideshow [aria-pressed=true]:last-child'))
   const selected = await current.elementHandle()
@@ -155,7 +158,7 @@ async function check(page, width) {
   assert.equal(await page.locator('.slideshow [aria-pressed]').count(), require('../src/data/logements.json')[0].pictures.length)
   await current.press('ArrowRight')
   await page.waitForFunction(() => document.activeElement.matches('.slideshow [aria-pressed=true]:first-child'))
-  assert(!page.url().includes('photo='))
+  await page.waitForURL(url => !url.hash.includes('photo='))
   assert.equal(await photoField.inputValue(), address)
   assert.equal(await page.locator('.slideshow [aria-pressed][tabindex="0"]:visible').count(), 1)
   await page.locator('.detail-crumb').click()
@@ -256,7 +259,7 @@ async function check(page, width) {
   await page.locator('#comparison article a:focus').waitFor()
   assert.match(await page.locator('#comparison article a').getAttribute('href'), /photo=3$/)
   assert.equal(await page.locator('.triptych__badge').first().innerText(), 'Photo 3 / 5')
-  assert(!page.url().includes('photo='))
+  await page.waitForURL(url => !url.hash.includes('photo='))
 }
 
 async function checkTouch(page) {

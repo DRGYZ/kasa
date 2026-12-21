@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useLayoutEffect, useRef } from "react"
 import ShareLink from "../components/ShareLink"
 import { housingLink, readSelection, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
@@ -19,13 +19,20 @@ export default function Housing({ photos, onPhoto }) {
   const logement = logements.find((item) => item.id === id)
 
   const photo = Number(params.get("photo"))
-  const index = Number.isInteger(photo) && photo >= 1 && photo <= logement?.pictures.length ? photo - 1 : 0
+  const linkedIndex = Number.isInteger(photo) && photo >= 1 && photo <= logement?.pictures.length ? photo - 1 : 0
 
-  // The URL also changes through direct links, reload and browser history.
-  // Keep the catalogue in sync even if no slideshow button was pressed.
-  useEffect(() => {
-    if (navigation === "POP" && logement) onPhoto(id, index)
-  }, [navigation, logement, id, index, onPhoto])
+  const index = photos[id] ?? linkedIndex
+  const pending = useRef()
+  const lastWrite = useRef(-Infinity)
+
+  // A direct link or history traversal takes priority over a pending photo.
+  useLayoutEffect(() => {
+    if (navigation === "POP" && logement) {
+      clearTimeout(pending.current)
+      onPhoto(id, linkedIndex)
+    }
+  }, [navigation, logement, id, linkedIndex, onPhoto])
+  useLayoutEffect(() => () => clearTimeout(pending.current), [id])
 
   if (!logement) {
     return <Navigate to="/404" replace />
@@ -45,12 +52,21 @@ export default function Housing({ photos, onPhoto }) {
   const photoLink = housingLink(id, index)
 
   function selectPhoto(nextIndex) {
-    // Record the choice before a fast Back action can interrupt the route update.
+    if (nextIndex === index) return
+    // Keep the image, catalogue and share link immediate. Holding an arrow
+    // can otherwise exhaust WebKit’s limit on history writes.
     onPhoto(id, nextIndex)
-    const next = new URLSearchParams(params)
-    if (nextIndex === 0) next.delete("photo")
-    else next.set("photo", String(nextIndex + 1))
-    setParams(next, { replace: true, state, preventScrollReset: true })
+    function writePhoto() {
+      const next = new URLSearchParams(params)
+      if (nextIndex === 0) next.delete("photo")
+      else next.set("photo", String(nextIndex + 1))
+      lastWrite.current = performance.now()
+      setParams(next, { replace: true, state, preventScrollReset: true })
+    }
+    clearTimeout(pending.current)
+    const wait = 160 - (performance.now() - lastWrite.current)
+    if (wait > 0) pending.current = setTimeout(writePhoto, wait)
+    else writePhoto()
   }
 
   return (

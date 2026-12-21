@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react"
 import { createRoot } from "react-dom/client"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import logements from "../data/logements.json"
 import AppRouter from "./AppRouter"
 
@@ -276,6 +276,28 @@ describe("Fiche logement", () => {
     const listing = logements[0]
     await visit(`/housing/${listing.id}?photo=999`)
     expect(container.querySelector(".slideshow img").getAttribute("src")).toBe(listing.pictures[0])
+  })
+
+  it("regroupe les changements rapides sans retarder la photo ni le lien partagé", async () => {
+    const listing = logements.find(item => item.pictures.length >= 4)
+    const path = `/housing/${listing.id}`
+    await visit(path)
+    vi.useFakeTimers()
+    try {
+      const next = galleryButton("Image suivante")
+      for (let i = 0; i < 3; i++) act(() => next.click())
+      expect(location.hash).toBe("#" + path + "?photo=2")
+      expect(container.querySelector(".slideshow__img").getAttribute("src")).toBe(listing.pictures[3])
+      expect(container.querySelector(".share-link input").value).toContain("?photo=4")
+      act(() => vi.advanceTimersByTime(170))
+      expect(location.hash).toBe("#" + path + "?photo=4")
+      act(() => next.click())
+      act(() => container.querySelector(".detail-crumb").click())
+      act(() => vi.advanceTimersByTime(170))
+      expect(location.hash).toBe("#/")
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("ignore une erreur tardive sur la photo précédente", async () => {

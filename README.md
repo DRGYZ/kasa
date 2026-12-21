@@ -15,6 +15,8 @@ npm run dev
 
 Vite sert l’application sous `/kasa/`. Les annonces proviennent de `src/data/logements.json` et les photos de logements sont hébergées par OpenClassrooms. Une icône locale remplace les images distantes indisponibles. Les deux bannières locales utilisent des WebP adaptés à la largeur de l’écran.
 
+Lorsque vous maintenez une flèche pour parcourir les photos, la galerie et le lien « Partager cette vue » suivent chaque changement. La barre d’adresse regroupe les changements rapides pour respecter les limites de l’historique du navigateur.
+
 ## Comparer deux logements
 
 Ajoutez `#/?comparer=c67ab8a7&comparer=b9123946` à l’adresse de départ. Les deux annonces mentionnent le Wi-Fi. Seule celle du Canal Saint-Martin précise qu’un parking est disponible.
