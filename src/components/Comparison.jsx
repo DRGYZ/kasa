@@ -27,9 +27,10 @@ export default function Comparison({ listings, onRemove, onInclude, photos, sect
   const common = [...(equipment[0] ?? [])].filter((name) =>
     equipment.every((items) => items.has(name)),
   )
+  const priorities = new Set(selected.map(option => option.label))
   const differences = [...new Set(equipment.flatMap((items) => [...items]))]
     .filter((name) => !common.includes(name))
-    .sort((a, b) => a.localeCompare(b, "fr"))
+    .sort((a, b) => Number(priorities.has(b)) - Number(priorities.has(a)) || a.localeCompare(b, "fr"))
 
   return (
     <section id="comparison" className="comparison" aria-label="Comparateur de logements">
@@ -75,7 +76,10 @@ export default function Comparison({ listings, onRemove, onInclude, photos, sect
               <tbody>
                 {differences.map((name) => (
                   <tr key={name}>
-                    <th scope="row">{name}</th>
+                    <th scope="row">
+                      {name}
+                      {priorities.has(name) && <small className="comparison__priority">Votre filtre</small>}
+                    </th>
                     {listings.map((item, index) => {
                       const included = equipment[index].has(name)
                       const value = included ? "Oui" : "Non indiqué"

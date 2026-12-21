@@ -14,7 +14,7 @@ Avec une sélection active, le bouton sous les filtres permet de passer directem
 
 Sur un lien de comparaison, les photos des annonces situées sous le tableau attendent que les cartes approchent de l’écran. La grille sans sélection continue à charger ses deux premières cartes immédiatement.
 
-Le comparateur garde jusqu’à trois annonces dans le lien, même lorsqu’un filtre masque une carte. Les équipements communs sont regroupés. Le tableau distingue les équipements annoncés de ceux qui ne sont pas renseignés.
+Le comparateur garde jusqu’à trois annonces dans le lien, même lorsqu’un filtre masque une carte. Les équipements communs sont regroupés. Les différences qui correspondent à vos filtres apparaissent en premier avec la mention « Votre filtre ». Le lien du comparatif seul et la fiche imprimée omettent cette mention. Le tableau distingue les équipements annoncés de ceux qui ne sont pas renseignés.
 
 Si vous modifiez les filtres après avoir sélectionné un logement, sa fiche dans le comparatif précise ce qui l’écarte des résultats. Une annonce sans mention de parking peut en avoir un. Seule la présence annoncée compte pour le filtre. Pour retrouver les annonces du comparatif dans les résultats, « Inclure ces logements » retire seulement les critères signalés et garde ceux que tous les logements choisis remplissent. Ces indications restent à l’écran et ne figurent pas sur la feuille imprimée.
 

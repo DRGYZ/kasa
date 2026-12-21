@@ -260,6 +260,7 @@
   text-align: center;
   border-radius: 50%;
 }
+.comparison__priority { display: block; font-size: .8rem; font-weight: 500; }
 .comparison__short { display: none; }
 @media (max-width: 760px) {
   .comparison {
@@ -342,7 +343,7 @@
     color: black;
 
     .header, .footer, .skip-link, .home > :not(.comparison),
-    .comparison button, .comparison__match, .comparison__recovery, .share-link { display: none; }
+    .comparison button, .comparison__match, .comparison__priority, .comparison__recovery, .share-link { display: none; }
 
     #root, .home, .comparison {
       display: block;

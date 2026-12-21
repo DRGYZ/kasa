@@ -161,6 +161,16 @@ describe("Page d'accueil et comparaison", () => {
     expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
   })
 
+  it("place les différences recherchées en tête et garde les équipements communs à part", async () => {
+    await visit("/?equipement=wifi&equipement=parking&comparer=c67ab8a7&comparer=b9123946")
+    const first = () => container.querySelector(".comparison tbody th").textContent
+    expect(first()).toBe("ParkingVotre filtre")
+    expect(container.querySelectorAll(".comparison__priority")).toHaveLength(1)
+    act(() => container.querySelectorAll(".amenities input")[1].click())
+    expect(first()).toBe("Cuisine équipée")
+    expect(container.querySelector(".comparison__priority")).toBeNull()
+  })
+
   it("réintègre le comparatif en gardant les critères communs et les deux choix", async () => {
     await visit("/?secteur=paris-17e&note=5&equipement=wifi&equipement=parking&comparer=c67ab8a7&comparer=b9123946")
     const recovery = container.querySelector(".comparison__recovery")

@@ -293,6 +293,8 @@ async function check(page, width) {
   await page.locator('.filter-meta').filter({ hasText: '2 logements affichés' }).waitFor()
 
   await page.goto(origin + '/kasa/#/?secteur=paris-17e&note=5&equipement=wifi&equipement=parking&comparer=c67ab8a7&comparer=b9123946')
+  await page.locator('.comparison tbody tr:first-child .comparison__priority').waitFor()
+  assert.match(await page.locator('.comparison tbody th').first().innerText(), /Parking/)
   await page.getByRole('button', { name: 'Inclure ces 2 logements dans les résultats' }).press('Enter')
   await page.locator('.filter-meta:focus').filter({ hasText: '18 logements affichés' }).waitFor()
   assert.equal(await page.locator('.comparison__recovery').count(), 0)
