@@ -15,7 +15,39 @@ npm run dev
 
 Vite sert l’application sous `/kasa/`. Les annonces proviennent de `src/data/logements.json` et les photos de logements sont hébergées par OpenClassrooms. Une icône locale remplace les images distantes indisponibles. Les deux bannières locales utilisent des WebP adaptés à la largeur de l’écran.
 
-## Vérifier et publier
+## Comparer deux logements
+
+Ajoutez `#/?comparer=c67ab8a7&comparer=b9123946` à l’adresse de départ. Les deux annonces mentionnent le Wi-Fi. Seule celle du Canal Saint-Martin précise qu’un parking est disponible.
+
+![Équipements communs et différences entre deux appartements parisiens](docs/screenshots/comparatif.png)
+
+Le comparateur garde jusqu’à trois annonces dans le lien, même lorsqu’un filtre masque une carte. Les équipements communs sont regroupés. Le tableau distingue les équipements annoncés de ceux qui ne sont pas renseignés.
+
+Le lien « Voir le comparatif » permet de revenir à la sélection depuis une carte. Quand les trois places sont prises, les autres cartes proposent ce lien pour libérer une place. Au retour d’une fiche, le focus rejoint le titre du logement dans la grille ou le comparatif d’origine.
+
+À partir de deux annonces, « Imprimer le comparatif » prépare uniquement la sélection, avec les secteurs, notes, équipements communs et différences. Les numéros relient chaque colonne à son logement.
+
+## Partager une recherche
+
+Les équipements cochés sont tous requis. Les compteurs de secteur suivent les équipements et le lien conserve les critères, par exemple `#/?secteur=rive-gauche&equipement=wifi`. Les variantes « WIFI » et « Wi-fi » sont regroupées. Le retour navigateur depuis une fiche retrouve la recherche.
+
+Le nombre à côté de chaque équipement indique combien de logements affichés en disposent. Les fiches, les filtres et la comparaison emploient les mêmes libellés. La note 5/5 se combine avec le secteur et les équipements. Les anciens liens `secteur=top-rated` ouvrent toujours les annonces cinq étoiles. Si aucun logement ne correspond, le catalogue propose les changements qui retirent le moins de critères possible. Chaque option indique les critères à retirer et le nombre exact de logements disponibles. Le comparatif reste intact.
+
+## Parcourir les photos
+
+Dans la galerie, Tab rejoint la photo sélectionnée. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.
+
+Si une photo de la galerie est indisponible, « Recharger la photo » réessaie sans quitter la fiche ni changer de position. Une miniature choisie sur la carte reste sélectionnée à l’ouverture de la fiche. Copiez le lien de la fiche pour partager la photo visible (`?photo=2`, par exemple). Le lien « Retour aux annonces » retrouve les filtres et le comparatif de la visite.
+
+## Structure du projet
+
+- `src/pages/` et `src/router/` définissent les vues et la navigation.
+- `src/components/` contient les cartes, la galerie et les sections repliables.
+- `src/styles/` regroupe les styles Sass.
+
+Les polices variables Plus Jakarta Sans, JetBrains Mono proviennent de Fontsource 5.3.1 (sous-ensemble latin). Les fichiers WOFF2 et leurs licences SIL OFL 1.1 sont dans `public/fonts/`. Le navigateur charge les polices depuis le site.
+
+## Vérifier en local
 
 ```sh
 npm run verify
@@ -25,18 +57,6 @@ npm run preview
 `verify` exécute ESLint, les tests Vitest et le build Vite. Les tests ouvrent les fiches via le routeur et couvrent la boucle de la galerie, le cas d’une seule photo et la redirection d’un identifiant inconnu.
 
 Le workflow GitHub Actions exécute la même vérification sur `main` puis publie l’artefact `dist/` sur GitHub Pages. Les routes utilisent un hash pour permettre l’ouverture directe des fiches sur l’hébergement statique.
-
-- `src/pages/` et `src/router/` définissent les vues et la navigation.
-- `src/components/` contient les cartes, la galerie et les sections repliables.
-- `src/styles/` regroupe les styles Sass.
-
-### Partager une recherche
-
-Les équipements cochés sont tous requis. Les compteurs de secteur suivent les équipements et le lien conserve les critères, par exemple `#/?secteur=rive-gauche&equipement=wifi`. Les variantes « WIFI » et « Wi-fi » sont regroupées. Le retour navigateur depuis une fiche retrouve la recherche.
-
-Le comparateur garde jusqu’à trois annonces dans le lien, même lorsqu’un filtre masque une carte. Les équipements communs sont regroupés. Le tableau distingue les équipements annoncés de ceux qui ne sont pas renseignés.
-
-Si une photo de la galerie est indisponible, « Recharger la photo » réessaie sans quitter la fiche ni changer de position. Une miniature choisie sur la carte reste sélectionnée à l’ouverture de la fiche. Copiez le lien de la fiche pour partager la photo visible (`?photo=2`, par exemple). Le lien « Retour aux annonces » retrouve les filtres et le comparatif de la visite.
 
 ## Parcours navigateur facultatif
 
@@ -60,13 +80,3 @@ node qa/browser.cjs webkit
 ```
 
 Le test utilise les fichiers locaux. Les vérifications sur les moteurs de bureau ne couvrent pas les appareils mobiles réels.
-
-Le nombre à côté de chaque équipement indique combien de logements affichés en disposent. Les fiches, les filtres et la comparaison emploient les mêmes libellés. La note 5/5 se combine avec le secteur et les équipements. Les anciens liens `secteur=top-rated` ouvrent toujours les annonces cinq étoiles. Si aucun logement ne correspond, le catalogue propose les changements qui retirent le moins de critères possible. Chaque option indique les critères à retirer et le nombre exact de logements disponibles. Le comparatif reste intact.
-
-Le lien « Voir le comparatif » permet de revenir à la sélection depuis une carte. Quand les trois places sont prises, les autres cartes proposent ce lien pour libérer une place. Au retour d’une fiche, le focus rejoint le titre du logement dans la grille ou le comparatif d’origine.
-
-Dans la galerie, Tab rejoint la photo sélectionnée. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.
-
-À partir de deux annonces, « Imprimer le comparatif » prépare uniquement la sélection, avec les secteurs, notes, équipements communs et différences. Les numéros relient chaque colonne à son logement.
-
-Les polices variables Plus Jakarta Sans, JetBrains Mono proviennent de Fontsource 5.3.1 (sous-ensemble latin). Les fichiers WOFF2 et leurs licences SIL OFL 1.1 sont dans `public/fonts/`. Le navigateur charge les polices depuis le site.
