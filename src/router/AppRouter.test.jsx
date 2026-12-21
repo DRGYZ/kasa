@@ -120,6 +120,22 @@ describe("Page d'accueil et comparaison", () => {
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(Number(count))
   })
 
+  it("explique les suggestions par mots-clés sans les présenter comme des voisins", async () => {
+    await visit("/housing/5323c29b")
+    const suggestions = container.querySelectorAll(".nearby a")
+    expect(suggestions).toHaveLength(3)
+    expect(suggestions[0].getAttribute("href")).toContain("2cf259e1")
+    expect(suggestions[0].querySelector("small").textContent).toBe("Paris 11e · Marais · Studio")
+    expect(container.querySelector("#nearby-title").textContent).toContain("mots-clés")
+  })
+
+  it("privilégie les annonces du même arrondissement avant les mots-clés", async () => {
+    await visit("/housing/7af00cd6")
+    expect(container.querySelectorAll(".nearby a")).toHaveLength(2)
+    expect(container.querySelector(".nearby small")).toBeNull()
+    expect(container.querySelector("#nearby-title").textContent).toContain("Paris 11e")
+  })
+
   it("affiche les mêmes libellés dans les filtres et sur la fiche", async () => {
     const listing = logements.find(item => item.equipments.includes("WIFI"))
     await visit(`/housing/${listing.id}`)

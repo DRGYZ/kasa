@@ -437,6 +437,18 @@ async function check(page, width) {
   await page.locator('.detail-crumb').waitFor()
   assert.equal(await nearby.count(), 0)
 
+  await page.goto(origin + '/kasa/#/housing/c67ab8a7')
+  await nearby.first().waitFor()
+  assert.match(await nearby.first().innerText(), /Paris 18e · Montmartre/)
+  await nearby.first().click()
+  await page.waitForURL(/housing\/f72a452f/)
+  await page.locator('.detail-crumb').click()
+  await page.locator('#listing-f72a452f:focus').waitFor()
+  await page.goto(origin + '/kasa/#/?secteur=paris-17e')
+  await page.locator('#listing-c67ab8a7').click()
+  await page.locator('.detail-crumb').waitFor()
+  assert.equal(await nearby.count(), 0)
+
   await page.goto(origin + '/kasa/#/?equipement=baignoire')
   const more = page.locator('.more-amenities summary')
   await more.waitFor()

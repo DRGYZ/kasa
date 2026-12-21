@@ -44,7 +44,7 @@ Pour cibler un lieu précis, sélectionnez un arrondissement ou une commune. Ce 
 
 Le nombre à côté de chaque équipement indique combien de logements affichés en disposent. Les fiches, les filtres et la comparaison emploient les mêmes libellés. La note 5/5 se combine avec le secteur et les équipements. Les anciens liens `secteur=top-rated` ouvrent toujours les annonces cinq étoiles. Si aucun logement ne correspond, le catalogue propose les changements qui retirent le moins de critères possible. Chaque option indique les critères à retirer et le nombre exact de logements disponibles. Le comparatif reste intact.
 
-En bas de fiche, « À découvrir aussi » présente les autres résultats du même arrondissement ou de la même commune qui respectent vos critères. Les annonces déjà accessibles dans « Dans votre comparatif » ne sont pas répétées.
+En bas de fiche, « À découvrir aussi » présente les autres résultats du même arrondissement ou de la même commune qui respectent vos critères. Si aucun autre résultat ne se situe dans ce lieu, la fiche propose jusqu’à trois annonces ayant des mots-clés en commun. Le lieu de chaque annonce et les mots-clés partagés sont indiqués. Les annonces déjà accessibles dans « Dans votre comparatif » ne sont pas répétées.
 
 Quand plusieurs logements sont sélectionnés, ouvrez une fiche du comparatif. En bas de page, « Dans votre comparatif » mène directement aux autres fiches, à la dernière photo consultée. Le retour aux annonces retrouve les filtres et la fiche dans le comparatif.
 

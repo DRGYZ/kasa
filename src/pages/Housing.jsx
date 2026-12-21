@@ -35,10 +35,16 @@ export default function Housing({ photos, onPhoto }) {
   const full = selection.length === 3 && !included
   const destination = included || full ? selection : [...selection, logement]
 
-  const nearby = catalogueResults(filters).filteredListings.filter(item =>
-    locationTag && item !== logement && parseLocation(item.location).area === locationTag &&
-    !(included && selection.includes(item)),
+  const alternatives = catalogueResults(filters).filteredListings.filter(item =>
+    item !== logement && !(included && selection.includes(item)),
   )
+  const nearby = alternatives.filter(item => locationTag && parseLocation(item.location).area === locationTag)
+  // Tags describe a common theme, never evidence of geographic proximity.
+  const suggestions = nearby.length ? nearby.map(item => ({ item })) : alternatives
+    .map(item => ({ item, shared: item.tags.filter(tag => logement.tags.includes(tag)) }))
+    .filter(({ shared }) => shared.length)
+    .sort((a, b) => b.shared.length - a.shared.length)
+    .slice(0, 3)
   const photoLink = housingLink(id, index)
 
   return (
@@ -159,17 +165,20 @@ export default function Housing({ photos, onPhoto }) {
           ))}
         </nav>
       )}
-      {nearby.length > 0 && (
+      {suggestions.length > 0 && (
         <nav className="selection-nav nearby" aria-labelledby="nearby-title">
-          <h2 id="nearby-title">À découvrir aussi · {locationTag}</h2>
-          {nearby.map(item => (
+          <h2 id="nearby-title">{nearby.length ? `À découvrir aussi · ${locationTag}` : "Annonces avec des mots-clés en commun"}</h2>
+          {suggestions.map(({ item, shared }) => (
             <Link
               key={item.id}
               to={housingLink(item.id, photos[item.id])}
               state={{ catalogueSearch: state?.catalogueSearch, originId: `listing-${item.id}` }}
             >
               <span>{item.rating}/5</span>
-              <span>{item.title}</span>
+              <span>
+                {item.title}
+                {shared && <small>{parseLocation(item.location).area} · {shared.join(" · ")}</small>}
+              </span>
               <span aria-hidden="true">→</span>
             </Link>
           ))}
