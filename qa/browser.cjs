@@ -31,6 +31,17 @@ async function check(page, width) {
   await page.locator('.detail-crumb').click()
   await comparison.waitFor()
   assert.equal(page.url(), catalogue)
+  await last.locator('.view-comparison').click()
+  await page.locator('#comparison h2:focus').waitFor()
+  const remove = page.locator('#comparison button').first()
+  for (const remaining of [2, 1]) {
+    await remove.click()
+    await page.locator('#comparison article').nth(remaining).waitFor({ state: 'detached' })
+    assert.equal(await page.locator('#comparison article').count(), remaining)
+    assert(await page.locator('#comparison h2').evaluate(el => el.matches(':focus')))
+  }
+  await remove.click()
+  await page.locator('.compare-toggle:focus').waitFor()
 }
 
 async function run() {

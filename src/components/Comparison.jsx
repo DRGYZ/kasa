@@ -19,8 +19,8 @@ export default function Comparison({ listings, onRemove }) {
     .sort((a, b) => a.localeCompare(b, "fr"))
 
   return (
-    <section className="comparison" aria-label="Comparateur de logements">
-      <h2 aria-live="polite" aria-atomic="true">Comparatif · {listings.length}/3</h2>
+    <section id="comparison" className="comparison" aria-label="Comparateur de logements">
+      <h2 tabIndex={-1} aria-live="polite" aria-atomic="true">Comparatif · {listings.length}/3</h2>
       {listings.length === 1 && <p>Choisissez un autre logement pour comparer les équipements.</p>}
       <div className="comparison__list">
         {listings.map((item, index) => (

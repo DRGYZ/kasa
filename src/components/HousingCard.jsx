@@ -8,7 +8,8 @@ export default function HousingCard({
   title,
   cover,
   compared,
-  limitReached,
+  comparisonCount,
+  onViewComparison,
   onCompare,
   pictures = [],
   location = "",
@@ -45,6 +46,7 @@ export default function HousingCard({
   const isSingle = pics.length <= 1
   const { area, label } = parseLocation(location)
   const areaLabel = area || label
+  const full = comparisonCount === 3 && !compared
 
   return (
     <article className="card dir-a-card" ref={card}>
@@ -87,13 +89,18 @@ export default function HousingCard({
       <div className="dir-a-card__body">
         <div className="dir-a-card__meta">
           {areaLabel ? <span className="arr-chip">{areaLabel}</span> : <span />}
-          <button type="button" className="compare-toggle"
+          {!full && <button type="button" className="compare-toggle" id={`compare-${id}`}
             aria-label={`Comparer ${title}`}
             aria-pressed={compared}
-            disabled={limitReached && !compared}
             onClick={onCompare}>
             {compared ? "✓ Sélectionné" : "+ Comparer"}
-          </button>
+          </button>}
+          {(compared || full) && (
+            <button type="button" className="view-comparison" aria-controls="comparison"
+              onClick={onViewComparison}>
+              Voir le comparatif ({comparisonCount}/3)
+            </button>
+          )}
           <span className="rating-inline" aria-label={`Note ${rating} sur 5`}>
             <span className="rating-inline__star" aria-hidden="true">★</span>
             <span>{rating}/5</span>

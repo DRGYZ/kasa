@@ -37,6 +37,21 @@ export default function Home() {
     setParams(next, { replace: true, preventScrollReset: true })
   }
 
+  function viewComparison() {
+    const heading = document.querySelector("#comparison h2")
+    heading.focus({ preventScroll: true })
+    heading.scrollIntoView?.({ block: "start" })
+  }
+
+  function removeListing(item) {
+    toggleListing(item)
+    if (comparison.length > 1) viewComparison()
+    else {
+      const target = document.getElementById(`compare-${item.id}`) ?? document.querySelector(".filter-pill[aria-pressed=true]")
+      target.focus()
+    }
+  }
+
   const activeFilter = FILTER_DEFS.find(({ id }) => id === params.get("secteur"))?.id ?? "all"
   const topRated = params.get("note") === "5" || params.get("secteur") === "top-rated"
   const selected = AMENITIES.filter(({ id }) => params.getAll("equipement").includes(id))
@@ -110,7 +125,7 @@ export default function Home() {
           onClick={() => changeFilters("all", [], false)}>Réinitialiser</button>
       </div>
 
-      <Comparison listings={comparison} onRemove={toggleListing} />
+      <Comparison listings={comparison} onRemove={removeListing} />
 
       {!filteredListings.length && (
         <div className="no-matches">
@@ -130,7 +145,8 @@ export default function Home() {
             id={item.id}
             title={item.title}
             compared={comparison.includes(item)}
-            limitReached={comparison.length === 3}
+            comparisonCount={comparison.length}
+            onViewComparison={viewComparison}
             onCompare={() => toggleListing(item)}
             cover={item.cover}
             pictures={item.pictures}

@@ -70,13 +70,18 @@ describe("Page d'accueil et comparaison", () => {
     await visit("/?comparer=unknown&comparer=" + [ids[0], ...ids].join("&comparer="))
     expect(container.querySelectorAll(".comparison article")).toHaveLength(3)
     expect(container.querySelectorAll(".comparison thead th")).toHaveLength(4)
-    expect(container.querySelectorAll(".compare-toggle:disabled")).toHaveLength(17)
+    expect(container.querySelectorAll(".compare-toggle")).toHaveLength(3)
+    expect(container.querySelectorAll('.compare-toggle[aria-pressed="true"]')).toHaveLength(3)
+    expect(container.querySelectorAll(".view-comparison")).toHaveLength(logements.length)
     act(() => findButtonByText(".filter-pill", "Paris Rive Gauche").click())
     expect(container.querySelectorAll(".comparison article")).toHaveLength(3)
     act(() => container.querySelector(".comparison button").click())
     expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
     expect(location.hash).not.toContain(ids[0])
-    expect(container.querySelectorAll(".compare-toggle:disabled")).toHaveLength(0)
+    expect(document.activeElement).toBe(container.querySelector("#comparison h2"))
+    expect(container.querySelectorAll(".compare-toggle")).toHaveLength(
+      container.querySelectorAll(".dir-a-card").length,
+    )
   })
 
   it("combine la note et le secteur, y compris depuis un ancien lien", async () => {

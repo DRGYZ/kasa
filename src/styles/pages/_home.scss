@@ -126,6 +126,17 @@
 }
 
 .dir-a-card__meta { flex-wrap: wrap; }
+.view-comparison {
+  background: transparent;
+  color: $accent-ink;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 8px 0;
+  border: none;
+}
 .compare-toggle, .comparison button {
   background: $bg-subtle;
   color: $ink;
@@ -149,7 +160,7 @@
   font-size: 14px;
   line-height: 1.55;
   color: $ink;
-  h2 { font-size: 16px; }
+  h2 { font-size: 16px; scroll-margin-top: 24px; }
   p { color: $ink-muted; margin: 4px 0; }
   a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   &__list {
