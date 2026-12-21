@@ -18,18 +18,22 @@ function RouteFocus() {
 
   useLayoutEffect(() => {
     const from = previous.current
-    if (from?.pathname === pathname) return
+    const samePage = from?.pathname === pathname
+    // A pasted shortlist is a new hash entry, even from another catalogue.
+    // Local filter and photo changes replace their entry and keep focus.
+    const shared = pathname === "/" && !state && action === "POP"
+    if (samePage && !shared) return
     const main = document.querySelector("main")
     const title = main?.querySelector("h1")?.textContent
     document.title = pathname === "/" ? "Kasa · Catalogue de démonstration" : `${title || "Logement"} · Kasa`
     if (main) main.tabIndex = -1
     previous.current = { pathname, state }
-    if (!from) {
+    if (!from || samePage) {
       // A shared shortlist contains just the chosen IDs. Leave mixed links
       // at the top so filter choices and recovery notices remain visible.
       const params = new URLSearchParams(search)
       const title = document.getElementById("comparison-title")
-      if (title && !state && [...params.keys()].every(key => key === "comparer")
+      if (shared && title && [...params.keys()].every(key => key === "comparer")
           && params.getAll("comparer").length === document.querySelectorAll("#comparison article").length) {
         title.focus({ preventScroll: true })
         title.scrollIntoView?.({ block: "start" })

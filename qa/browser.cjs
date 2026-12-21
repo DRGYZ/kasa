@@ -401,8 +401,9 @@ async function check(page, width) {
   await page.waitForURL(url => !url.hash.includes('equipement='))
   assert.equal(await page.locator('.dir-a-card').count(), 20)
   await page.goto(origin + '/kasa/#/?comparer=c67ab8a7&comparer=b9123946')
-  await page.reload()
   const heading = page.locator('#comparison-title:focus')
+  await heading.waitFor()
+  await page.reload()
   await heading.waitFor()
   const top = (await heading.boundingBox()).y
   assert(top >= -1 && top < 150)
