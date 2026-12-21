@@ -26,7 +26,8 @@ export default function Comparison({ listings, onRemove }) {
         {listings.map((item, index) => (
           <article key={item.id}>
             <span className="comparison__number">{index + 1}</span>
-            <Link to={`/housing/${item.id}`} state={{ catalogueSearch: search }}>{item.title}</Link>
+            <Link id={`selection-${item.id}`} to={`/housing/${item.id}`}
+              state={{ catalogueSearch: search, originId: `selection-${item.id}` }}>{item.title}</Link>
             <p>{parseLocation(item.location).area ?? item.location} · {item.rating}/5</p>
             <button type="button" aria-label={`Retirer ${item.title}`} onClick={() => onRemove(item)}>Retirer</button>
           </article>

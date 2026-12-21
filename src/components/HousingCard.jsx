@@ -41,7 +41,7 @@ export default function HousingCard({
     pathname: `/housing/${id}`,
     search: safeIdx ? `?photo=${safeIdx + 1}` : "",
   }
-  const returnState = { catalogueSearch: search }
+  const returnState = { catalogueSearch: search, originId: `listing-${id}` }
   const secondaryIndices = pics.map((_, idx) => idx).filter((idx) => idx !== safeIdx).slice(0, 2)
   const isSingle = pics.length <= 1
   const { area, label } = parseLocation(location)
@@ -108,7 +108,7 @@ export default function HousingCard({
         </div>
 
         <h2 className="card__title dir-a-card__title">
-          <Link to={details} state={returnState}>{title}</Link>
+          <Link id={returnState.originId} to={details} state={returnState}>{title}</Link>
         </h2>
 
         {tags.length > 0 ? (

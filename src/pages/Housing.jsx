@@ -34,7 +34,7 @@ export default function Housing() {
 
   return (
     <main className="housing">
-      <Link to={{ pathname: "/", search: state?.catalogueSearch ?? "" }} className="detail-crumb">
+      <Link to={{ pathname: "/", search: state?.catalogueSearch ?? "" }} state={{ originId: state?.originId }} className="detail-crumb">
         <span>← Retour aux annonces</span>
         {locationTag ? <span className="detail-crumb__route">{locationTag}</span> : null}
       </Link>

@@ -1,4 +1,5 @@
-import { HashRouter, Routes, Route } from "react-router-dom"
+import { useLayoutEffect, useRef } from "react"
+import { HashRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom"
 import Header from "../components/Header"
 import Footer from "../components/Footer"
 
@@ -7,9 +8,41 @@ import About from "../pages/About"
 import Housing from "../pages/Housing"
 import Error from "../pages/Error"
 
+// Keep search and slide updates in place. Route changes start at the top
+// unless the visitor is returning to a specific catalogue entry.
+function RouteFocus() {
+  const { pathname, state } = useLocation()
+  const action = useNavigationType()
+  const previous = useRef(null)
+
+  useLayoutEffect(() => {
+    const from = previous.current
+    if (from?.pathname === pathname) return
+    previous.current = { pathname, state }
+    if (!from) return
+
+    const returnId = action === "POP" ? from.state?.originId : state?.originId
+    const target = pathname === "/" && returnId && document.getElementById(returnId)
+    if (target) {
+      target.focus({ preventScroll: true })
+      target.scrollIntoView?.({ block: "center" })
+      return
+    }
+
+    const main = document.querySelector("main")
+    if (main) {
+      main.tabIndex = -1
+      main.focus({ preventScroll: true })
+      document.documentElement.scrollTop = 0
+    }
+  }, [pathname, state, action])
+  return null
+}
+
 export default function AppRouter() {
   return (
     <HashRouter>
+      <RouteFocus />
       <Header />
 
       <Routes>
