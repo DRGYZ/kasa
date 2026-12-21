@@ -41,7 +41,10 @@ export default function HousingCard({
   const safeIdx = activePhotoIndex >= pics.length ? 0 : activePhotoIndex
   const details = housingLink(id, safeIdx)
   const returnState = { catalogueSearch: search, originId: `listing-${id}` }
-  const secondaryIndices = pics.map((_, idx) => idx).filter((idx) => idx !== safeIdx).slice(0, 2)
+  // The same two buttons let keyboard and touch users reach the whole gallery.
+  const secondaryIndices = pics.length > 2
+    ? [(safeIdx + 1) % pics.length, (safeIdx + pics.length - 1) % pics.length]
+    : [1 - safeIdx]
   const isSingle = pics.length <= 1
   const { area, label } = parseLocation(location)
   const areaLabel = area || label
@@ -53,7 +56,7 @@ export default function HousingCard({
         <Link
           to={details} state={returnState}
           className="triptych__lead"
-          aria-label={`Ouvrir ${title}`}
+          aria-label={`Ouvrir ${title} · photo ${safeIdx + 1} sur ${pics.length}`}
         >
           {loadImages && <ListingImage
             className="card__img"
@@ -63,12 +66,12 @@ export default function HousingCard({
             decoding="async"
           />}
           <span className="triptych__badge">
-            {pics.length} photo{pics.length > 1 ? "s" : ""}
+            Photo {safeIdx + 1} / {pics.length}
           </span>
         </Link>
 
         {!isSingle ? (
-          <div className="triptych__side">
+          <div className="triptych__side" data-count={secondaryIndices.length}>
             {/* Keep the button slots mounted when their photos change. */}
             {secondaryIndices.map((picIdx, slotIndex) => (
               <button
@@ -76,9 +79,10 @@ export default function HousingCard({
                 type="button"
                 className="triptych__thumb"
                 onClick={() => onPhoto(id, picIdx)}
-                aria-label={`Comparer la photo ${picIdx + 1} de ${title}`}
+                aria-label={`${slotIndex === 0 ? "Photo suivante" : "Photo précédente"} · ${picIdx + 1} sur ${pics.length} · ${title}`}
               >
                 {loadImages && <ListingImage src={pics[picIdx]} alt="" loading={loading} decoding="async" />}
+                <span aria-hidden="true">{slotIndex === 0 ? "→" : "←"}</span>
               </button>
             ))}
           </div>

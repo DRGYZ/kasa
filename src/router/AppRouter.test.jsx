@@ -84,7 +84,7 @@ describe("Page d'accueil et comparaison", () => {
   it("remplace une photo inaccessible puis charge la suivante", async () => {
     await visit("/")
     const listing = logements.find(({ pictures }) => pictures.length > 1)
-    const thumbnail = galleryButton(`Comparer la photo 2 de ${listing.title}`)
+    const thumbnail = galleryButton(`Photo suivante · 2 sur ${listing.pictures.length} · ${listing.title}`)
     const lead = thumbnail.closest(".dir-a-card").querySelector(".triptych__lead img")
     act(() => lead.dispatchEvent(new Event("error")))
     expect(lead.alt).toContain("Photo indisponible")
@@ -173,7 +173,7 @@ describe("Page d'accueil et comparaison", () => {
     await visit("/")
 
     const listing = logements.find(({ pictures }) => pictures.length > 1)
-    const thumbnail = galleryButton(`Comparer la photo 2 de ${listing.title}`)
+    const thumbnail = galleryButton(`Photo suivante · 2 sur ${listing.pictures.length} · ${listing.title}`)
     const lead = thumbnail.closest(".dir-a-card").querySelector(".triptych__lead img")
     expect(lead.getAttribute("src")).toBe(listing.pictures[0])
 
@@ -182,7 +182,14 @@ describe("Page d'accueil et comparaison", () => {
 
     expect(lead.getAttribute("src")).toBe(listing.pictures[1])
     expect(thumbnail.matches(":focus")).toBe(true)
-    expect(thumbnail.getAttribute("aria-label")).toBe(`Comparer la photo 1 de ${listing.title}`)
+    for (let i = 2; i <= listing.pictures.length; i++) {
+      act(() => thumbnail.click())
+      expect(lead.getAttribute("src")).toBe(listing.pictures[i % listing.pictures.length])
+      expect(document.activeElement).toBe(thumbnail)
+    }
+    const previous = thumbnail.nextElementSibling
+    act(() => previous.click())
+    expect(lead.getAttribute("src")).toBe(listing.pictures.at(-1))
   })
 })
 
@@ -230,7 +237,7 @@ describe("Fiche logement", () => {
     const listing = logements.find(({ pictures }) => pictures.length > 2)
     const query = `?comparer=${listing.id}`
     await visit("/" + query)
-    const thumb = galleryButton(`Comparer la photo 2 de ${listing.title}`)
+    const thumb = galleryButton(`Photo suivante · 2 sur ${listing.pictures.length} · ${listing.title}`)
     act(() => thumb.click())
     await act(async () => thumb.closest(".dir-a-card").querySelector(".card-cta").click())
     expect(location.hash).toContain("?photo=2")
