@@ -1,3 +1,4 @@
+import { useState } from "react"
 import ShareLink from "./ShareLink"
 import { housingLink, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
@@ -21,6 +22,8 @@ function SearchMatch({ item, sector, selected, topRated }) {
 
 export default function Comparison({ listings, onRemove, onInclude, photos, sector, selected, topRated }) {
   const { search } = useLocation()
+  const [markedId, setMarkedId] = useState(null)
+  const marked = listings.find(item => item.id === markedId)
   if (!listings.length) return null
   const recovery = includeSelection(listings, sector, selected, topRated)
   const equipment = listings.map(amenitiesOf)
@@ -68,9 +71,20 @@ export default function Comparison({ listings, onRemove, onInclude, photos, sect
                   {listings.map((item, index) => (
                     <th key={item.id} scope="col" aria-label={item.title}>
                       <span className="comparison__number">{index + 1}</span>
+                      <button type="button" className="comparison__mark"
+                        aria-label={`Repérer le logement ${index + 1} · ${item.title}`}
+                        aria-pressed={item === marked}
+                        onClick={() => setMarkedId(item === marked ? null : item.id)}>
+                        {index + 1}
+                      </button>
                       <span className="comparison__long">{item.title}</span>
                     </th>
                   ))}
+                </tr>
+                <tr className="comparison__key">
+                  <td colSpan={listings.length + 1} aria-live="polite">
+                    {marked ? `${listings.indexOf(marked) + 1} · ${marked.title}` : "Choisissez un numéro pour repérer son logement."}
+                  </td>
                 </tr>
               </thead>
               <tbody>
@@ -84,7 +98,7 @@ export default function Comparison({ listings, onRemove, onInclude, photos, sect
                       const included = equipment[index].has(name)
                       const value = included ? "Oui" : "Non indiqué"
                       return (
-                        <td key={item.id} aria-label={value}>
+                        <td key={item.id} aria-label={value} data-marked={item === marked || undefined}>
                           <span className="comparison__long">{value}</span>
                           <span className="comparison__short" aria-hidden="true">{included ? "✓" : "—"}</span>
                         </td>

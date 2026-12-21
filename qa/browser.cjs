@@ -143,7 +143,20 @@ async function check(page, width) {
   assert(await equipmentTable.getByRole('cell', { name: 'Oui', exact: true }).count() > 0)
   assert.equal(await equipmentTable.getByRole('cell', { name: '—', exact: true }).count(), 0)
   assert.equal(await page.locator('.comparison article').count(), 3)
-  if (width <= 375) assert(await comparison.evaluate(el => el.scrollWidth <= el.clientWidth))
+  if (width <= 375) {
+    assert(await comparison.evaluate(el => el.scrollWidth <= el.clientWidth))
+    const marker = comparison.locator('.comparison__mark').nth(1)
+    const home = await page.locator('.comparison article a').nth(1).innerText()
+    await marker.press('Enter')
+    assert.equal(await marker.getAttribute('aria-pressed'), 'true')
+    assert.equal(await comparison.locator('.comparison__key').innerText(), '2 · ' + home)
+    assert.equal(await comparison.locator('tbody td:nth-child(3)[data-marked]').count(),
+      await comparison.locator('tbody tr').count())
+    await page.emulateMedia({ media: 'print' })
+    assert(await marker.isHidden())
+    assert(await comparison.locator('.comparison__key').isHidden())
+    await page.emulateMedia({ media: 'screen' })
+  }
   await page.locator('.comparison .share-link summary').click()
   const link = page.locator('.comparison .share-link input')
   await audit(page, 'Comparatif')
@@ -507,6 +520,12 @@ async function checkTouch(page) {
   await page.goBack()
   await page.locator('.card-cta').first().waitFor()
   assert.match(await page.locator('.card-cta').first().getAttribute('href'), /photo=3/)
+  await page.goto(origin + '/kasa/#/?comparer=d60ca600&comparer=ba55a0cc&comparer=cb02d69b')
+  const marker = page.locator('.comparison__mark').last()
+  await marker.tap()
+  assert.equal(await page.locator('td[data-marked]').count(), 16)
+  await marker.tap()
+  assert.equal(await page.locator('td[data-marked]').count(), 0)
 }
 
 async function run() {

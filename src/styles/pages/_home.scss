@@ -271,7 +271,37 @@
   }
 }
 .comparison__priority { display: block; font-size: .8rem; font-weight: 500; }
-.comparison__short { display: none; }
+.comparison__short, .comparison__key, .comparison__mark { display: none; }
+@media screen and (max-width: 760px) {
+  .comparison {
+    &__scroll { overflow: visible; }
+    thead th:not(:first-child) { padding: 2px 0; }
+    thead .comparison__number { display: none; }
+    thead button.comparison__mark {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      background: transparent;
+      color: white;
+      font: 700 1rem $font-mono;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      &:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+      &[aria-pressed="true"] { background: $accent-soft; color: $accent-ink; text-decoration: none; }
+    }
+    &__key { display: table-row; }
+    &__key td { background: $bg-subtle; font-weight: 600; }
+    td[data-marked] {
+      background: $accent-soft;
+      color: $accent-ink;
+      border-inline: 1px solid currentColor;
+      font-weight: 700;
+    }
+  }
+}
+@media screen and (max-width: 760px) and (min-height: 36rem) {
+  .comparison thead { position: sticky; top: 0; z-index: 1; }
+}
 @media (max-width: 760px) {
   .comparison {
     table { table-layout: fixed; font-size: .8125rem; }
