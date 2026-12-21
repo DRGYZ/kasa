@@ -51,6 +51,17 @@ async function check(page, width) {
   await comparison.waitFor()
   assert.equal(await page.locator('.comparison article').count(), 3)
   if (width <= 375) assert(await comparison.evaluate(el => el.scrollWidth <= el.clientWidth))
+  await page.locator('.comparison__share summary').click()
+  const link = page.locator('.comparison__share input')
+  await link.click()
+  const selection = new URL(await link.inputValue())
+  const ids = await page.locator('.comparison article a').evaluateAll(links => links.map(a => a.id.slice('selection-'.length)))
+  assert.equal(selection.href, origin + '/kasa/#/?comparer=' + ids.join('&comparer='))
+  assert.equal(page.url(), catalogue)
+  await page.waitForFunction(() => {
+    const field = document.querySelector('.comparison__share input')
+    return field.selectionStart === 0 && field.selectionEnd === field.value.length
+  })
   // Remote listing assets are blocked to exercise the local placeholder.
   await page.waitForSelector('.triptych__lead img[alt*="indisponible"]')
   await page.locator('.triptych__thumb').first().click()

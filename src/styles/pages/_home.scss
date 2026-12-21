@@ -246,6 +246,22 @@
   button { max-width: 100%; white-space: normal; text-align: left; }
 }
 
+.comparison__share {
+  summary { cursor: pointer; font-weight: 700; padding-block: 10px; }
+  input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 6px 0;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid $ink-muted;
+    color: $ink;
+    background: $bg-surface;
+    font-size: 1rem;
+  }
+}
+
 .comparison__print { margin-top: 8px; }
 
 @media print {

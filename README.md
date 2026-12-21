@@ -27,6 +27,8 @@ Le comparateur garde jusqu’à trois annonces dans le lien, même lorsqu’un f
 
 Le lien « Voir le comparatif » permet de revenir à la sélection depuis une carte. Quand les trois places sont prises, les autres cartes proposent ce lien pour libérer une place. Au retour d’une fiche, le focus rejoint le titre du logement dans la grille ou le comparatif d’origine.
 
+« Partager uniquement ces logements » fournit un lien dans l’ordre choisi, sans filtres ni paramètres supplémentaires. Sélectionnez le champ pour copier son contenu.
+
 À partir de deux annonces, « Imprimer le comparatif » prépare uniquement la sélection, avec les secteurs, notes, équipements communs et différences. Les numéros relient chaque colonne à son logement.
 
 ## Partager une recherche
