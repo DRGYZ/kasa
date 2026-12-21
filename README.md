@@ -55,6 +55,8 @@ Quand plusieurs logements sont sélectionnés, ouvrez une fiche du comparatif. E
 
 La galerie conserve la même rangée de commandes et les mêmes miniatures lors du passage entre ordinateur et mobile. Tab rejoint la photo sélectionnée. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.
 
+« Agrandir » montre la photo entière sans recadrage. Parcourez les photos par glissement, avec les boutons ou les flèches du clavier. Échap ferme la vue et conserve la dernière photo dans la fiche et son lien.
+
 Lors du passage à la photo suivante, un message de chargement remplace l’image précédente. Une réponse tardive de cette dernière ne modifie pas la nouvelle photo. Si une photo de la galerie est indisponible, « Recharger la photo » recharge aussi sa miniature sans quitter la fiche ni changer de position. Les deux miniatures de la carte permettent de parcourir les photos suivantes et précédentes sans ouvrir la fiche. Une miniature choisie sur la carte reste sélectionnée à l’ouverture de la fiche. Si vous changez de photo ou ouvrez le lien direct d’une photo, la carte et le lien du comparatif retrouvent ce choix à votre retour. Ces choix restent en mémoire pendant la visite et ne sont pas inclus dans le lien du comparatif. Ouvrez « Partager cette vue » pour copier le lien de la photo visible sans les filtres ni les autres paramètres de la visite (`?photo=2`, par exemple). Le lien « Retour aux annonces » retrouve les filtres et le comparatif de la visite.
 
 ## Structure du projet

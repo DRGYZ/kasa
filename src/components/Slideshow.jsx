@@ -2,6 +2,9 @@ import ListingImage from "./ListingImage"
 import { useLayoutEffect, useRef, useState } from "react"
 
 export default function Slideshow({ pictures = [], title = "", index, onSelect }) {
+  const viewer = useRef(null)
+  const opener = useRef(null)
+  const [expanded, setExpanded] = useState(false)
   const touchStart = useRef(null)
   const stripRef = useRef(null)
   const total = pictures.length
@@ -34,7 +37,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
 
   const goTo = (nextIdx) => onSelect(nextIdx)
 
-  function handleThumbKey(event) {
+  function navigate(event) {
     if (event.altKey || event.metaKey || event.ctrlKey) return
     const next = {
       ArrowLeft: (currentIndex + total - 1) % total,
@@ -44,7 +47,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
     }[event.key]
     if (!Number.isInteger(next)) return
     event.preventDefault()
-    event.currentTarget.parentElement.children[next].focus()
+    if (!expanded) stripRef.current.children[next].focus()
     if (next !== currentIndex) goTo(next)
   }
 
@@ -72,6 +75,17 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
 
   if (total === 0) return null
 
+  const photo = (
+    <ListingImage
+      key={pictures[currentIndex]}
+      className="slideshow__img"
+      retryable
+      onRetry={retryThumbnail}
+      src={pictures[currentIndex]}
+      alt={`${title} - ${currentIndex + 1}`}
+    />
+  )
+
   return (
     <section
       className={`slideshow stage-a ${!showControls ? "stage-a--single" : ""}`.trim()}
@@ -84,14 +98,14 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
           onTouchEnd={handleTouchEnd}
           onTouchCancel={() => { touchStart.current = null }}
         >
-          <ListingImage
-            key={pictures[currentIndex]}
-            className="slideshow__img"
-            retryable
-            onRetry={retryThumbnail}
-            src={pictures[currentIndex]}
-            alt={`${title} - ${currentIndex + 1}`}
-          />
+          {!expanded && photo}
+          <button type="button" className="gallery-expand" aria-haspopup="dialog" ref={opener}
+            onClick={() => {
+              setExpanded(true)
+              viewer.current.showModal()
+            }}>
+            Agrandir
+          </button>
         </div>
         {showControls ? (
           <div className="stage-a__overlay-nav">
@@ -129,7 +143,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
                 type="button"
                 className={`stage-a__thumb ${idx === currentIndex ? "is-active" : ""}`.trim()}
                 tabIndex={idx === currentIndex ? 0 : -1}
-                onKeyDown={handleThumbKey}
+                onKeyDown={navigate}
                 onClick={() => goTo(idx)}
                 aria-label={`Afficher la photo ${idx + 1} sur ${total}`}
                 aria-pressed={idx === currentIndex}
@@ -151,6 +165,25 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
           </p>
         </>
       ) : null}
+      <dialog className="photo-viewer" ref={viewer} aria-label={title} onKeyDown={navigate}
+        onClose={() => {
+          if (viewer.current?.open) return
+          setExpanded(false)
+          opener.current?.focus({ preventScroll: true })
+        }}>
+        <div className="photo-viewer__toolbar">
+          <button type="button" className="gallery-close" onClick={() => viewer.current.close()}>Fermer</button>
+          <span role="status">{currentIndex + 1} / {total}</span>
+          {showControls && <>
+            <button type="button" className="gallery-btn" onClick={goPrev} aria-label="Photo précédente">‹</button>
+            <button type="button" className="gallery-btn" onClick={goNext} aria-label="Photo suivante">›</button>
+          </>}
+        </div>
+        <div className="photo-viewer__image" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}
+          onTouchCancel={() => { touchStart.current = null }}>
+          {expanded && photo}
+        </div>
+      </dialog>
     </section>
   )
 }
