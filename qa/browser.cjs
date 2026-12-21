@@ -42,6 +42,24 @@ async function check(page, width) {
   await page.getByRole('button', { name: 'Recharger la page' }).click()
   await page.locator('.area-select').waitFor()
   assert.equal(page.url(), direct)
+  if (page.viewportSize().width === 320) {
+    let resume
+    const pendingEntry = new Promise(resolve => { resume = resolve })
+    await page.route('**/assets/index-*.js', async route => {
+      await pendingEntry
+      await route.fallback()
+    }, { times: 1 })
+    try {
+      await page.reload({ waitUntil: 'commit' })
+      await page.getByText(/Le chargement prend/).waitFor({ timeout: 7000 })
+      assert(await page.locator('#startup-retry').isVisible())
+    } finally {
+      resume()
+    }
+    await page.locator('.area-select').waitFor()
+    assert.equal(await page.locator('#startup-retry').count(), 0)
+    assert.equal(page.url(), direct)
+  }
   await page.goto(origin + '/kasa/')
   const skip = page.locator('.skip-link')
   await skip.waitFor({ state: 'attached' })

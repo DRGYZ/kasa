@@ -4,6 +4,8 @@ Catalogue de locations réalisé pour le parcours Développeur d’application J
 
 [Voir la démo](https://drgyz.github.io/kasa/)
 
+Si le démarrage prend plus de trois secondes, un message propose de recharger la page. Vous pouvez aussi attendre. Le lien initial reste intact dans les deux cas.
+
 ## Démarrer
 
 Avec Node.js 24 et npm, depuis la racine du dépôt :
