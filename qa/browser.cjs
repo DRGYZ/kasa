@@ -65,6 +65,15 @@ async function check(page, width) {
   const current = page.locator('.slideshow [aria-pressed=true]:visible')
   await current.press('End')
   await page.waitForFunction(() => document.activeElement.matches('.slideshow [aria-pressed=true]:last-child'))
+  const selected = await current.elementHandle()
+  await page.setViewportSize({ width: width === 320 ? 1366 : 320, height: 820 })
+  await page.waitForFunction(el => {
+    const rect = el.getBoundingClientRect()
+    return el.matches(':focus') && rect.width && rect.left >= 0 && rect.right <= innerWidth &&
+      el.parentElement.getBoundingClientRect().right >= rect.right
+  }, selected)
+  await page.setViewportSize({ width, height: 820 })
+  assert.equal(await page.locator('.slideshow [aria-pressed]').count(), require('../src/data/logements.json')[0].pictures.length)
   await current.press('ArrowRight')
   await page.waitForFunction(() => document.activeElement.matches('.slideshow [aria-pressed=true]:first-child'))
   assert(!page.url().includes('photo='))
