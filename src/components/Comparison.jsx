@@ -51,7 +51,7 @@ export default function Comparison({ listings, onRemove, photos, sector, selecte
           <p><strong>En commun</strong> · {common.join(", ") || "Aucun équipement commun indiqué"}</p>
           <p className="comparison__short">— = équipement non indiqué</p>
           <div className="comparison__scroll" role="region" aria-label="Différences entre logements" tabIndex={0}>
-            <table>
+            <table aria-label="Équipements qui varient entre les logements">
               <thead>
                 <tr>
                   <th scope="col">Équipement</th>
@@ -67,14 +67,16 @@ export default function Comparison({ listings, onRemove, photos, sector, selecte
                 {differences.map((name) => (
                   <tr key={name}>
                     <th scope="row">{name}</th>
-                    {listings.map((item, index) => (
-                      <td key={item.id}>
-                        <span className="comparison__long">{equipment[index].has(name) ? "Oui" : "Non indiqué"}</span>
-                        <span className="comparison__short">
-                          {equipment[index].has(name) ? "Oui" : "—"}
-                        </span>
-                      </td>
-                    ))}
+                    {listings.map((item, index) => {
+                      const included = equipment[index].has(name)
+                      const value = included ? "Oui" : "Non indiqué"
+                      return (
+                        <td key={item.id} aria-label={value}>
+                          <span className="comparison__long">{value}</span>
+                          <span className="comparison__short" aria-hidden="true">{included ? "Oui" : "—"}</span>
+                        </td>
+                      )
+                    })}
                   </tr>
                 ))}
               </tbody>
