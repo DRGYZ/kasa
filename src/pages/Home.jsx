@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import { readSelection, withSelection } from "../utils/comparison"
 import { alternatives } from "../utils/alternatives"
 import EquipmentFilters from "../components/EquipmentFilters"
 import Comparison from "../components/Comparison"
-import { useSearchParams } from "react-router-dom"
+import { useLocation, useSearchParams } from "react-router-dom"
 import Banner from "../components/Banner"
 import HousingCard from "../components/HousingCard"
 import logements from "../data/logements.json"
@@ -13,6 +13,34 @@ import { areas, catalogueResults, FILTER_DEFS } from "../utils/catalogue"
 export default function Home({ photos, onPhoto }) {
   const [params, setParams] = useSearchParams()
   const comparison = readSelection(params)
+
+  const { state, pathname, search } = useLocation()
+
+  // Filters already replace this history entry. Commit the photo positions
+  // with them instead of spending a second history write on each change.
+  function updateCatalogue(next) {
+    setParams(next, { replace: true, preventScrollReset: true, state: { photoPositions: photos } })
+  }
+
+  // Group rapid thumbnail presses. A subsequent filter change saves the
+  // latest choices immediately and cancels this pending write.
+  const lastWrite = useRef(-Infinity)
+  useEffect(() => {
+    if (!Object.keys(photos).length || JSON.stringify(state?.photoPositions) === JSON.stringify(photos)) return
+    function save() {
+      // The address changes before a filter transition commits. The next
+      // render will save against that new address, never replay the old one.
+      if ((window.location.hash.slice(1) || "/") !== pathname + search) return
+      lastWrite.current = performance.now()
+      setParams(params, {
+        replace: true, preventScrollReset: true, state: { ...state, photoPositions: photos },
+      })
+    }
+    const wait = 350 - (performance.now() - lastWrite.current)
+    if (wait <= 0) return save()
+    const timer = setTimeout(save, wait)
+    return () => clearTimeout(timer)
+  }, [params, photos, state, setParams, pathname, search])
 
   // Adding a second listing inserts the full table above the cards. Keep
   // the pressed button in place without moving visitors using the table.
@@ -36,7 +64,7 @@ export default function Home({ photos, onPhoto }) {
     const updated = comparison.includes(listing)
       ? comparison.filter(item => item !== listing)
       : [...comparison, listing]
-    setParams(withSelection(params, updated), { replace: true, preventScrollReset: true })
+    updateCatalogue(withSelection(params, updated))
   }
 
   function viewComparison() {
@@ -71,7 +99,7 @@ export default function Home({ photos, onPhoto }) {
     next.delete("equipement")
     if (sector !== "all") next.set("secteur", sector)
     amenities.forEach(({ id }) => next.append("equipement", id))
-    setParams(next, { replace: true })
+    updateCatalogue(next)
   }
 
   return (

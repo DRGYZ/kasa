@@ -41,7 +41,7 @@ export default function Housing({ photos, onPhoto }) {
 
   return (
     <main className="housing" key={id}>
-      <Link to={{ pathname: "/", search: state?.catalogueSearch ?? "" }} state={{ originId: state?.originId }} className="detail-crumb">
+      <Link to={{ pathname: "/", search: state?.catalogueSearch ?? "" }} state={{ photoPositions: photos, originId: state?.originId }} className="detail-crumb">
         <span>← Retour aux annonces</span>
         {locationTag ? <span className="detail-crumb__route">{locationTag}</span> : null}
       </Link>
@@ -68,7 +68,7 @@ export default function Housing({ photos, onPhoto }) {
           <Link
             className="detail-comparison"
             to={{ pathname: "/", search: withSelection(filters, destination).toString() }}
-            state={{ originId: full ? "comparison-title" : `selection-${id}` }}
+            state={{ photoPositions: photos, originId: full ? "comparison-title" : `selection-${id}` }}
           >
             {included ? "Voir dans le comparatif" : full
               ? "Comparatif complet · Gérer mes 3 choix"
@@ -83,7 +83,7 @@ export default function Housing({ photos, onPhoto }) {
                 return (
                   <Link key={item.id}
                     to={{ pathname: "/", search: withSelection(filters, updated).toString() }}
-                    state={{ originId: `selection-${id}` }}>
+                    state={{ photoPositions: photos, originId: `selection-${id}` }}>
                     Remplacer le n° {index + 1} · {item.title}
                   </Link>
                 )

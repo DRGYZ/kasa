@@ -387,6 +387,27 @@ async function check(page, width) {
   assert.match(await page.locator('#comparison article a').getAttribute('href'), /photo=3$/)
   assert.equal(await page.locator('.triptych__badge').first().innerText(), 'Photo 3 / 5')
   await page.waitForURL(url => !url.hash.includes('photo='))
+  const savedCatalogue = page.url()
+  await page.goto(origin + '/kasa/?visit=other')
+  await page.locator('.triptych__badge').first().waitFor()
+  assert.equal(await page.locator('.triptych__badge').first().innerText(), 'Photo 1 / 5')
+  await page.goBack()
+  await page.locator('.triptych__badge').first().waitFor()
+  assert.equal(page.url(), savedCatalogue)
+  assert.equal(await page.locator('.triptych__badge').first().innerText(), 'Photo 3 / 5')
+  assert.match(await page.locator('#comparison article a').getAttribute('href'), /photo=3$/)
+
+  // A thumbnail press can land before a filter transition has rendered.
+  await page.goto(origin + '/kasa/?visit=rapid')
+  await page.locator('.triptych__thumb').first().waitFor()
+  await page.evaluate(() => {
+    document.querySelector('.amenities input').click()
+    document.querySelector('.triptych__thumb').click()
+  })
+  await page.locator('.triptych__badge').first().filter({ hasText: 'Photo 2 / 5' }).waitFor()
+  await page.locator('.compare-toggle').first().click()
+  await page.waitForURL(/equipement=wifi&comparer=c67ab8a7/)
+  await page.locator('#comparison article a[href$="photo=2"]').waitFor()
 }
 
 async function checkTouch(page) {

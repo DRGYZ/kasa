@@ -1,3 +1,4 @@
+import listings from "../data/logements.json"
 import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import { HashRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom"
 import Header from "../components/Header"
@@ -52,16 +53,35 @@ function RouteFocus() {
   return null
 }
 
+// Full-document Back can rebuild the app instead of restoring the DOM.
+// Accept only positions in the current catalogue, never image URLs.
+function restorePhotos(saved) {
+  if (!saved || performance.getEntriesByType?.("navigation")[0]?.type !== "back_forward") return {}
+  const photos = {}
+  for (const { id, pictures } of listings) {
+    const index = saved[id]
+    if (Number.isInteger(index) && index > 0 && index < pictures.length) photos[id] = index
+  }
+  return photos
+}
+
 export default function AppRouter() {
+  // Filter inputs and quick successive actions read directly from the route.
+  // Keep the controlled values in sync with each hash change.
+  return <HashRouter unstable_useTransitions={false}><AppRoutes /></HashRouter>
+}
+
+function AppRoutes() {
+  const { state } = useLocation()
   // Retain explicit photo choices while cards are filtered out or unmounted.
   // Shared catalogue URLs still contain only filters and the comparison.
-  const [photos, setPhotos] = useState({})
+  const [photos, setPhotos] = useState(() => restorePhotos(state?.photoPositions))
   const rememberPhoto = useCallback((id, index) => {
     setPhotos(previous => (previous[id] ?? 0) === index ? previous : { ...previous, [id]: index })
   }, [])
 
   return (
-    <HashRouter>
+    <>
       <RouteFocus />
       <button className="skip-link" type="button" onClick={() => document.querySelector("main")?.focus()}>
         Aller au contenu
@@ -77,6 +97,6 @@ export default function AppRouter() {
       </Routes>
 
       <Footer />
-    </HashRouter>
+    </>
   )
 }
