@@ -187,3 +187,19 @@
     &__long { display: none; }
   }
 }
+
+@media (max-width: 600px) {
+  .amenities {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 8px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+    strong { grid-column: 1 / -1; margin-block: 4px; }
+    button { margin-left: 0; justify-content: center; }
+    button:disabled { display: none; }
+    input { margin: 0; }
+  }
+  .filter-pills { flex-wrap: wrap; gap: 6px; }
+  .filter-pill { padding-inline: 8px; }
+}

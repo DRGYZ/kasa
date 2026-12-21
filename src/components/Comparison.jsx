@@ -7,6 +7,7 @@ const synonyms = new Map([
 
 export default function Comparison({ listings, onRemove }) {
   const { search } = useLocation()
+  if (!listings.length) return null
   const equipment = listings.map(({ equipments }) =>
     new Set(equipments.map((item) => synonyms.get(item) ?? item)),
   )
@@ -20,19 +21,17 @@ export default function Comparison({ listings, onRemove }) {
   return (
     <section className="comparison" aria-label="Comparateur de logements">
       <h2 aria-live="polite" aria-atomic="true">Comparatif · {listings.length}/3</h2>
-      {listings.length < 2 && <p>Choisissez {listings.length ? "un autre logement" : "deux ou trois logements"} pour comparer leurs équipements.</p>}
-      {listings.length > 0 && (
-        <div className="comparison__list">
-          {listings.map((item, index) => (
-            <article key={item.id}>
-              <span className="comparison__number">{index + 1}</span>
-              <Link to={`/housing/${item.id}`} state={{ catalogueSearch: search }}>{item.title}</Link>
-              <p>{parseLocation(item.location).area ?? item.location} · {item.rating}/5</p>
-              <button type="button" aria-label={`Retirer ${item.title}`} onClick={() => onRemove(item)}>Retirer</button>
-            </article>
-          ))}
-        </div>
-      )}
+      {listings.length === 1 && <p>Choisissez un autre logement pour comparer les équipements.</p>}
+      <div className="comparison__list">
+        {listings.map((item, index) => (
+          <article key={item.id}>
+            <span className="comparison__number">{index + 1}</span>
+            <Link to={`/housing/${item.id}`} state={{ catalogueSearch: search }}>{item.title}</Link>
+            <p>{parseLocation(item.location).area ?? item.location} · {item.rating}/5</p>
+            <button type="button" aria-label={`Retirer ${item.title}`} onClick={() => onRemove(item)}>Retirer</button>
+          </article>
+        ))}
+      </div>
       {listings.length > 1 && (
         <>
           <p><strong>En commun</strong> · {common.join(", ") || "Aucun équipement commun indiqué"}</p>
