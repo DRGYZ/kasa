@@ -7,6 +7,19 @@ const browserType = require('playwright-core')[engine]
 const origin = 'http://localhost'
 const root = path.resolve(__dirname, '../dist')
 
+async function audit(page, state) {
+  if (!process.argv.includes('--axe')) return
+  if (!await page.evaluate(() => Boolean(window.axe))) {
+    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
+  }
+  const issues = await page.evaluate(async () => {
+    const { violations } = await window.axe.run()
+    return violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => [node.target, node.failureSummary]) }))
+  })
+  console.log(engine, page.viewportSize().width, state, 'axe', issues.length)
+  assert.deepEqual(issues, [])
+}
+
 async function check(page, width) {
   await page.route('**/assets/index-*.js', route => route.abort(), { times: 1 })
   const direct = origin + '/kasa/#/?secteur=paris-11e'
@@ -33,6 +46,8 @@ async function check(page, width) {
     assert(await page.locator('.amenities input').first().isHidden())
     await page.locator('.equipment-toggle').click()
   }
+  assert.equal(await page.locator('.dir-a-card').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s')
+  await audit(page, 'Équipements')
   await page.locator('.amenities input').first().click()
   await page.waitForSelector('.amenities input:checked')
   for (const index of [0, 1, 2]) {
@@ -66,6 +81,7 @@ async function check(page, width) {
   if (width <= 375) assert(await comparison.evaluate(el => el.scrollWidth <= el.clientWidth))
   await page.locator('.comparison .share-link summary').click()
   const link = page.locator('.comparison .share-link input')
+  await audit(page, 'Comparatif')
   await link.click()
   const selection = new URL(await link.inputValue())
   const ids = await page.locator('.comparison article a').evaluateAll(links => links.map(a => a.id.slice('selection-'.length)))
@@ -93,6 +109,7 @@ async function check(page, width) {
   const sharePhoto = page.locator('.housing .share-link')
   await sharePhoto.locator('summary').click()
   const photoField = sharePhoto.locator('input')
+  await audit(page, 'Photos')
   await photoField.click()
   const address = origin + '/kasa/#/housing/' + require('../src/data/logements.json')[0].id
   assert.equal(await photoField.inputValue(), address + '?photo=2')
@@ -176,7 +193,10 @@ async function check(page, width) {
 
   const kept = '?secteur=rive-gauche&note=5&equipement=wifi&equipement=parking&equipement=lift&equipement=washer'
   await page.goto(origin + '/kasa/#/' + kept + '&equipement=desk&comparer=c67ab8a7')
-  await page.getByRole('button', { name: 'Retirer Bureau · 1 logement' }).click()
+  const removeDesk = page.getByRole('button', { name: 'Retirer Bureau · 1 logement' })
+  await removeDesk.waitFor()
+  await audit(page, 'Aucun résultat')
+  await removeDesk.click()
   await page.locator('.filter-meta:focus').filter({ hasText: '1 logement affiché' }).waitFor()
   assert.equal(await page.locator('.dir-a-card').count(), 1)
   assert.equal(await page.locator('.comparison article').count(), 1)
