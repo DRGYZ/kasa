@@ -9,7 +9,7 @@ import Rating from "../components/Rating"
 import Collapse from "../components/Collapse"
 import { parseLocation } from "../utils/location"
 
-export default function Housing() {
+export default function Housing({ onPhoto }) {
   const { id } = useParams()
   const { state } = useLocation()
   const [params, setParams] = useSearchParams()
@@ -33,6 +33,7 @@ export default function Housing() {
   const index = Number.isInteger(photo) && photo >= 1 && photo <= logement.pictures.length ? photo - 1 : 0
 
   function selectPhoto(nextIndex) {
+    onPhoto(id, nextIndex)
     const next = new URLSearchParams(params)
     if (nextIndex === 0) next.delete("photo")
     else next.set("photo", String(nextIndex + 1))

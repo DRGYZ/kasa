@@ -19,7 +19,7 @@ const areas = areaOptions(logements)
 const scopes = [...FILTER_DEFS, ...areas]
 const equipmentByListing = new Map(logements.map(item => [item, amenitiesOf(item)]))
 
-export default function Home() {
+export default function Home({ photos, onPhoto }) {
   const [params, setParams] = useSearchParams()
   const comparison = readSelection(params)
 
@@ -139,7 +139,7 @@ export default function Home() {
           onClick={() => recoverFilters("all", [], false)}>Réinitialiser</button>
       </div>
 
-      <Comparison listings={comparison} onRemove={removeListing} />
+      <Comparison photos={photos} listings={comparison} onRemove={removeListing} />
 
       {!filteredListings.length && (
         <div className="no-matches">
@@ -164,6 +164,8 @@ export default function Home() {
             onCompare={() => toggleListing(item)}
             cover={item.cover}
             pictures={item.pictures}
+            activePhotoIndex={photos[item.id]}
+            onPhoto={onPhoto}
             location={item.location}
             rating={item.rating}
             tags={item.tags}

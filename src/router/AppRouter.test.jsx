@@ -153,6 +153,7 @@ describe("Page d'accueil et comparaison", () => {
     expect(container.querySelector("h1").textContent).toBe("À propos de Kasa")
     await act(async () => container.querySelector(".header__brand").click())
     expect(location.hash).toBe("#/" + query)
+    expect(container.querySelector(".card-cta").hash).toContain("?photo=2")
     expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(3)
   })
@@ -229,6 +230,8 @@ describe("Fiche logement", () => {
     expect(location.hash).toContain("?photo=3")
     await act(async () => container.querySelector(".detail-crumb").click())
     expect(location.hash).toBe("#/" + query)
+    expect(container.querySelector(".card__img").getAttribute("src")).toBe(listing.pictures[2])
+    expect(container.querySelector(".comparison article a").hash).toContain("?photo=3")
     expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
   })
 

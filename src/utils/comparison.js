@@ -15,3 +15,10 @@ export function withSelection(params, selection) {
   selection.slice(0, 3).forEach(({ id }) => next.append("comparer", id))
   return next
 }
+
+export function housingLink(id, photoIndex = 0) {
+  return {
+    pathname: `/housing/${id}`,
+    search: photoIndex ? `?photo=${photoIndex + 1}` : "",
+  }
+}

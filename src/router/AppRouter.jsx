@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { HashRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom"
 import Header from "../components/Header"
 import Footer from "../components/Footer"
@@ -42,6 +42,13 @@ function RouteFocus() {
 }
 
 export default function AppRouter() {
+  // Retain explicit photo choices while cards are filtered out or unmounted.
+  // Shared catalogue URLs still contain only filters and the comparison.
+  const [photos, setPhotos] = useState({})
+  function rememberPhoto(id, index) {
+    setPhotos(previous => ({ ...previous, [id]: index }))
+  }
+
   return (
     <HashRouter>
       <RouteFocus />
@@ -51,9 +58,9 @@ export default function AppRouter() {
       <Header />
 
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home photos={photos} onPhoto={rememberPhoto} />} />
         <Route path="/about" element={<About />} />
-        <Route path="/housing/:id" element={<Housing />} />
+        <Route path="/housing/:id" element={<Housing onPhoto={rememberPhoto} />} />
         <Route path="/404" element={<Error />} />
         <Route path="*" element={<Error />} />
       </Routes>

@@ -180,6 +180,14 @@ async function checkTouch(page) {
   await page.waitForURL(/photo=2/)
   await page.locator('.detail-crumb').tap()
   await page.locator('#comparison article').waitFor()
+  assert.match(await page.locator('.card-cta').first().getAttribute('href'), /photo=2/)
+  await page.locator('#comparison article a').tap()
+  await page.waitForURL(/photo=2/)
+  await page.locator('.gallery-btn').last().tap()
+  await page.waitForURL(/photo=3/)
+  await page.goBack()
+  await page.locator('.card-cta').first().waitFor()
+  assert.match(await page.locator('.card-cta').first().getAttribute('href'), /photo=3/)
 }
 
 async function run() {

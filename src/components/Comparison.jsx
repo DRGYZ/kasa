@@ -1,9 +1,9 @@
-import { withSelection } from "../utils/comparison"
+import { housingLink, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
 import { Link, useLocation } from "react-router-dom"
 import { parseLocation } from "../utils/location"
 
-export default function Comparison({ listings, onRemove }) {
+export default function Comparison({ listings, onRemove, photos }) {
   const { search } = useLocation()
   if (!listings.length) return null
   const share = new URL(window.location.href)
@@ -31,7 +31,7 @@ export default function Comparison({ listings, onRemove }) {
         {listings.map((item, index) => (
           <article key={item.id}>
             <span className="comparison__number">{index + 1}</span>
-            <Link id={`selection-${item.id}`} to={`/housing/${item.id}`}
+            <Link id={`selection-${item.id}`} to={housingLink(item.id, photos[item.id])}
               state={{ catalogueSearch: search, originId: `selection-${item.id}` }}>{item.title}</Link>
             <p>{parseLocation(item.location).area ?? item.location} · {item.rating}/5</p>
             <button type="button" aria-label={`Retirer ${item.title}`} onClick={() => onRemove(item)}>Retirer</button>

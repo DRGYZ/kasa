@@ -1,3 +1,4 @@
+import { housingLink } from "../utils/comparison"
 import ListingImage from "./ListingImage"
 import { useEffect, useRef, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
@@ -12,6 +13,8 @@ export default function HousingCard({
   onViewComparison,
   onCompare,
   pictures = [],
+  activePhotoIndex = 0,
+  onPhoto,
   location = "",
   rating = "0",
   tags = [],
@@ -33,14 +36,10 @@ export default function HousingCard({
     observer.observe(card.current)
     return () => observer.disconnect()
   }, [loadImages])
-  const [activePhotoIndex, setActivePhotoIndex] = useState(0)
 
   const pics = pictures && pictures.length > 0 ? pictures : [cover]
   const safeIdx = activePhotoIndex >= pics.length ? 0 : activePhotoIndex
-  const details = {
-    pathname: `/housing/${id}`,
-    search: safeIdx ? `?photo=${safeIdx + 1}` : "",
-  }
+  const details = housingLink(id, safeIdx)
   const returnState = { catalogueSearch: search, originId: `listing-${id}` }
   const secondaryIndices = pics.map((_, idx) => idx).filter((idx) => idx !== safeIdx).slice(0, 2)
   const isSingle = pics.length <= 1
@@ -76,7 +75,7 @@ export default function HousingCard({
                 key={slotIndex}
                 type="button"
                 className="triptych__thumb"
-                onClick={() => setActivePhotoIndex(picIdx)}
+                onClick={() => onPhoto(id, picIdx)}
                 aria-label={`Comparer la photo ${picIdx + 1} de ${title}`}
               >
                 {loadImages && <ListingImage src={pics[picIdx]} alt="" loading={loading} decoding="async" />}
