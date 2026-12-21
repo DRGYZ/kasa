@@ -40,6 +40,10 @@ En bas de fiche, « À découvrir aussi » présente les autres résultats du m�
 
 Quand plusieurs logements sont sélectionnés, ouvrez une fiche du comparatif. En bas de page, « Dans votre comparatif » mène directement aux autres fiches, à la dernière photo consultée. Le retour aux annonces retrouve les filtres et la fiche dans le comparatif.
 
+## Imprimer une fiche
+
+« Imprimer la fiche » reprend la description et les équipements même si vous les avez repliés. L’index numéroté décrit chaque photo avec un lien vers sa vue et indique celle que vous consultiez. Les liens ne reprennent ni filtres ni comparatif. La fiche reste lisible hors connexion, mais les liens nécessitent l’accès au site.
+
 ## Parcourir les photos
 
 Un lien vers une photo inconnue, ambiguë ou mal numérotée ouvre la première vue et affiche une explication.

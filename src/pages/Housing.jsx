@@ -1,4 +1,6 @@
 import { usePhotoSelection } from "./usePhotoSelection"
+import { photoCaption } from "../utils/photoCaption"
+import { shareAddress } from "../utils/shareAddress"
 import ShareLink from "../components/ShareLink"
 import { housingLink, readSelection, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
@@ -74,6 +76,9 @@ export default function Housing({ photos, onPhoto }) {
               ? "Comparatif complet · Gérer mes 3 choix"
               : "Ajouter au comparatif"}
           </Link>
+          <button type="button" className="print-listing" onClick={() => window.print()}>
+            Imprimer la fiche
+          </button>
           {full && (
             <details className="swap-choice">
               <summary>Remplacer un choix par ce logement</summary>
@@ -117,6 +122,22 @@ export default function Housing({ photos, onPhoto }) {
             ))}
           </ul>
         </Collapse>
+      </section>
+      <section className="photo-index">
+        <h2>Vues du logement · photo {index + 1} sélectionnée</h2>
+        <ol>
+          {logement.pictures.map((picture, position) => {
+            const route = housingLink(id, position)
+            return (
+              <li key={picture}>
+                <a aria-current={position === index ? "true" : undefined}
+                  href={shareAddress(route.pathname + route.search)}>
+                  {photoCaption(picture) ?? logement.title}
+                </a>
+              </li>
+            )
+          })}
+        </ol>
       </section>
       {included && selection.length > 1 && (
         <nav className="selection-nav" aria-label="Autres logements du comparatif">
