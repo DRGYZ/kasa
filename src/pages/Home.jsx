@@ -166,7 +166,8 @@ export default function Home({ photos, onPhoto }) {
           onClick={() => recoverFilters("all", [], false)}>Réinitialiser</button>
       </div>
 
-      <Comparison photos={photos} listings={comparison} onRemove={removeListing} />
+      <Comparison photos={photos} listings={comparison} onRemove={removeListing}
+        sector={activeFilter} selected={selected} topRated={topRated} />
 
       {!filteredListings.length && (
         <div className="no-matches">

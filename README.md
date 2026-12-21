@@ -25,6 +25,8 @@ Depuis une fiche, « Ajouter au comparatif » retrouve vos filtres et place le f
 
 Le comparateur garde jusqu’à trois annonces dans le lien, même lorsqu’un filtre masque une carte. Les équipements communs sont regroupés. Le tableau distingue les équipements annoncés de ceux qui ne sont pas renseignés.
 
+Si vous modifiez les filtres après avoir sélectionné un logement, sa fiche dans le comparatif précise ce qui l’écarte des résultats. Une annonce sans mention de parking peut en avoir un. Seule la présence annoncée compte pour le filtre. Ces indications restent à l’écran et ne figurent pas sur la feuille imprimée.
+
 Le lien « Voir le comparatif » permet de revenir à la sélection depuis une carte. Quand les trois places sont prises, les autres cartes proposent ce lien pour libérer une place. Au retour d’une fiche, le focus rejoint le titre du logement dans la grille ou le comparatif d’origine.
 
 « Partager uniquement ces logements » fournit un lien dans l’ordre choisi, sans filtres ni paramètres supplémentaires. Sélectionnez le champ pour copier son contenu.

@@ -3,8 +3,23 @@ import { housingLink, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
 import { Link, useLocation } from "react-router-dom"
 import { parseLocation } from "../utils/location"
+import { filterGaps } from "../utils/alternatives"
 
-export default function Comparison({ listings, onRemove, photos }) {
+function SearchMatch({ item, sector, selected, topRated }) {
+  if (sector === "all" && !selected.length && !topRated) return null
+  const { removed, keepSector, keepRating } = filterGaps(item, sector, selected, topRated)
+  const reasons = []
+  if (!keepSector) reasons.push("autre secteur")
+  if (!keepRating) reasons.push("note inférieure à 5/5")
+  if (removed.length) reasons.push("sans mention de " + removed.map(option => option.label).join(", "))
+  return (
+    <p className="comparison__match">
+      {reasons.length ? <>Hors résultats · {reasons.join(" · ")}</> : "Correspond à vos filtres"}
+    </p>
+  )
+}
+
+export default function Comparison({ listings, onRemove, photos, sector, selected, topRated }) {
   const { search } = useLocation()
   if (!listings.length) return null
   const equipment = listings.map(amenitiesOf)
@@ -26,6 +41,7 @@ export default function Comparison({ listings, onRemove, photos }) {
             <Link id={`selection-${item.id}`} to={housingLink(item.id, photos[item.id])}
               state={{ catalogueSearch: search, originId: `selection-${item.id}` }}>{item.title}</Link>
             <p>{parseLocation(item.location).area ?? item.location} · {item.rating}/5</p>
+            <SearchMatch item={item} sector={sector} selected={selected} topRated={topRated} />
             <button type="button" aria-label={`Retirer ${item.title}`} onClick={() => onRemove(item)}>Retirer</button>
           </article>
         ))}

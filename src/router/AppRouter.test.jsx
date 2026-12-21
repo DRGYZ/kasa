@@ -104,6 +104,17 @@ describe("Page d'accueil et comparaison", () => {
     expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
   })
 
+  it("explique les écarts avec les filtres sans retirer les annonces", async () => {
+    await visit("/?secteur=paris-17e&note=5&equipement=wifi&comparer=c67ab8a7&comparer=b9123946")
+    const matches = () => [...container.querySelectorAll(".comparison__match")].map(el => el.textContent)
+    expect(matches()).toEqual(["Correspond à vos filtres", "Hors résultats · autre secteur · note inférieure à 5/5"])
+    act(() => container.querySelectorAll(".amenities input")[1].click())
+    expect(matches()[0]).toBe("Hors résultats · sans mention de Parking")
+    act(() => container.querySelector(".amenities .filter-pill").click())
+    expect(matches()).toEqual([])
+    expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
+  })
+
   it("compare trois logements distincts indépendamment des filtres", async () => {
     const ids = logements.slice(0, 4).map(({ id }) => id)
     await visit("/?comparer=unknown&comparer=" + [ids[0], ...ids].join("&comparer="))
