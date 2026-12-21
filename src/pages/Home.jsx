@@ -57,6 +57,11 @@ export default function Home() {
   const ratedCount = equipped.filter((item) => matchesSectorFilter(item, activeFilter) && Number(item.rating) === 5).length
   const filteredListings = matching.filter((item) => matchesSectorFilter(item, activeFilter))
 
+  function recoverFilters(sector, amenities, rating = topRated) {
+    changeFilters(sector, amenities, rating)
+    document.querySelector(".filter-meta").focus()
+  }
+
   function changeFilters(sector, amenities, rating = topRated) {
     const next = new URLSearchParams(params)
     next.delete("secteur")
@@ -97,7 +102,7 @@ export default function Home() {
           onClick={() => changeFilters(activeFilter, selected, !topRated)}>
           Note 5/5 <span className="filter-pill__count">{ratedCount}</span>
         </button>
-        <p className="filter-meta" role="status">
+        <p className="filter-meta" role="status" tabIndex={-1}>
           {filteredListings.length} logement{filteredListings.length > 1 ? "s" : ""} affiché{filteredListings.length > 1 ? "s" : ""}
         </p>
       </div>
@@ -120,7 +125,7 @@ export default function Home() {
           </label>
         ))}
         <button type="button" className="filter-pill" disabled={!topRated && !selected.length && activeFilter === "all"}
-          onClick={() => changeFilters("all", [], false)}>Réinitialiser</button>
+          onClick={() => recoverFilters("all", [], false)}>Réinitialiser</button>
       </div>
 
       <Comparison listings={comparison} onRemove={removeListing} />
@@ -129,11 +134,11 @@ export default function Home() {
         <div className="no-matches">
           <p>Aucun logement ne réunit ces critères.</p>
           {topRated && <button className="filter-pill" type="button"
-            onClick={() => changeFilters(activeFilter, selected, false)}>Toutes les notes</button>}
+            onClick={() => recoverFilters(activeFilter, selected, false)}>Toutes les notes</button>}
           {activeFilter !== "all" && <button className="filter-pill" type="button"
-            onClick={() => changeFilters("all", selected)}>Tous les secteurs</button>}
+            onClick={() => recoverFilters("all", selected)}>Tous les secteurs</button>}
           {selected.length > 0 && <button className="filter-pill" type="button"
-            onClick={() => changeFilters(activeFilter, [])}>Sans filtre d’équipement</button>}
+            onClick={() => recoverFilters(activeFilter, [])}>Sans filtre d’équipement</button>}
         </div>
       )}
       <section className="home__grid" aria-label="Annonces Kasa">

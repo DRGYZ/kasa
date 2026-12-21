@@ -18,6 +18,10 @@ function RouteFocus() {
   useLayoutEffect(() => {
     const from = previous.current
     if (from?.pathname === pathname) return
+    const main = document.querySelector("main")
+    const title = main?.querySelector("h1")?.textContent
+    document.title = pathname === "/" ? "Kasa · Catalogue de démonstration" : `${title || "Logement"} · Kasa`
+    if (main) main.tabIndex = -1
     previous.current = { pathname, state }
     if (!from) return
 
@@ -29,9 +33,7 @@ function RouteFocus() {
       return
     }
 
-    const main = document.querySelector("main")
     if (main) {
-      main.tabIndex = -1
       main.focus({ preventScroll: true })
       document.documentElement.scrollTop = 0
     }
@@ -43,6 +45,9 @@ export default function AppRouter() {
   return (
     <HashRouter>
       <RouteFocus />
+      <button className="skip-link" type="button" onClick={() => document.querySelector("main")?.focus()}>
+        Aller au contenu
+      </button>
       <Header />
 
       <Routes>

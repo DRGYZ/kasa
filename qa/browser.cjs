@@ -7,6 +7,10 @@ const root = path.resolve(__dirname, '../dist')
 
 async function check(page, width) {
   await page.goto(origin + '/kasa/')
+  await page.keyboard.press('Tab')
+  await page.locator('.skip-link:focus').waitFor()
+  await page.keyboard.press('Enter')
+  await page.locator('main:focus').waitFor()
   const last = page.locator('.dir-a-card').last()
   await last.waitFor({ state: 'attached' })
   assert.equal(await last.locator('img').count(), 0)
@@ -28,6 +32,7 @@ async function check(page, width) {
   await page.locator('.card-cta').first().click()
   await page.locator('.slideshow').waitFor()
   assert.match(page.url(), /photo=2/)
+  assert.equal(await page.title(), (await page.locator('h1').innerText()) + ' · Kasa')
   const current = page.locator('.slideshow [aria-pressed=true]:visible')
   await current.press('End')
   await page.waitForFunction(() => document.activeElement.matches('.slideshow [aria-pressed=true]:last-child'))
@@ -55,6 +60,9 @@ async function check(page, width) {
   }
   await remove.click()
   await page.locator('.compare-toggle:focus').waitFor()
+  await page.locator('.amenities button').click()
+  await page.locator('.filter-meta:focus').waitFor()
+  assert.match(await page.title(), /Catalogue/)
 }
 
 async function run() {
