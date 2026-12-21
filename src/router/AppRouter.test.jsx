@@ -282,6 +282,25 @@ describe("Fiche logement", () => {
     }
   })
 
+  it("remplace uniquement le choix désigné et conserve la photo et le filtre", async () => {
+    const [a, b, c] = logements
+    const query = [a, b, c].map(item => "comparer=" + item.id).join("&")
+    await visit("/?secteur=rive-droite&" + query)
+    const card = [...container.querySelectorAll(".dir-a-card")].find(el => !el.querySelector(".compare-toggle"))
+    const title = card.querySelector("h2").textContent
+    await act(async () => card.querySelector(".card-cta").click())
+    act(() => galleryButton("Image suivante").click())
+    const choices = container.querySelectorAll(".swap-choice a")
+    expect(choices).toHaveLength(3)
+    expect(choices[1].textContent).toContain(b.title)
+    await act(async () => choices[1].click())
+    const links = [...container.querySelectorAll(".comparison article a")]
+    expect(links.map(link => link.textContent)).toEqual([a.title, title, c.title])
+    expect(links[1].hash).toContain("?photo=2")
+    expect(document.activeElement).toBe(links[1])
+    expect(location.hash).toContain("secteur=rive-droite")
+  })
+
   it("ouvre la photo choisie et conserve le comparatif au retour", async () => {
     const listing = logements.find(({ pictures }) => pictures.length > 2)
     const query = `?comparer=${listing.id}`

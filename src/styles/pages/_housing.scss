@@ -80,6 +80,17 @@
   &:hover { text-decoration: underline; }
 }
 
+.swap-choice {
+  margin-top: 6px;
+  color: $accent-ink;
+  font-size: 14px;
+  line-height: 1.5;
+
+  summary, a { cursor: pointer; font-weight: 700; padding-block: 12px; }
+  p { color: $ink-muted; margin: 0 0 6px; }
+  a { display: block; border-top: 1px solid $border; text-decoration: underline; }
+}
+
 .detail-a__host-box {
   display: flex;
   flex-direction: column;

@@ -74,6 +74,22 @@ export default function Housing({ photos, onPhoto }) {
               ? "Comparatif complet · Gérer mes 3 choix"
               : "Ajouter au comparatif"}
           </Link>
+          {full && (
+            <details className="swap-choice">
+              <summary>Remplacer un choix par ce logement</summary>
+              <p>Choisissez l’annonce à retirer. Les deux autres gardent leur place.</p>
+              {selection.map((item, index) => {
+                const updated = selection.map(choice => choice === item ? logement : choice)
+                return (
+                  <Link key={item.id}
+                    to={{ pathname: "/", search: withSelection(filters, updated).toString() }}
+                    state={{ originId: `selection-${id}` }}>
+                    Remplacer le n° {index + 1} · {item.title}
+                  </Link>
+                )
+              })}
+            </details>
+          )}
         </div>
 
         <div className="housing__right detail-a__host-box">
