@@ -79,6 +79,25 @@ describe("Page d'accueil et comparaison", () => {
     expect(container.querySelectorAll(".compare-toggle:disabled")).toHaveLength(0)
   })
 
+  it("combine la note et le secteur, y compris depuis un ancien lien", async () => {
+    await visit("/?secteur=top-rated")
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(5)
+    act(() => findButtonByText(".filter-pill", "Paris Rive Gauche").click())
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(1)
+    expect(location.hash).toContain("note=5")
+    expect(location.hash).toContain("secteur=rive-gauche")
+    act(() => container.querySelector(".rating-filter").click())
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(4)
+  })
+
+  it("retire uniquement le critère choisi après un résultat vide", async () => {
+    await visit("/?secteur=rive-gauche&note=5&equipement=desk")
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(0)
+    act(() => findButtonByText(".no-matches button", "Sans filtre").click())
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(1)
+    expect(location.hash).not.toContain("desk")
+  })
+
   it("filtre les annonces par secteur", async () => {
     await visit("/")
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(20)

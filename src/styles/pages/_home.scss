@@ -203,3 +203,15 @@
   .filter-pills { flex-wrap: wrap; gap: 6px; }
   .filter-pill { padding-inline: 8px; }
 }
+
+.rating-filter { margin-right: auto; }
+.rating-filter[aria-pressed="true"] { background: $accent-ink; border-color: $accent-ink; }
+.no-matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 18px;
+  background: $accent-soft;
+  border-radius: $radius-card;
+  p { flex-basis: 100%; margin: 0 0 8px; font-weight: 600; }
+}

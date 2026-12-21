@@ -50,3 +50,5 @@ node qa/browser.cjs
 ```
 
 Si Chromium est déjà installé, définissez `CHROMIUM_PATH` avec le chemin de son exécutable et ignorez la commande d’installation du navigateur.
+
+La note 5/5 se combine avec le secteur et les équipements. Les anciens liens `secteur=top-rated` ouvrent toujours les annonces cinq étoiles. Sur une recherche vide, on peut retirer une catégorie de critères sans perdre les autres.

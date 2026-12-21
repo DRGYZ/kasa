@@ -31,6 +31,5 @@ export function matchesSectorFilter(item, filterId) {
   if (filterId === "grand-paris") {
     return Boolean(area) && !RIVE_DROITE.has(area) && !RIVE_GAUCHE.has(area)
   }
-  if (filterId === "top-rated") return Number(item.rating) === 5
   return true
 }

@@ -10,7 +10,6 @@ const FILTER_DEFS = [
   { id: "rive-droite", label: "Paris Rive Droite" },
   { id: "rive-gauche", label: "Paris Rive Gauche" },
   { id: "grand-paris", label: "Grand Paris" },
-  { id: "top-rated", label: "Note 5/5" },
 ]
 
 const AMENITIES = [
@@ -39,15 +38,20 @@ export default function Home() {
   }
 
   const activeFilter = FILTER_DEFS.find(({ id }) => id === params.get("secteur"))?.id ?? "all"
+  const topRated = params.get("note") === "5" || params.get("secteur") === "top-rated"
   const selected = AMENITIES.filter(({ id }) => params.getAll("equipement").includes(id))
-  const matching = logements.filter((item) =>
+  const equipped = logements.filter((item) =>
     selected.every(({ values }) => values.some((name) => item.equipments.includes(name))),
   )
+  const matching = topRated ? equipped.filter((item) => Number(item.rating) === 5) : equipped
+  const ratedCount = equipped.filter((item) => matchesSectorFilter(item, activeFilter) && Number(item.rating) === 5).length
   const filteredListings = matching.filter((item) => matchesSectorFilter(item, activeFilter))
 
-  function changeFilters(sector, amenities) {
+  function changeFilters(sector, amenities, rating = topRated) {
     const next = new URLSearchParams(params)
     next.delete("secteur")
+    next.delete("note")
+    if (rating) next.set("note", "5")
     next.delete("equipement")
     if (sector !== "all") next.set("secteur", sector)
     amenities.forEach(({ id }) => next.append("equipement", id))
@@ -79,6 +83,10 @@ export default function Home() {
           ))}
         </div>
 
+        <button type="button" className="filter-pill rating-filter" aria-pressed={topRated}
+          onClick={() => changeFilters(activeFilter, selected, !topRated)}>
+          Note 5/5 <span className="filter-pill__count">{ratedCount}</span>
+        </button>
         <p className="filter-meta" role="status">
           {filteredListings.length} logement{filteredListings.length > 1 ? "s" : ""} affiché{filteredListings.length > 1 ? "s" : ""}
         </p>
@@ -98,14 +106,22 @@ export default function Home() {
             {option.label}
           </label>
         ))}
-        <button type="button" className="filter-pill" disabled={!selected.length && activeFilter === "all"}
-          onClick={() => changeFilters("all", [])}>Réinitialiser</button>
+        <button type="button" className="filter-pill" disabled={!topRated && !selected.length && activeFilter === "all"}
+          onClick={() => changeFilters("all", [], false)}>Réinitialiser</button>
       </div>
 
       <Comparison listings={comparison} onRemove={toggleListing} />
 
       {!filteredListings.length && (
-        <p>Aucun logement ne réunit ces critères. Retirez un équipement ou changez de secteur.</p>
+        <div className="no-matches">
+          <p>Aucun logement ne réunit ces critères.</p>
+          {topRated && <button className="filter-pill" type="button"
+            onClick={() => changeFilters(activeFilter, selected, false)}>Toutes les notes</button>}
+          {activeFilter !== "all" && <button className="filter-pill" type="button"
+            onClick={() => changeFilters("all", selected)}>Tous les secteurs</button>}
+          {selected.length > 0 && <button className="filter-pill" type="button"
+            onClick={() => changeFilters(activeFilter, [])}>Sans filtre d’équipement</button>}
+        </div>
       )}
       <section className="home__grid" aria-label="Annonces Kasa">
         {filteredListings.map((item, index) => (
