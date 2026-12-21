@@ -178,6 +178,7 @@
 }
 
 .dir-a-card__footer {
+  flex-wrap: wrap;
   margin-top: auto;
   padding-top: 10px;
   border-top: 1px solid $border;
@@ -208,9 +209,7 @@
 }
 
 .host-mini__name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .card-cta {

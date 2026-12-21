@@ -20,6 +20,10 @@ async function check(page, width) {
   await page.waitForSelector('.amenities input:checked')
   for (const index of [0, 1, 2]) await page.locator('.compare-toggle').nth(index).click()
   await page.locator('.comparison article').nth(2).waitFor()
+  const spacing = await page.addStyleTag({ content:
+    'html{font-size:150%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await spacing.evaluate(el => el.remove())
   await page.emulateMedia({ media: 'print' })
   assert(await page.locator('.home__grid').isHidden())
   assert(await page.locator('.comparison table').isVisible())
