@@ -1,4 +1,5 @@
-import { readSelection, withSelection } from "../utils/comparison"
+import ShareLink from "../components/ShareLink"
+import { housingLink, readSelection, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom"
 import logements from "../data/logements.json"
@@ -32,6 +33,8 @@ export default function Housing({ onPhoto }) {
   const photo = Number(params.get("photo"))
   const index = Number.isInteger(photo) && photo >= 1 && photo <= logement.pictures.length ? photo - 1 : 0
 
+  const photoLink = housingLink(id, index)
+
   function selectPhoto(nextIndex) {
     onPhoto(id, nextIndex)
     const next = new URLSearchParams(params)
@@ -48,6 +51,12 @@ export default function Housing({ onPhoto }) {
       </Link>
 
       <Slideshow index={index} onSelect={selectPhoto} key={logement.id} pictures={logement.pictures} title={logement.title} />
+
+      <ShareLink
+        title="Partager cette vue"
+        label={`Lien du logement · photo ${index + 1} sur ${logement.pictures.length}`}
+        route={photoLink.pathname + photoLink.search}
+      />
 
       <section className="housing__top detail-a__header">
         <div className="housing__left detail-a__main-meta">

@@ -1,3 +1,4 @@
+import ShareLink from "./ShareLink"
 import { housingLink, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
 import { Link, useLocation } from "react-router-dom"
@@ -6,15 +7,6 @@ import { parseLocation } from "../utils/location"
 export default function Comparison({ listings, onRemove, photos }) {
   const { search } = useLocation()
   if (!listings.length) return null
-  const share = new URL(window.location.href)
-  share.search = ""
-  share.hash = "/?" + withSelection(new URLSearchParams(), listings)
-  function selectLink(event) {
-    const field = event.currentTarget
-    requestAnimationFrame(() => {
-      if (document.activeElement === field) field.select()
-    })
-  }
   const equipment = listings.map(amenitiesOf)
   const common = [...(equipment[0] ?? [])].filter((name) =>
     equipment.every((items) => items.has(name)),
@@ -72,14 +64,13 @@ export default function Comparison({ listings, onRemove, photos }) {
               </tbody>
             </table>
           </div>
-          <details className="comparison__share">
-            <summary>Partager uniquement ces logements</summary>
-            <label>
-              Lien du comparatif sans les filtres de recherche
-              <input type="text" readOnly value={share.href} onFocus={selectLink} onClick={selectLink} />
-            </label>
+          <ShareLink
+            route={"/?" + withSelection(new URLSearchParams(), listings)}
+            title="Partager uniquement ces logements"
+            label="Lien du comparatif sans les filtres de recherche"
+          >
             <p>Pour inclure aussi vos filtres, copiez l’adresse de la page.</p>
-          </details>
+          </ShareLink>
           <button type="button" className="comparison__print" onClick={() => window.print()}>
             Imprimer le comparatif
           </button>

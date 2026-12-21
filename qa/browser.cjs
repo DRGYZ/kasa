@@ -55,15 +55,15 @@ async function check(page, width) {
   await comparison.waitFor()
   assert.equal(await page.locator('.comparison article').count(), 3)
   if (width <= 375) assert(await comparison.evaluate(el => el.scrollWidth <= el.clientWidth))
-  await page.locator('.comparison__share summary').click()
-  const link = page.locator('.comparison__share input')
+  await page.locator('.comparison .share-link summary').click()
+  const link = page.locator('.comparison .share-link input')
   await link.click()
   const selection = new URL(await link.inputValue())
   const ids = await page.locator('.comparison article a').evaluateAll(links => links.map(a => a.id.slice('selection-'.length)))
   assert.equal(selection.href, origin + '/kasa/#/?comparer=' + ids.join('&comparer='))
   assert.equal(page.url(), catalogue)
   await page.waitForFunction(() => {
-    const field = document.querySelector('.comparison__share input')
+    const field = document.querySelector('.comparison .share-link input')
     return field.selectionStart === 0 && field.selectionEnd === field.value.length
   })
   // Remote listing assets are blocked to exercise the local placeholder.
@@ -73,6 +73,12 @@ async function check(page, width) {
   await page.locator('.slideshow').waitFor()
   assert.match(page.url(), /photo=2/)
   assert.equal(await page.title(), (await page.locator('h1').innerText()) + ' · Kasa')
+  const sharePhoto = page.locator('.housing .share-link')
+  await sharePhoto.locator('summary').click()
+  const photoField = sharePhoto.locator('input')
+  await photoField.click()
+  const address = origin + '/kasa/#/housing/' + require('../src/data/logements.json')[0].id
+  assert.equal(await photoField.inputValue(), address + '?photo=2')
   // Let only the retry succeed, using a local image as a stand-in.
   await page.locator('.gallery-retry').waitFor()
   const original = require('../src/data/logements.json')[0].pictures[1]
@@ -103,6 +109,7 @@ async function check(page, width) {
   await current.press('ArrowRight')
   await page.waitForFunction(() => document.activeElement.matches('.slideshow [aria-pressed=true]:first-child'))
   assert(!page.url().includes('photo='))
+  assert.equal(await photoField.inputValue(), address)
   assert.equal(await page.locator('.slideshow [aria-pressed][tabindex="0"]:visible').count(), 1)
   await page.locator('.detail-crumb').click()
   await comparison.waitFor()

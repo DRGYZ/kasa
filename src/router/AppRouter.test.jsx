@@ -187,6 +187,15 @@ describe("Page d'accueil et comparaison", () => {
 })
 
 describe("Fiche logement", () => {
+  it("partage uniquement la photo affichée, même après un lien mal formé", async () => {
+    const path = `/housing/${logements[0].id}`
+    await visit(path + "?photo=999&source=extra")
+    const share = container.querySelector(".share-link input")
+    expect(new URL(share.value).hash).toBe("#" + path)
+    act(() => container.querySelectorAll(".stage-a__thumb")[1].click())
+    expect(new URL(share.value).hash).toBe("#" + path + "?photo=2")
+  })
+
   it("réessaie uniquement la photo indisponible sans changer la sélection", async () => {
     const listing = logements.find(item => item.pictures.length >= 2)
     const address = `/housing/${listing.id}?photo=2`
