@@ -54,3 +54,5 @@ Si Chromium est déjà installé, définissez `CHROMIUM_PATH` avec le chemin de 
 La note 5/5 se combine avec le secteur et les équipements. Les anciens liens `secteur=top-rated` ouvrent toujours les annonces cinq étoiles. Sur une recherche vide, on peut retirer une catégorie de critères sans perdre les autres.
 
 Le lien « Voir le comparatif » permet de revenir à la sélection depuis une carte. Quand les trois places sont prises, les autres cartes proposent ce lien pour libérer une place. Au retour d’une fiche, le focus rejoint le titre du logement dans la grille ou le comparatif d’origine.
+
+Dans la galerie, Tab rejoint la photo sélectionnée. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.

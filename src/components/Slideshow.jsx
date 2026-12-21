@@ -1,26 +1,37 @@
 import ListingImage from "./ListingImage"
-import { useRef } from "react"
+import { useLayoutEffect, useRef } from "react"
 
 export default function Slideshow({ pictures = [], title = "", index, onSelect }) {
   const touchStart = useRef(null)
   const stripRef = useRef(null)
   const total = pictures.length
 
-  if (total === 0) return null
-
   const currentIndex = index >= total ? 0 : index
   const showControls = total > 1
 
-  const syncStripThumb = (nextIdx) => {
-    const btn = stripRef.current?.children?.[nextIdx]
-    if (btn && typeof btn.scrollIntoView === "function") {
-      btn.scrollIntoView({ block: "nearest", inline: "center", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
-    }
-  }
+  // Centre a linked photo in its own strip without moving the whole page.
+  useLayoutEffect(() => {
+    const strip = stripRef.current
+    const thumb = strip?.children[currentIndex]
+    if (!thumb || !strip.clientWidth) return
+    strip.scrollLeft += thumb.getBoundingClientRect().left - strip.getBoundingClientRect().left
+      - (strip.clientWidth - thumb.offsetWidth) / 2
+  }, [currentIndex])
 
-  const goTo = (nextIdx) => {
-    onSelect(nextIdx)
-    syncStripThumb(nextIdx)
+  const goTo = (nextIdx) => onSelect(nextIdx)
+
+  function handleThumbKey(event) {
+    if (event.altKey || event.metaKey || event.ctrlKey) return
+    const next = {
+      ArrowLeft: (currentIndex + total - 1) % total,
+      ArrowRight: (currentIndex + 1) % total,
+      Home: 0,
+      End: total - 1,
+    }[event.key]
+    if (!Number.isInteger(next)) return
+    event.preventDefault()
+    event.currentTarget.parentElement.children[next].focus()
+    if (next !== currentIndex) goTo(next)
   }
 
   const goPrev = () => goTo(currentIndex === 0 ? total - 1 : currentIndex - 1)
@@ -44,6 +55,8 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
   }
 
   const formatThumbNumber = (idx) => String(idx + 1).padStart(2, "0")
+
+  if (total === 0) return null
 
   return (
     <section
@@ -91,12 +104,14 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
 
       {showControls ? (
         <>
-          <div className="stage-a__grid" aria-label="Toutes les photos">
+          <div className="stage-a__grid" role="group" aria-label="Photos, utilisez les flèches gauche et droite">
             {pictures.map((pic, idx) => (
               <button
                 key={pic}
                 type="button"
                 className={`stage-a__thumb ${idx === currentIndex ? "is-active" : ""}`.trim()}
+                tabIndex={idx === currentIndex ? 0 : -1}
+                onKeyDown={handleThumbKey}
                 onClick={() => goTo(idx)}
                 aria-label={`Afficher la photo ${idx + 1} sur ${total}`}
                 aria-pressed={idx === currentIndex}
@@ -107,13 +122,15 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
             ))}
           </div>
 
-          <div className="mobile-thumb-dock" aria-label="Navigation tactile des photos">
+          <div className="mobile-thumb-dock" role="group" aria-label="Photos, utilisez les flèches gauche et droite">
             <div className="mobile-thumb-dock__strip" ref={stripRef}>
               {pictures.map((pic, idx) => (
                 <button
                   key={pic}
                   type="button"
                   className={`mobile-thumb-dock__item ${idx === currentIndex ? "is-active" : ""}`.trim()}
+                  tabIndex={idx === currentIndex ? 0 : -1}
+                  onKeyDown={handleThumbKey}
                   onClick={() => goTo(idx)}
                   aria-label={`Photo ${idx + 1}`}
                   aria-pressed={idx === currentIndex}
