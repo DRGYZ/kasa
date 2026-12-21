@@ -133,7 +133,8 @@ describe("Page d'accueil et comparaison", () => {
     expect(lead.alt).toContain("Photo indisponible")
     act(() => thumbnail.click())
     expect(lead.getAttribute("src")).toBe(listing.pictures[1])
-    expect(lead.alt).toBe(listing.title)
+    expect(lead.alt).toContain("chaussons")
+    expect(lead.closest("a").getAttribute("aria-description")).toBe(lead.alt)
   })
 
   it("ajoute depuis la fiche et place le focus sur le nouveau choix sans perdre le secteur", async () => {
@@ -415,7 +416,7 @@ describe("Fiche logement", () => {
     act(() => galleryButton("Image précédente").click())
     expect(photo().getAttribute("src")).toBe(listing.pictures.at(-1))
     expect(container.querySelector('p[role="status"]').textContent).toBe(
-      `Image ${listing.pictures.length} sur ${listing.pictures.length}`,
+      `Image ${listing.pictures.length} sur ${listing.pictures.length} · ${photo().alt}`,
     )
 
     act(() => galleryButton("Image suivante").click())
@@ -430,7 +431,7 @@ describe("Fiche logement", () => {
     act(() => galleryButton(`Afficher la photo 2 sur ${listing.pictures.length}`).click())
     expect(photo().getAttribute("src")).toBe(listing.pictures[1])
     expect(container.querySelector('p[role="status"]').textContent).toBe(
-      `Image 2 sur ${listing.pictures.length}`,
+      `Image 2 sur ${listing.pictures.length} · ${photo().alt}`,
     )
 
     const descToggle = findButtonByText(".collapse__header", "Description")

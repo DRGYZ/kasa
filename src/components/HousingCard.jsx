@@ -1,3 +1,4 @@
+import { photoCaption } from "../utils/photoCaption"
 import { housingLink } from "../utils/comparison"
 import ListingImage from "./ListingImage"
 import { useNearbyImages } from "./useNearbyImages"
@@ -43,12 +44,13 @@ export default function HousingCard({
         <Link
           to={details} state={returnState}
           className="triptych__lead"
+          aria-description={photoCaption(pics[safeIdx])}
           aria-label={`Ouvrir ${title} · photo ${safeIdx + 1} sur ${pics.length}`}
         >
           {loadImages && <ListingImage
             className="card__img"
             src={pics[safeIdx]}
-            alt={title}
+            alt={photoCaption(pics[safeIdx]) ?? title}
             loading={loading}
             decoding="async"
           />}
@@ -65,6 +67,7 @@ export default function HousingCard({
                 key={slotIndex}
                 type="button"
                 className="triptych__thumb"
+                aria-description={photoCaption(pics[picIdx])}
                 onClick={() => onPhoto(id, picIdx)}
                 aria-label={`${slotIndex === 0 ? "Photo suivante" : "Photo précédente"} · ${picIdx + 1} sur ${pics.length} · ${title}`}
               >

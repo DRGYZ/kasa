@@ -1,3 +1,4 @@
+import { photoCaption } from "../utils/photoCaption"
 import ListingImage from "./ListingImage"
 import { useLayoutEffect, useRef, useState } from "react"
 
@@ -17,6 +18,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
 
   const currentIndex = index >= total ? 0 : index
   const showControls = total > 1
+  const caption = photoCaption(pictures[currentIndex])
 
   // Centre a linked photo in its own strip without moving the whole page.
   useLayoutEffect(() => {
@@ -82,7 +84,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
       retryable
       onRetry={retryThumbnail}
       src={pictures[currentIndex]}
-      alt={`${title} - ${currentIndex + 1}`}
+      alt={caption ?? title}
     />
   )
 
@@ -135,36 +137,35 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
       </div>
 
       {showControls ? (
-        <>
-          <div className="stage-a__grid" ref={stripRef} role="group" aria-label="Photos, utilisez les flèches gauche et droite">
-            {pictures.map((pic, idx) => (
-              <button
-                key={pic}
-                type="button"
-                className={`stage-a__thumb ${idx === currentIndex ? "is-active" : ""}`.trim()}
-                tabIndex={idx === currentIndex ? 0 : -1}
-                onKeyDown={navigate}
-                onClick={() => goTo(idx)}
-                aria-label={`Afficher la photo ${idx + 1} sur ${total}`}
-                aria-pressed={idx === currentIndex}
-              >
-                <ListingImage
-                  key={retries[pic] ?? 0}
-                  src={pic}
-                  alt=""
-                  loading={idx < 4 ? "eager" : "lazy"}
-                  decoding="async"
-                />
-                <span className="stage-a__thumb-num">{formatThumbNumber(idx)}</span>
-              </button>
-            ))}
-          </div>
-
-          <p className="visually-hidden" role="status">
-            Image {currentIndex + 1} sur {total}
-          </p>
-        </>
+        <div className="stage-a__grid" ref={stripRef} role="group" aria-label="Photos, utilisez les flèches gauche et droite">
+          {pictures.map((pic, idx) => (
+            <button
+              key={pic}
+              type="button"
+              className={`stage-a__thumb ${idx === currentIndex ? "is-active" : ""}`.trim()}
+              tabIndex={idx === currentIndex ? 0 : -1}
+              onKeyDown={navigate}
+              onClick={() => goTo(idx)}
+              aria-label={`Afficher la photo ${idx + 1} sur ${total}`}
+              aria-description={photoCaption(pic)}
+              aria-pressed={idx === currentIndex}
+            >
+              <ListingImage
+                key={retries[pic] ?? 0}
+                src={pic}
+                alt=""
+                loading={idx < 4 ? "eager" : "lazy"}
+                decoding="async"
+              />
+              <span className="stage-a__thumb-num">{formatThumbNumber(idx)}</span>
+            </button>
+          ))}
+        </div>
       ) : null}
+      <p className="stage-a__caption" role="status" aria-atomic="true">
+        <span className="visually-hidden">Image {currentIndex + 1} sur {total} · </span>
+        {caption ?? title}
+      </p>
       <dialog className="photo-viewer" ref={viewer} aria-label={title} onKeyDown={navigate}
         onClose={() => {
           if (viewer.current?.open) return
@@ -173,7 +174,10 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
         }}>
         <div className="photo-viewer__toolbar">
           <button type="button" className="gallery-close" onClick={() => viewer.current.close()}>Fermer</button>
-          <span role="status">{currentIndex + 1} / {total}</span>
+          <span role="status" aria-atomic="true">
+            {currentIndex + 1} / {total}
+            <span className="visually-hidden"> · {caption ?? title}</span>
+          </span>
           {showControls && <>
             <button type="button" className="gallery-btn" onClick={goPrev} aria-label="Photo précédente">‹</button>
             <button type="button" className="gallery-btn" onClick={goNext} aria-label="Photo suivante">›</button>

@@ -154,6 +154,7 @@ async function check(page, width) {
   assert.equal(await photoField.inputValue(), address + '?photo=2')
   // Let only the retry succeed, using a local image as a stand-in.
   await page.locator('.gallery-retry').waitFor()
+  assert.match(await page.locator('.stage-a__caption').innerText(), /chaussons/)
   const original = require('../src/data/logements.json')[0].pictures[1]
   let release
   const pending = new Promise(resolve => { release = resolve })
@@ -186,6 +187,8 @@ async function check(page, width) {
   await page.keyboard.press('ArrowRight')
   await page.waitForURL(/photo=3/)
   await viewer.locator('.gallery-retry').waitFor()
+  assert.match(await viewer.getByRole('status').textContent(), /Cuisine blanche/)
+  assert.match(await viewer.locator('img').getAttribute('alt'), /Cuisine blanche.*indisponible/)
   await page.keyboard.press('ArrowLeft')
   await page.waitForURL(/photo=2/)
   await page.keyboard.press('Escape')

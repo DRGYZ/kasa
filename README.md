@@ -61,6 +61,8 @@ Quand plusieurs logements sont sélectionnés, ouvrez une fiche du comparatif. E
 
 ## Parcourir les photos
 
+Les 87 photos ont chacune une légende en français. Elle reste lisible sous la galerie si le téléchargement échoue. Les miniatures annoncent la scène avant le changement de photo. Le fichier `src/data/photoCaptions.json` associe chaque description au nom du fichier, indépendamment de sa place dans la galerie.
+
 La galerie conserve la même rangée de commandes et les mêmes miniatures lors du passage entre ordinateur et mobile. Tab rejoint la photo sélectionnée. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.
 
 « Agrandir » montre la photo entière sans recadrage. Parcourez les photos par glissement, avec les boutons ou les flèches du clavier. Échap ferme la vue et conserve la dernière photo dans la fiche et son lien.
