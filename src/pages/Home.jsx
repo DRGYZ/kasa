@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { readSelection, withSelection } from "../utils/comparison"
 import { alternatives } from "../utils/alternatives"
 import { amenityOptions, amenitiesOf } from "../utils/amenities"
@@ -24,7 +24,19 @@ export default function Home({ photos, onPhoto }) {
   const [params, setParams] = useSearchParams()
   const comparison = readSelection(params)
 
-  function toggleListing(listing) {
+  // Adding a second listing inserts the full table above the cards. Keep
+  // the pressed button in place without moving visitors using the table.
+  const anchor = useRef(null)
+  useLayoutEffect(() => {
+    const saved = anchor.current
+    anchor.current = null
+    if (!saved?.button.isConnected) return
+    const delta = saved.button.getBoundingClientRect().top - saved.top
+    if (delta) window.scrollBy({ top: delta, behavior: "instant" })
+  }, [params])
+
+  function toggleListing(listing, button) {
+    if (button) anchor.current = { button, top: button.getBoundingClientRect().top }
     const updated = comparison.includes(listing)
       ? comparison.filter(item => item !== listing)
       : [...comparison, listing]
@@ -170,7 +182,7 @@ export default function Home({ photos, onPhoto }) {
             compared={comparison.includes(item)}
             comparisonCount={comparison.length}
             onViewComparison={viewComparison}
-            onCompare={() => toggleListing(item)}
+            onCompare={event => toggleListing(item, event.currentTarget)}
             cover={item.cover}
             pictures={item.pictures}
             activePhotoIndex={photos[item.id]}

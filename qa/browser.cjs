@@ -36,7 +36,14 @@ async function check(page, width) {
   await page.locator('.amenities input').first().click()
   await page.waitForSelector('.amenities input:checked')
   for (const index of [0, 1, 2]) {
-    await page.locator('.compare-toggle').nth(index).click()
+    const toggle = page.locator('.compare-toggle').nth(index)
+    await toggle.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    const before = await toggle.boundingBox()
+    // Click at the measured point. Locator.click can itself scroll the page.
+    await page.mouse.click(before.x + before.width / 2, before.y + before.height / 2)
+    await page.waitForFunction(count => document.querySelectorAll('#comparison article').length === count, index + 1)
+    const after = await toggle.boundingBox()
+    assert(Math.abs(after.y - before.y) < 4, `card ${index} at ${width}px moved from ${before.y} to ${after.y}`)
     await page.locator('.comparison article').nth(index).waitFor()
   }
   const spacing = await page.addStyleTag({ content:
