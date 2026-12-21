@@ -131,9 +131,11 @@ describe("Page d'accueil et comparaison", () => {
     const lead = thumbnail.closest(".dir-a-card").querySelector(".triptych__lead img")
     act(() => lead.dispatchEvent(new Event("error")))
     expect(lead.alt).toContain("Photo indisponible")
+    expect(lead.nextElementSibling.textContent).toContain("Salon avec canapé gris")
     act(() => thumbnail.click())
     expect(lead.getAttribute("src")).toBe(listing.pictures[1])
     expect(lead.alt).toContain("chaussons")
+    expect(lead.closest("a").querySelector(".triptych__description")).toBeNull()
     expect(lead.closest("a").getAttribute("aria-description")).toBe(lead.alt)
   })
 

@@ -49,6 +49,7 @@ export default function HousingCard({
         >
           {loadImages && <ListingImage
             className="card__img"
+            showCaptionOnError
             src={pics[safeIdx]}
             alt={photoCaption(pics[safeIdx]) ?? title}
             loading={loading}

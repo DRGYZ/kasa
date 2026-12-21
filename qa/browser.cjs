@@ -152,6 +152,8 @@ async function check(page, width) {
   await page.waitForSelector('.triptych__lead img[alt*="indisponible"]')
   const strip = page.locator('.triptych').first()
   const lead = strip.locator('.triptych__lead')
+  await lead.locator('.triptych__description').waitFor()
+  assert.equal(await lead.locator('.triptych__description').innerText(), await lead.getAttribute('aria-description'))
   const previews = strip.locator('.triptych__side')
   assert(Math.abs((await lead.boundingBox()).height - (await previews.boundingBox()).height) <= 1)
   await strip.locator('.triptych__thumb').last().click()

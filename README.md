@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Vite sert l’application sous `/kasa/`. Les annonces proviennent de `src/data/logements.json` et les photos de logements sont hébergées par OpenClassrooms. Une icône locale remplace les images distantes indisponibles. Les deux bannières locales utilisent des WebP adaptés à la largeur de l’écran.
+Vite sert l’application sous `/kasa/`. Les annonces proviennent de `src/data/logements.json` et les photos de logements sont hébergées par OpenClassrooms. Si le téléchargement échoue, la carte affiche la description de la photo principale. Une icône locale remplace les miniatures indisponibles. Les deux bannières locales utilisent des WebP adaptés à la largeur de l’écran.
 
 ## Comparer deux logements
 

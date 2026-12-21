@@ -1,7 +1,7 @@
 import { useRef, useState } from "react"
 import placeholder from "../assets/photo-unavailable.svg"
 
-export default function ListingImage({ src, alt, retryable = false, onRetry, ...props }) {
+export default function ListingImage({ src, alt, showCaptionOnError = false, retryable = false, onRetry, ...props }) {
   const [failedSource, setFailedSource] = useState(null)
   const unavailable = failedSource === src
   const image = useRef(null)
@@ -25,6 +25,9 @@ export default function ListingImage({ src, alt, retryable = false, onRetry, ...
         onLoad={retryable && !unavailable ? () => setLoaded(true) : undefined}
         onError={unavailable ? undefined : () => setFailedSource(src)}
       />
+      {showCaptionOnError && unavailable && (
+        <span className="triptych__description" aria-hidden="true">{alt}</span>
+      )}
       {retryable && !loaded && !unavailable && (
         <span className="gallery-loading" role="status">Chargement de la photo…</span>
       )}

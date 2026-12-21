@@ -24,7 +24,7 @@
 
 .triptych {
   display: grid;
-  grid-template-columns: 1.65fr 1fr;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   gap: 4px;
   padding: 8px 8px 0;
   background: $bg-surface;
@@ -52,6 +52,26 @@
     object-fit: cover;
     transition: transform 240ms ease;
   }
+}
+
+.triptych__lead:has(.triptych__description) {
+  // Let a wrapped description make the card taller than the photo.
+  aspect-ratio: auto;
+  display: grid;
+  img, .triptych__description { grid-area: 1 / 1; }
+  img { height: auto; aspect-ratio: 16 / 11; }
+}
+
+.triptych__description {
+  position: relative;
+  display: grid;
+  align-content: center;
+  background: $bg-subtle;
+  color: $ink-muted;
+  padding: 8px 10px 38px;
+  font-size: clamp(13px, 1.8vw, 16px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .triptych__badge {
