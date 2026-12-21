@@ -6,6 +6,10 @@
 
 Ajoutez `#/?comparer=c67ab8a7&comparer=b9123946` à l’adresse de départ. Les deux annonces mentionnent le Wi-Fi. Seule celle du Canal Saint-Martin précise qu’un parking est disponible.
 
+Pour comparer trois cuisines, ouvrez `#/?comparer=c67ab8a7&comparer=46d188c5&comparer=bc6f7112`, puis « Comparer les photos par pièce » et « Cuisine ». Suivez une photo et revenez au comparatif avec Précédent ou « Retour aux annonces ». La pièce choisie reste dans l’historique de cette visite, sans modifier le lien partagé.
+
+Le panneau ne charge ses images qu’à l’ouverture et reste hors de l’impression. Les nombres indiquent les annonces ayant une photo de la pièce. Une vue manquante ne permet pas de conclure que la pièce n’existe pas. Les vues sont choisies par nom de fichier dans `src/utils/roomViews.js`, indépendamment de l’ordre des photos.
+
 Sur petit écran, appuyez sur un numéro du tableau pour retrouver le titre du logement et suivre sa colonne. Appuyez à nouveau pour retirer le repère. Ce choix reste hors du lien partagé et du document imprimé.
 
 Depuis une fiche, « Ajouter au comparatif » retrouve vos filtres et place le focus sur le logement ajouté. Si vous avez déjà trois choix, vous pouvez consulter la sélection intacte ou choisir précisément l’annonce à remplacer. La nouvelle fiche prend sa place et conserve la photo affichée. Le bouton Précédent du navigateur permet de retrouver la fiche avec le comparatif précédent.

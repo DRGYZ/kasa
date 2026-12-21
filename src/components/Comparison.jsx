@@ -1,4 +1,5 @@
 import { useState } from "react"
+import RoomComparison from "./RoomComparison"
 import ShareLink from "./ShareLink"
 import { housingLink, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
@@ -61,6 +62,7 @@ export default function Comparison({ listings, onRemove, onInclude, photos, sect
       )}
       {listings.length > 1 && (
         <>
+          <RoomComparison listings={listings} />
           <p><strong>En commun</strong> · {common.join(", ") || "Aucun équipement commun indiqué"}</p>
           <p className="comparison__short">✓ = indiqué · — = non indiqué</p>
           <div className="comparison__scroll" role="region" aria-label="Différences entre logements" tabIndex={0}>

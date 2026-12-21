@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Vite sert l’application sous `/kasa/`. Les annonces proviennent de `src/data/logements.json` et les photos de logements sont hébergées par OpenClassrooms. Si le téléchargement échoue, la carte affiche la description de la photo principale. Une icône locale remplace les miniatures indisponibles. Les deux bannières locales utilisent des WebP adaptés à la largeur de l’écran.
+Vite sert l’application sous `/kasa/`. Les annonces proviennent de `src/data/logements.json` et les photos de logements sont hébergées par OpenClassrooms. Si le téléchargement échoue, la carte affiche la description de la photo principale. Une icône locale remplace les miniatures indisponibles. L’accueil utilise une illustration SVG de Paris. La photo de la page À propos est servie en WebP adapté à la largeur de l’écran.
 
 ## Comparer deux logements
 
@@ -24,6 +24,10 @@ Ajoutez `#/?comparer=c67ab8a7&comparer=b9123946` à l’adresse de départ. Les 
 ![Équipements communs et différences entre deux appartements parisiens](docs/screenshots/comparatif.png)
 
 Choisissez une autre photo sur la carte, puis ouvrez la fiche. La galerie reprend sur cette vue. Vous pouvez partager la photo seule ou les logements retenus, sans les autres filtres.
+
+Ouvrez « Comparer les photos par pièce » pour voir les cuisines, les couchages, les séjours ou les sanitaires. Chaque photo mène à sa place dans la galerie de l’annonce.
+
+![Trois cuisines dans le comparatif](docs/screenshots/pieces.jpg)
 
 ## Structure du projet
 

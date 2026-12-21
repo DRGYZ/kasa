@@ -19,7 +19,8 @@ export default function Home({ photos, onPhoto }) {
   // Filters already replace this history entry. Commit the photo positions
   // with them instead of spending a second history write on each change.
   function updateCatalogue(next) {
-    setParams(next, { replace: true, preventScrollReset: true, state: { photoPositions: photos } })
+    const room = readSelection(next).length > 1 ? state?.room : null
+    setParams(next, { replace: true, preventScrollReset: true, state: { photoPositions: photos, room } })
   }
 
   // Group rapid thumbnail presses. A subsequent filter change saves the

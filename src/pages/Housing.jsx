@@ -43,7 +43,11 @@ export default function Housing({ photos, onPhoto }) {
 
   return (
     <main className="housing" key={id}>
-      <Link to={{ pathname: "/", search: state?.catalogueSearch ?? "" }} state={{ photoPositions: photos, originId: state?.originId }} className="detail-crumb">
+      <Link
+        to={{ pathname: "/", search: state?.catalogueSearch ?? "" }}
+        state={{ photoPositions: photos, originId: state?.originId, room: state?.room }}
+        className="detail-crumb"
+      >
         <span>← Retour aux annonces</span>
         {locationTag ? <span className="detail-crumb__route">{locationTag}</span> : null}
       </Link>
