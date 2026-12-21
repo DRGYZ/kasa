@@ -20,12 +20,13 @@ export default function Banner({
         </div>
       ) : null}
       <picture className="banner__media">
-        <source
-          media="(max-width: 480px)"
-          srcSet={`${imageUrl(400)} 1x, ${imageUrl(800)} 2x`}
+        <img
+          src={imageUrl(800)}
+          srcSet={[400, 800, 1600].map(width => `${imageUrl(width)} ${width}w`).join(", ")}
+          sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1240px) 49vw, 582px"
+          alt=""
+          fetchPriority="high"
         />
-        <source media="(max-width: 960px)" srcSet={imageUrl(800)} />
-        <img src={imageUrl(1600)} alt="" fetchPriority="high" />
       </picture>
     </section>
   )
