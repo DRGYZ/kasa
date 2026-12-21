@@ -60,7 +60,7 @@ export default function AppRouter() {
       <Routes>
         <Route path="/" element={<Home photos={photos} onPhoto={rememberPhoto} />} />
         <Route path="/about" element={<About />} />
-        <Route path="/housing/:id" element={<Housing onPhoto={rememberPhoto} />} />
+        <Route path="/housing/:id" element={<Housing photos={photos} onPhoto={rememberPhoto} />} />
         <Route path="/404" element={<Error />} />
         <Route path="*" element={<Error />} />
       </Routes>

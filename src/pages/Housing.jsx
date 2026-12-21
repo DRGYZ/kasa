@@ -11,7 +11,7 @@ import Rating from "../components/Rating"
 import Collapse from "../components/Collapse"
 import { parseLocation } from "../utils/location"
 
-export default function Housing({ onPhoto }) {
+export default function Housing({ photos, onPhoto }) {
   const { id } = useParams()
   const { state } = useLocation()
   const navigation = useNavigationType()
@@ -54,13 +54,13 @@ export default function Housing({ onPhoto }) {
   }
 
   return (
-    <main className="housing">
+    <main className="housing" key={id}>
       <Link to={{ pathname: "/", search: state?.catalogueSearch ?? "" }} state={{ originId: state?.originId }} className="detail-crumb">
         <span>← Retour aux annonces</span>
         {locationTag ? <span className="detail-crumb__route">{locationTag}</span> : null}
       </Link>
 
-      <Slideshow index={index} onSelect={selectPhoto} key={logement.id} pictures={logement.pictures} title={logement.title} />
+      <Slideshow index={index} onSelect={selectPhoto} pictures={logement.pictures} title={logement.title} />
 
       <ShareLink
         title="Partager cette vue"
@@ -113,6 +113,22 @@ export default function Housing({ onPhoto }) {
           </ul>
         </Collapse>
       </section>
+      {included && selection.length > 1 && (
+        <nav className="selection-nav" aria-label="Autres logements du comparatif">
+          <h2>Dans votre comparatif</h2>
+          {selection.map((item, position) => item.id === id ? null : (
+            <Link
+              key={item.id}
+              to={housingLink(item.id, photos[item.id])}
+              state={{ catalogueSearch: state.catalogueSearch, originId: `selection-${item.id}` }}
+            >
+              <span className="comparison__number">{position + 1}</span>
+              <span>{item.title}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </nav>
+      )}
     </main>
   )
 }

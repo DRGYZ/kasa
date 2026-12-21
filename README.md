@@ -41,6 +41,8 @@ Les équipements cochés sont tous requis. Les compteurs de secteur suivent les 
 
 Le nombre à côté de chaque équipement indique combien de logements affichés en disposent. Les fiches, les filtres et la comparaison emploient les mêmes libellés. La note 5/5 se combine avec le secteur et les équipements. Les anciens liens `secteur=top-rated` ouvrent toujours les annonces cinq étoiles. Si aucun logement ne correspond, le catalogue propose les changements qui retirent le moins de critères possible. Chaque option indique les critères à retirer et le nombre exact de logements disponibles. Le comparatif reste intact.
 
+Quand plusieurs logements sont sélectionnés, ouvrez une fiche du comparatif. En bas de page, « Dans votre comparatif » mène directement aux autres fiches, à la dernière photo consultée. Le retour aux annonces retrouve les filtres et la fiche dans le comparatif.
+
 ## Parcourir les photos
 
 La galerie conserve la même rangée de commandes et les mêmes miniatures lors du passage entre ordinateur et mobile. Tab rejoint la photo sélectionnée. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.
