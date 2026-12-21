@@ -81,3 +81,15 @@ main {
   font: inherit;
   cursor: pointer;
 }
+
+@media screen and (pointer: coarse) {
+  .header__brand, .header__nav a, .dir-a-card__title a, .card-cta,
+  .detail-crumb, .comparison article a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .area-select, .filter-pill, .amenities label, .amenities button, .compare-toggle,
+  .comparison button, .view-comparison, .gallery-retry { min-height: 44px; }
+  .stage-a__thumb { min-width: 44px; min-height: 44px; }
+}

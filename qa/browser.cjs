@@ -166,13 +166,31 @@ async function check(page, width) {
   assert.equal(page.url(), full)
 }
 
+async function checkTouch(page) {
+  await page.goto(origin + '/kasa/')
+  const compare = page.locator('.compare-toggle').first()
+  await compare.waitFor()
+  assert((await compare.boundingBox()).height >= 44)
+  await compare.tap()
+  await page.locator('.card-cta').first().tap()
+  const second = page.locator('.stage-a__thumb').nth(1)
+  await second.waitFor()
+  assert((await second.boundingBox()).width >= 44)
+  await second.tap()
+  await page.waitForURL(/photo=2/)
+  await page.locator('.detail-crumb').tap()
+  await page.locator('#comparison article').waitFor()
+}
+
 async function run() {
   const browser = await browserType.launch({
     executablePath: engine === 'chromium' ? process.env.CHROMIUM_PATH : undefined,
   })
   try {
-    for (const width of [320, 1366]) {
-      const page = await browser.newPage({ viewport: { width, height: 820 }, reducedMotion: 'reduce' })
+    const cases = [{ width: 320 }, { width: 1366 }]
+    if (engine === 'chromium') cases.push({ width: 360, touch: true })
+    for (const { width, touch = false } of cases) {
+      const page = await browser.newPage({ viewport: { width, height: 820 }, hasTouch: touch, reducedMotion: 'reduce' })
       page.setDefaultTimeout(5000)
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
@@ -185,11 +203,15 @@ async function run() {
         if (!file.startsWith(root + path.sep)) return route.abort()
         return route.fulfill({ path: file })
       })
-      await check(page, width)
+      if (touch) {
+        await checkTouch(page)
+      } else {
+        await check(page, width)
+      }
       assert.deepEqual(errors, [])
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await page.close()
-      console.log(engine, width + 'px OK')
+      console.log(engine, width + 'px', touch ? 'touch OK' : 'OK')
     }
   } finally {
     await browser.close()
