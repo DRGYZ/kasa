@@ -195,7 +195,7 @@ export default function Home({ photos, onPhoto }) {
             rating={item.rating}
             tags={item.tags}
             host={item.host}
-            loading={index < 2 ? "eager" : "lazy"}
+            loading={!comparison.length && index < 2 ? "eager" : "lazy"}
           />
         ))}
       </section>

@@ -64,6 +64,23 @@ describe("Page d'accueil et comparaison", () => {
     expect(instances).toBe(1)
   })
 
+  it("attend que les cartes approchent avant de charger les photos sous un comparatif partagé", async () => {
+    let notify
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback) { notify = callback }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    })
+    await visit("/?comparer=c67ab8a7&comparer=b9123946")
+    expect(container.querySelector(".comparison table")).toBeTruthy()
+    expect(container.querySelectorAll(".dir-a-card img")).toHaveLength(0)
+    const first = container.querySelector(".dir-a-card")
+    act(() => notify([{ target: first, isIntersecting: true }]))
+    expect(first.querySelector("img")).toBeTruthy()
+    expect(container.querySelectorAll(".card__img")).toHaveLength(1)
+  })
+
   it("respecte le lieu exact et revient au secteur sans perdre la comparaison", async () => {
     await visit("/?secteur=la-defense&comparer=c67ab8a7")
     const select = container.querySelector(".area-select")
