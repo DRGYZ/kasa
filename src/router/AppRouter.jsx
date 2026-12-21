@@ -11,7 +11,7 @@ import Error from "../pages/Error"
 // Keep search and slide updates in place. Route changes start at the top
 // unless the visitor is returning to a specific catalogue entry.
 function RouteFocus() {
-  const { pathname, state } = useLocation()
+  const { pathname, state, search } = useLocation()
   const action = useNavigationType()
   const previous = useRef(null)
 
@@ -23,7 +23,18 @@ function RouteFocus() {
     document.title = pathname === "/" ? "Kasa · Catalogue de démonstration" : `${title || "Logement"} · Kasa`
     if (main) main.tabIndex = -1
     previous.current = { pathname, state }
-    if (!from) return
+    if (!from) {
+      // A shared shortlist contains just the chosen IDs. Leave mixed links
+      // at the top so filter choices and recovery notices remain visible.
+      const params = new URLSearchParams(search)
+      const title = document.getElementById("comparison-title")
+      if (title && !state && [...params.keys()].every(key => key === "comparer")
+          && params.getAll("comparer").length === document.querySelectorAll("#comparison article").length) {
+        title.focus({ preventScroll: true })
+        title.scrollIntoView?.({ block: "start" })
+      }
+      return
+    }
 
     const returnId = action === "POP" ? from.state?.originId : state?.originId
     const target = pathname === "/" && returnId && document.getElementById(returnId)
@@ -37,7 +48,7 @@ function RouteFocus() {
       main.focus({ preventScroll: true })
       document.documentElement.scrollTop = 0
     }
-  }, [pathname, state, action])
+  }, [pathname, state, search, action])
   return null
 }
 
