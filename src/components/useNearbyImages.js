@@ -19,7 +19,9 @@ export function useNearbyImages(eager) {
   useEffect(() => {
     if (visible) return
     const node = card.current
-    observer ??= new IntersectionObserver(reveal, { rootMargin: "400px 0px" })
+    // A card can fetch three full photos and an avatar. Start near the
+    // fold without automatically fetching another entire row.
+    observer ??= new IntersectionObserver(reveal, { rootMargin: "144px 0px" })
     pending.set(node, setApproached)
     observer.observe(node)
     return () => {

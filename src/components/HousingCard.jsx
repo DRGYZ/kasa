@@ -73,7 +73,7 @@ export default function HousingCard({
                 onClick={() => onPhoto(id, picIdx)}
                 aria-label={`${slotIndex === 0 ? "Photo suivante" : "Photo précédente"} · ${picIdx + 1} sur ${pics.length} · ${title}`}
               >
-                {loadImages && <ListingImage src={pics[picIdx]} alt="" loading={loading} decoding="async" />}
+                {loadImages && <ListingImage src={pics[picIdx]} alt="" loading={loading} fetchPriority="low" decoding="async" />}
                 <span aria-hidden="true">{slotIndex === 0 ? "→" : "←"}</span>
               </button>
             ))}
@@ -118,8 +118,8 @@ export default function HousingCard({
 
         <div className="dir-a-card__footer">
           <div className="host-mini">
-            {loadImages && host?.name && (
-              <HostAvatar className="host-mini__avatar" name={host.name} picture={host.picture} />
+            {host?.name && (
+              <HostAvatar className="host-mini__avatar" name={host.name} picture={loadImages ? host.picture : null} />
             )}
             <span className="host-mini__name">Hôte : {host?.name || ""}</span>
           </div>

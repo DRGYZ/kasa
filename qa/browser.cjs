@@ -73,6 +73,7 @@ async function check(page, width) {
   const last = page.locator('.dir-a-card').last()
   await last.waitFor({ state: 'attached' })
   assert.equal(await last.locator('img').count(), 0)
+  assert(await last.locator('.host-initials').isVisible())
   await last.scrollIntoViewIfNeeded()
   await last.locator('.triptych__lead img').waitFor()
   const initials = await last.locator('.host-initials').innerText()

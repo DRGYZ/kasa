@@ -51,9 +51,11 @@ describe("Page d'accueil et comparaison", () => {
     })
     await visit("/")
     expect(instances).toBe(1)
-    expect(pending.size).toBe(logements.length - 2)
+    expect(pending.size).toBe(logements.length - 1)
+    expect(container.querySelectorAll(".card__img")).toHaveLength(1)
     const [revealed, removed] = pending
     expect(revealed.querySelector("img")).toBeNull()
+    expect(revealed.querySelector(".host-initials")).toBeTruthy()
     act(() => notify([{ target: revealed, isIntersecting: true }]))
     expect(revealed.querySelector("img")).toBeTruthy()
     expect(pending.has(revealed)).toBe(false)

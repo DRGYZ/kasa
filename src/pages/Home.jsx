@@ -224,7 +224,7 @@ export default function Home({ photos, onPhoto }) {
             rating={item.rating}
             tags={item.tags}
             host={item.host}
-            loading={!comparison.length && index < 2 ? "eager" : "lazy"}
+            loading={!comparison.length && index === 0 ? "eager" : "lazy"}
           />
         ))}
       </section>
