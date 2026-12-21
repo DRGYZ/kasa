@@ -39,3 +39,11 @@ it("vérifie les compromis et leurs compteurs pour toutes les recherches possibl
     }
   }
 })
+
+it("conserve les anciens liens tout en distinguant Paris et les autres localités", () => {
+  const outside = listings.filter(item => matchesSectorFilter(item, "grand-paris"))
+  expect(outside).toHaveLength(5)
+  expect(areaOptions(outside)).toContainEqual({ id: "ecouen", label: "Écouen" })
+  expect(outside.filter(item => matchesSectorFilter(item, "ecouen"))).toHaveLength(1)
+  expect(matchesSectorFilter({ location: "Île-de-France - Paris 12e" }, "grand-paris")).toBe(false)
+})

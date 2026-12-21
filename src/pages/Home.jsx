@@ -13,7 +13,7 @@ const FILTER_DEFS = [
   { id: "all", label: "Tous" },
   { id: "rive-droite", label: "Paris Rive Droite" },
   { id: "rive-gauche", label: "Paris Rive Gauche" },
-  { id: "grand-paris", label: "Grand Paris" },
+  { id: "grand-paris", label: "Hors Paris" },
 ]
 
 const areas = areaOptions(logements)
