@@ -117,7 +117,7 @@ describe("Page d'accueil et comparaison", () => {
     act(() => container.querySelector(".comparison button").click())
     expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
     expect(location.hash).not.toContain(ids[0])
-    expect(document.activeElement).toBe(container.querySelector("#comparison h2"))
+    expect(document.activeElement.id).toBe(`selection-${ids[1]}`)
     expect(container.querySelectorAll(".compare-toggle")).toHaveLength(
       container.querySelectorAll(".dir-a-card").length,
     )

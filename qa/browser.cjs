@@ -42,6 +42,8 @@ async function check(page, width) {
     // Click at the measured point. Locator.click can itself scroll the page.
     await page.mouse.click(before.x + before.width / 2, before.y + before.height / 2)
     await page.waitForFunction(count => document.querySelectorAll('#comparison article').length === count, index + 1)
+    assert.equal(await toggle.innerText(), '✓ Comparer')
+    assert((await toggle.getAttribute('aria-label')).startsWith('Comparer '))
     const after = await toggle.boundingBox()
     assert(Math.abs(after.y - before.y) < 4, `card ${index} at ${width}px moved from ${before.y} to ${after.y}`)
     await page.locator('.comparison article').nth(index).waitFor()
@@ -139,10 +141,11 @@ async function check(page, width) {
   await page.locator('#comparison h2:focus').waitFor()
   const remove = page.locator('#comparison button').first()
   for (const remaining of [2, 1]) {
-    await remove.click()
+    const buttons = page.locator('#comparison article button')
+    await buttons.nth(1).click()
     await page.locator('#comparison article').nth(remaining).waitFor({ state: 'detached' })
     assert.equal(await page.locator('#comparison article').count(), remaining)
-    assert(await page.locator('#comparison h2').evaluate(el => el.matches(':focus')))
+    assert(await page.locator('#comparison article a').last().evaluate(el => el.matches(':focus')))
   }
   await remove.click()
   await page.locator('.compare-toggle:focus').waitFor()

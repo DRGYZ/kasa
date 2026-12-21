@@ -96,7 +96,7 @@ export default function HousingCard({
             aria-label={`Comparer ${title}`}
             aria-pressed={compared}
             onClick={onCompare}>
-            {compared ? "✓ Sélectionné" : "+ Comparer"}
+            {compared ? "✓ Comparer" : "+ Comparer"}
           </button>}
           {(compared || full) && (
             <button type="button" className="view-comparison" aria-controls="comparison"
@@ -137,7 +137,7 @@ export default function HousingCard({
             ) : null}
             <span className="host-mini__name">Hôte : {host?.name || ""}</span>
           </div>
-          <Link to={details} state={returnState} className="card-cta">
+          <Link to={details} state={returnState} className="card-cta" aria-label={`Voir le logement · ${title}`}>
             Voir le logement →
           </Link>
         </div>

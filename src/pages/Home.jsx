@@ -30,7 +30,12 @@ export default function Home({ photos, onPhoto }) {
   useLayoutEffect(() => {
     const saved = anchor.current
     anchor.current = null
-    if (!saved?.button.isConnected) return
+    // After removal, wait for the remaining cards to settle before scrolling.
+    if (saved?.target) {
+      saved.target.focus()
+      return
+    }
+    if (!saved?.button?.isConnected) return
     const delta = saved.button.getBoundingClientRect().top - saved.top
     if (delta) window.scrollBy({ top: delta, behavior: "instant" })
   }, [params])
@@ -50,12 +55,13 @@ export default function Home({ photos, onPhoto }) {
   }
 
   function removeListing(item) {
+    const index = comparison.indexOf(item)
+    const neighbor = comparison[index + 1] ?? comparison[index - 1]
+    const target = neighbor
+      ? document.getElementById(`selection-${neighbor.id}`)
+      : document.getElementById(`compare-${item.id}`) ?? document.querySelector(".filter-pill[aria-pressed=true]") ?? document.querySelector(".area-select")
+    anchor.current = { target }
     toggleListing(item)
-    if (comparison.length > 1) viewComparison()
-    else {
-      const target = document.getElementById(`compare-${item.id}`) ?? document.querySelector(".filter-pill[aria-pressed=true]") ?? document.querySelector(".area-select")
-      target.focus()
-    }
   }
 
   const activeFilter = scopes.find(({ id }) => id === params.get("secteur"))?.id ?? "all"
