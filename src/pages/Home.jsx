@@ -1,3 +1,4 @@
+import { alternatives } from "../utils/alternatives"
 import { amenityOptions, amenitiesOf } from "../utils/amenities"
 import Comparison from "../components/Comparison"
 import { useSearchParams } from "react-router-dom"
@@ -132,13 +133,13 @@ export default function Home() {
 
       {!filteredListings.length && (
         <div className="no-matches">
-          <p>Aucun logement ne réunit ces critères.</p>
-          {topRated && <button className="filter-pill" type="button"
-            onClick={() => recoverFilters(activeFilter, selected, false)}>Toutes les notes</button>}
-          {activeFilter !== "all" && <button className="filter-pill" type="button"
-            onClick={() => recoverFilters("all", selected)}>Tous les secteurs</button>}
-          {selected.length > 0 && <button className="filter-pill" type="button"
-            onClick={() => recoverFilters(activeFilter, [])}>Sans filtre d’équipement</button>}
+          <p>Aucun logement ne réunit ces critères. Essayez une recherche proche.</p>
+          {alternatives(logements, activeFilter, selected, topRated).map(option => (
+            <button key={option.label} className="filter-pill" type="button"
+              onClick={() => recoverFilters(option.sector, option.amenities, option.topRated)}>
+              Retirer {option.label} · {option.count} logement{option.count > 1 ? "s" : ""}
+            </button>
+          ))}
         </div>
       )}
       <section className="home__grid" aria-label="Annonces Kasa">

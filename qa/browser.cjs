@@ -76,6 +76,14 @@ async function check(page, width) {
   await page.locator('.amenities button').click()
   await page.locator('.filter-meta:focus').waitFor()
   assert.match(await page.title(), /Catalogue/)
+
+  const kept = '?secteur=rive-gauche&note=5&equipement=wifi&equipement=parking&equipement=lift&equipement=washer'
+  await page.goto(origin + '/kasa/#/' + kept + '&equipement=desk&comparer=c67ab8a7')
+  await page.getByRole('button', { name: 'Retirer Bureau · 1 logement' }).click()
+  await page.locator('.filter-meta:focus').filter({ hasText: '1 logement affiché' }).waitFor()
+  assert.equal(await page.locator('.dir-a-card').count(), 1)
+  assert.equal(await page.locator('.comparison article').count(), 1)
+  assert.equal(await page.locator('.amenities input:checked').count(), 4)
 }
 
 async function run() {

@@ -225,6 +225,7 @@
   background: $accent-soft;
   border-radius: $radius-card;
   p { flex-basis: 100%; margin: 0 0 8px; font-weight: 600; }
+  button { max-width: 100%; white-space: normal; text-align: left; }
 }
 
 .comparison__print { margin-top: 8px; }

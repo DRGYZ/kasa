@@ -114,7 +114,7 @@ describe("Page d'accueil et comparaison", () => {
   it("retire uniquement le critère choisi après un résultat vide", async () => {
     await visit("/?secteur=rive-gauche&note=5&equipement=desk")
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(0)
-    act(() => findButtonByText(".no-matches button", "Sans filtre").click())
+    act(() => findButtonByText(".no-matches button", "Retirer Bureau · 1 logement").click())
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(1)
     expect(location.hash).not.toContain("desk")
   })
