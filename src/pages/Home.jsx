@@ -83,7 +83,7 @@ export default function Home({ photos, onPhoto }) {
     toggleListing(item)
   }
 
-  const { activeFilter, topRated, selected, matching, ratedCount, countsWithout, filteredListings, invalidFilters } = catalogueResults(params)
+  const { activeFilter, wider, topRated, selected, matching, ratedCount, countsWithout, filteredListings, invalidFilters } = catalogueResults(params)
   const requested = params.getAll("comparer").length
   const partial = requested !== comparison.length
 
@@ -190,10 +190,16 @@ export default function Home({ photos, onPhoto }) {
       {!filteredListings.length && (
         <div className="no-matches" role="region" aria-label="Recherches proches" ref={results} tabIndex={-1}>
           <p>Aucun logement ne réunit ces critères. Essayez une recherche proche.</p>
+          {wider && (
+            <button type="button" className="filter-pill"
+              onClick={() => recoverFilters(wider.id, selected)}>
+              Élargir à « {wider.label} » · {wider.count} logement{wider.count > 1 ? "s" : ""}
+            </button>
+          )}
           {alternatives(logements, activeFilter, selected, topRated).map(option => (
             <button key={option.label} className="filter-pill" type="button"
               onClick={() => recoverFilters(option.sector, option.amenities, option.topRated)}>
-              Retirer {option.label} · {option.count} logement{option.count > 1 ? "s" : ""}
+              {option.cost === 1 && option.sector !== activeFilter ? "Tous les secteurs" : `Retirer ${option.label}`} · {option.count} logement{option.count > 1 ? "s" : ""}
             </button>
           ))}
         </div>

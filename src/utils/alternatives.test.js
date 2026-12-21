@@ -20,6 +20,14 @@ it("vérifie les compromis et leurs compteurs pour les cinq filtres principaux",
         for (const { id } of amenities) params.append("equipement", id)
         const view = catalogueResults(params)
         expect(view.filteredListings).toEqual(results)
+        const original = listings.find(item => matchesSectorFilter(item, sector))
+        const region = ["rive-droite", "rive-gauche", "grand-paris"].find(id => matchesSectorFilter(original, id))
+        const nearby = view.matching.filter(item => matchesSectorFilter(item, region))
+        if (!results.length && nearby.length && nearby.length < view.matching.length) {
+          expect(view.wider).toMatchObject({ id: region, count: nearby.length })
+        } else {
+          expect(view.wider).toBeNull()
+        }
         const toggled = new URLSearchParams(params)
         if (topRated) toggled.delete("note")
         else toggled.set("note", "5")

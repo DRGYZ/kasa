@@ -526,6 +526,12 @@ async function checkTouch(page) {
   assert.equal(await page.locator('td[data-marked]').count(), 16)
   await marker.tap()
   assert.equal(await page.locator('td[data-marked]').count(), 0)
+  await page.goto(origin + '/kasa/#/?secteur=ecouen&equipement=wifi')
+  const wider = page.getByRole('button', { name: /Élargir à « Hors Paris » · 4 logements/ })
+  await wider.tap()
+  await page.locator('.filter-meta:focus').waitFor()
+  assert.equal(await page.locator('.dir-a-card').count(), 4)
+  assert(page.url().includes('equipement=wifi'))
 }
 
 async function run() {

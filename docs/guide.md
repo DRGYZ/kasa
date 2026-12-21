@@ -10,6 +10,8 @@ Sur petit écran, appuyez sur un numéro du tableau pour retrouver le titre du l
 
 Depuis une fiche, « Ajouter au comparatif » retrouve vos filtres et place le focus sur le logement ajouté. Si vous avez déjà trois choix, vous pouvez consulter la sélection intacte ou choisir précisément l’annonce à remplacer. La nouvelle fiche prend sa place et conserve la photo affichée. Le bouton Précédent du navigateur permet de retrouver la fiche avec le comparatif précédent.
 
+Si un arrondissement ou une commune ne donne aucun résultat, le catalogue propose la même rive de Paris ou les communes hors Paris quand cela suffit. Par exemple, à Écouen avec le Wi-Fi, « Hors Paris » retrouve quatre logements. La note et les équipements restent sélectionnés.
+
 Les nombres indiquent le résultat de chaque changement. Sur une note ou un équipement déjà sélectionné, la flèche indique combien de logements seraient affichés si vous retiriez seulement ce critère.
 
 Avec une sélection active, le bouton sous les filtres permet de passer directement aux annonces ou aux recherches proches si aucun logement ne correspond. Le comparatif conserve les choix.

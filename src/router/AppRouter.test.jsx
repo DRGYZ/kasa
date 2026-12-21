@@ -197,6 +197,17 @@ describe("Page d'accueil et comparaison", () => {
     expect(document.activeElement.classList.contains("filter-meta")).toBe(true)
   })
 
+  it("élargit Écouen aux communes hors Paris sans perdre le Wi-Fi ni le comparatif", async () => {
+    await visit("/?secteur=ecouen&equipement=wifi&comparer=c67ab8a7")
+    const wider = findButtonByText(".no-matches button", "Élargir à « Hors Paris » · 4 logements")
+    act(() => wider.click())
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(4)
+    expect(location.hash).toContain("secteur=grand-paris")
+    expect(location.hash).toContain("equipement=wifi")
+    expect(location.hash).toContain("comparer=c67ab8a7")
+    expect(document.activeElement.classList.contains("filter-meta")).toBe(true)
+  })
+
   it("compare trois logements distincts indépendamment des filtres", async () => {
     const ids = logements.slice(0, 4).map(({ id }) => id)
     await visit("/?comparer=unknown&comparer=" + [ids[0], ...ids].join("&comparer="))
