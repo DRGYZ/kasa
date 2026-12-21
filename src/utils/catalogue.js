@@ -24,5 +24,12 @@ export function catalogueResults(params) {
   const ratedCount = equipped.filter((item) => matchesSectorFilter(item, activeFilter) && Number(item.rating) === 5).length
   const filteredListings = matching.filter((item) => matchesSectorFilter(item, activeFilter))
 
-  return { activeFilter, topRated, selected, matching, ratedCount, filteredListings }
+  const sectors = params.getAll("secteur")
+  const ratings = params.getAll("note")
+  const invalidFilters = sectors.length > 1 || ratings.length > 1 ||
+    sectors.some(value => value !== "top-rated" && value !== activeFilter) ||
+    ratings.some(value => value !== "5") ||
+    params.getAll("equipement").length !== selected.length
+
+  return { activeFilter, topRated, selected, matching, ratedCount, filteredListings, invalidFilters }
 }

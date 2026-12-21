@@ -307,3 +307,15 @@
     }
   }
 }
+
+.catalogue-notice {
+  padding: 14px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: $accent-soft;
+  color: $ink;
+  font-size: 14px;
+  line-height: 1.5;
+  p { margin: 0 0 8px; }
+  .filter-pill { white-space: normal; }
+}

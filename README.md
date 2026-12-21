@@ -41,6 +41,8 @@ Sur petit écran, ouvrez « Équipements » pour choisir vos critères. Une rech
 
 ## Partager une recherche
 
+Quand un lien contient des annonces ou des filtres inconnus, répétés ou en trop, Kasa précise quels choix ont pu être repris. « Garder uniquement les choix valides » corrige le lien en conservant la sélection affichée.
+
 Pour cibler un lieu précis, sélectionnez un arrondissement ou une commune. Ce choix remplace le grand secteur et conserve la note, les équipements et le comparatif. Par exemple, `#/?secteur=paris-11e` retrouve les trois annonces du 11e. Le menu indique les résultats disponibles dans chaque lieu.
 
 Les équipements cochés sont tous requis. Les compteurs de secteur suivent les équipements et le lien conserve les critères, par exemple `#/?secteur=rive-gauche&equipement=wifi`. Les variantes « WIFI » et « Wi-fi » sont regroupées. Le retour navigateur depuis une fiche retrouve la recherche. Les liens Accueil et le logo retrouvent aussi les filtres et le comparatif après un détour par À propos dans le même onglet.

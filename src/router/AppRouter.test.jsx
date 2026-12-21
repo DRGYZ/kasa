@@ -115,6 +115,18 @@ describe("Page d'accueil et comparaison", () => {
     expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
   })
 
+  it("répare le lien en gardant les critères et les annonces valides", async () => {
+    await visit("/?secteur=paris-11e&equipement=wifi&equipement=unknown&comparer=unknown&comparer=c67ab8a7")
+    expect(container.querySelectorAll(".catalogue-notice p")).toHaveLength(2)
+    act(() => container.querySelector(".catalogue-notice button").click())
+    expect(container.querySelector(".catalogue-notice")).toBeNull()
+    expect(location.hash).not.toContain("unknown")
+    expect(location.hash).toContain("comparer=c67ab8a7")
+    expect(location.hash).toContain("secteur=paris-11e")
+    expect(location.hash).toContain("equipement=wifi")
+    expect(document.activeElement.classList.contains("filter-meta")).toBe(true)
+  })
+
   it("compare trois logements distincts indépendamment des filtres", async () => {
     const ids = logements.slice(0, 4).map(({ id }) => id)
     await visit("/?comparer=unknown&comparer=" + [ids[0], ...ids].join("&comparer="))

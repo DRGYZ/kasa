@@ -54,7 +54,9 @@ export default function Home({ photos, onPhoto }) {
     toggleListing(item)
   }
 
-  const { activeFilter, topRated, selected, matching, ratedCount, filteredListings } = catalogueResults(params)
+  const { activeFilter, topRated, selected, matching, ratedCount, filteredListings, invalidFilters } = catalogueResults(params)
+  const requested = params.getAll("comparer").length
+  const partial = requested !== comparison.length
   const [showEquipment, setShowEquipment] = useState(selected.length > 0)
 
   function recoverFilters(sector, amenities, rating = topRated) {
@@ -62,8 +64,7 @@ export default function Home({ photos, onPhoto }) {
     document.querySelector(".filter-meta").focus()
   }
 
-  function changeFilters(sector, amenities, rating = topRated) {
-    const next = new URLSearchParams(params)
+  function changeFilters(sector, amenities, rating = topRated, next = new URLSearchParams(params)) {
     next.delete("secteur")
     next.delete("note")
     if (rating) next.set("note", "5")
@@ -82,6 +83,20 @@ export default function Home({ photos, onPhoto }) {
         subtitle="Comparez trois logements fictifs."
       />
 
+      {(invalidFilters || partial) && (
+        <div className="catalogue-notice">
+          <div role="status">
+            {invalidFilters && <p>Certains filtres du lien sont inconnus ou répétés. Vérifiez les critères affichés.</p>}
+            {partial && <p>{comparison.length
+              ? `Comparatif partiel. ${comparison.length} annonce${comparison.length > 1 ? "s" : ""} sur ${requested} retenue${comparison.length > 1 ? "s" : ""} (3 annonces distinctes maximum).`
+              : "Aucune annonce du comparatif partagé n’est disponible."}</p>}
+          </div>
+          <button type="button" className="filter-pill" onClick={() => {
+            changeFilters(activeFilter, selected, topRated, withSelection(params, comparison))
+            document.querySelector(".filter-meta").focus()
+          }}>Garder uniquement les choix valides</button>
+        </div>
+      )}
       <div className="filter-bar">
         <div className="filter-pills" role="group" aria-label="Filtrer par secteur">
           {FILTER_DEFS.map((filter) => (
