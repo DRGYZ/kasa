@@ -38,6 +38,33 @@ function findButtonByText(selector, label) {
 }
 
 describe("Page d'accueil et comparaison", () => {
+  it("restaure les équipements du lien et combine les deux orthographes du Wi-Fi", async () => {
+    await visit("/?equipement=wifi")
+    const wifi = logements.filter(({ equipments }) =>
+      equipments.some((name) => ["WIFI", "Wi-fi"].includes(name)),
+    )
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(wifi.length)
+    act(() => container.querySelectorAll(".amenities input")[1].click())
+    expect(location.hash).toContain("equipement=parking")
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(
+      wifi.filter(({ equipments }) => equipments.includes("Parking")).length,
+    )
+    act(() => findButtonByText(".amenities button", "Réinitialiser").click())
+    expect(container.querySelectorAll(".dir-a-card")).toHaveLength(logements.length)
+  })
+
+  it("remplace une photo inaccessible puis charge la suivante", async () => {
+    await visit("/")
+    const listing = logements.find(({ pictures }) => pictures.length > 1)
+    const thumbnail = galleryButton(`Comparer la photo 2 de ${listing.title}`)
+    const lead = thumbnail.closest(".dir-a-card").querySelector(".triptych__lead img")
+    act(() => lead.dispatchEvent(new Event("error")))
+    expect(lead.alt).toContain("Photo indisponible")
+    act(() => thumbnail.click())
+    expect(lead.getAttribute("src")).toBe(listing.pictures[1])
+    expect(lead.alt).toBe(listing.title)
+  })
+
   it("filtre les annonces par secteur", async () => {
     await visit("/")
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(20)

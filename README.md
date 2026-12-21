@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Vite sert l’application sous `/kasa/`. Les annonces proviennent de `src/data/logements.json` et les photos de logements sont hébergées par OpenClassrooms. Les deux bannières locales utilisent des WebP adaptés à la largeur de l’écran.
+Vite sert l’application sous `/kasa/`. Les annonces proviennent de `src/data/logements.json` et les photos de logements sont hébergées par OpenClassrooms. Une icône locale remplace les images distantes indisponibles. Les deux bannières locales utilisent des WebP adaptés à la largeur de l’écran.
 
 ## Vérifier et publier
 
@@ -29,3 +29,7 @@ Le workflow GitHub Actions exécute la même vérification sur `main` puis publi
 - `src/pages/` et `src/router/` définissent les vues et la navigation.
 - `src/components/` contient les cartes, la galerie et les sections repliables.
 - `src/styles/` regroupe les styles Sass.
+
+### Partager une recherche
+
+Les équipements cochés sont tous requis. Les compteurs de secteur suivent les équipements et le lien conserve les critères, par exemple `#/?secteur=rive-gauche&equipement=wifi`. Les variantes « WIFI » et « Wi-fi » sont regroupées. Le retour navigateur depuis une fiche retrouve la recherche.

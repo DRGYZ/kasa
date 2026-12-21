@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useSearchParams } from "react-router-dom"
 import Banner from "../components/Banner"
 import HousingCard from "../components/HousingCard"
 import logements from "../data/logements.json"
@@ -12,14 +12,31 @@ const FILTER_DEFS = [
   { id: "top-rated", label: "Note 5/5" },
 ]
 
-const SECTOR_FILTERS = FILTER_DEFS.map((filter) => ({
-  ...filter,
-  count: logements.filter((item) => matchesSectorFilter(item, filter.id)).length,
-}))
+const AMENITIES = [
+  { id: "wifi", label: "Wi-Fi", values: ["WIFI", "Wi-fi"] },
+  { id: "parking", label: "Parking", values: ["Parking"] },
+  { id: "lift", label: "Ascenseur", values: ["Ascenseur"] },
+  { id: "desk", label: "Bureau", values: ["Bureau"] },
+  { id: "washer", label: "Lave-linge", values: ["Machine à laver"] },
+]
 
 export default function Home() {
-  const [activeFilter, setActiveFilter] = useState("all")
-  const filteredListings = logements.filter((item) => matchesSectorFilter(item, activeFilter))
+  const [params, setParams] = useSearchParams()
+  const activeFilter = FILTER_DEFS.find(({ id }) => id === params.get("secteur"))?.id ?? "all"
+  const selected = AMENITIES.filter(({ id }) => params.getAll("equipement").includes(id))
+  const matching = logements.filter((item) =>
+    selected.every(({ values }) => values.some((name) => item.equipments.includes(name))),
+  )
+  const filteredListings = matching.filter((item) => matchesSectorFilter(item, activeFilter))
+
+  function changeFilters(sector, amenities) {
+    const next = new URLSearchParams(params)
+    next.delete("secteur")
+    next.delete("equipement")
+    if (sector !== "all") next.set("secteur", sector)
+    amenities.forEach(({ id }) => next.append("equipement", id))
+    setParams(next, { replace: true })
+  }
 
   return (
     <main className="home">
@@ -32,25 +49,46 @@ export default function Home() {
 
       <div className="filter-bar">
         <div className="filter-pills" role="group" aria-label="Filtrer par secteur">
-          {SECTOR_FILTERS.map((filter) => (
+          {FILTER_DEFS.map((filter) => (
             <button
               key={filter.id}
               type="button"
               className="filter-pill"
               aria-pressed={activeFilter === filter.id}
-              onClick={() => setActiveFilter(filter.id)}
+              onClick={() => changeFilters(filter.id, selected)}
             >
               <span>{filter.label}</span>
-              <span className="filter-pill__count">{filter.count}</span>
+              <span className="filter-pill__count">{matching.filter((item) => matchesSectorFilter(item, filter.id)).length}</span>
             </button>
           ))}
         </div>
 
-        <p className="filter-meta">
+        <p className="filter-meta" role="status">
           {filteredListings.length} logement{filteredListings.length > 1 ? "s" : ""} affiché{filteredListings.length > 1 ? "s" : ""}
         </p>
       </div>
 
+      <div className="amenities" role="group" aria-label="Équipements indispensables">
+        <strong>Équipements</strong>
+        {AMENITIES.map((option) => (
+          <label key={option.id}>
+            <input
+              type="checkbox"
+              checked={selected.includes(option)}
+              onChange={(event) => changeFilters(activeFilter, event.target.checked
+                ? [...selected, option]
+                : selected.filter((item) => item !== option))}
+            />
+            {option.label}
+          </label>
+        ))}
+        <button type="button" className="filter-pill" disabled={!selected.length && activeFilter === "all"}
+          onClick={() => changeFilters("all", [])}>Réinitialiser</button>
+      </div>
+
+      {!filteredListings.length && (
+        <p>Aucun logement ne réunit ces critères. Retirez un équipement ou changez de secteur.</p>
+      )}
       <section className="home__grid" aria-label="Annonces Kasa">
         {filteredListings.map((item, index) => (
           <HousingCard

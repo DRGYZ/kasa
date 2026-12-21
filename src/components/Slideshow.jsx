@@ -1,3 +1,4 @@
+import ListingImage from "./ListingImage"
 import { useRef, useState } from "react"
 
 export default function Slideshow({ pictures = [], title = "" }) {
@@ -54,7 +55,7 @@ export default function Slideshow({ pictures = [], title = "" }) {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <img
+        <ListingImage
           className="slideshow__img"
           src={pictures[currentIndex]}
           alt={`${title} - ${currentIndex + 1}`}
@@ -99,7 +100,7 @@ export default function Slideshow({ pictures = [], title = "" }) {
                 aria-label={`Afficher la photo ${idx + 1} sur ${total}`}
                 aria-pressed={idx === currentIndex}
               >
-                <img src={pic} alt="" loading={idx < 4 ? "eager" : "lazy"} decoding="async" />
+                <ListingImage src={pic} alt="" loading={idx < 4 ? "eager" : "lazy"} decoding="async" />
                 <span className="stage-a__thumb-num">{formatThumbNumber(idx)}</span>
               </button>
             ))}
@@ -116,7 +117,7 @@ export default function Slideshow({ pictures = [], title = "" }) {
                   aria-label={`Photo ${idx + 1}`}
                   aria-pressed={idx === currentIndex}
                 >
-                  <img src={pic} alt="" decoding="async" />
+                  <ListingImage src={pic} alt="" decoding="async" />
                 </button>
               ))}
             </div>

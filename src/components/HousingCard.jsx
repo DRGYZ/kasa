@@ -1,3 +1,4 @@
+import ListingImage from "./ListingImage"
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { parseLocation } from "../utils/location"
@@ -30,7 +31,7 @@ export default function HousingCard({
           className="triptych__lead"
           aria-label={`Ouvrir ${title}`}
         >
-          <img
+          <ListingImage
             className="card__img"
             src={pics[safeIdx]}
             alt={title}
@@ -53,7 +54,7 @@ export default function HousingCard({
                 onClick={() => setActivePhotoIndex(picIdx)}
                 aria-label={`Comparer la photo ${picIdx + 1} de ${title}`}
               >
-                <img src={pics[picIdx]} alt="" loading={loading} decoding="async" />
+                <ListingImage src={pics[picIdx]} alt="" loading={loading} decoding="async" />
               </button>
             ))}
           </div>
@@ -86,7 +87,7 @@ export default function HousingCard({
         <div className="dir-a-card__footer">
           <div className="host-mini">
             {host?.picture ? (
-              <img
+              <ListingImage
                 className="host-mini__avatar"
                 src={host.picture}
                 alt=""

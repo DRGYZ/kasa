@@ -1,3 +1,4 @@
+import ListingImage from "./ListingImage"
 export default function Host({ name = "", picture = "" }) {
   return (
     <div className="host">
@@ -6,7 +7,7 @@ export default function Host({ name = "", picture = "" }) {
         <p className="host__role">Hôte fictif</p>
       </div>
       {picture ? (
-        <img
+        <ListingImage
           className="host__img"
           src={picture}
           alt={name}

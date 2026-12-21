@@ -98,3 +98,29 @@
     font-size: 12.5px;
   }
 }
+
+.amenities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border: 1px solid $border;
+  border-radius: 14px;
+  background: $bg-surface;
+  font-size: 14px;
+  color: $ink;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    cursor: pointer;
+  }
+
+  input { accent-color: $ink; width: 17px; height: 17px; }
+  button { margin-left: auto; }
+  button:disabled { opacity: .55; cursor: default; }
+}
