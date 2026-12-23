@@ -1,69 +1,220 @@
-import { useState } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
+import { readSelection, withSelection } from "../utils/comparison"
+import SearchSuggestions from "../components/SearchSuggestions"
+import EquipmentFilters from "../components/EquipmentFilters"
+import Comparison from "../components/Comparison"
+import { useLocation, useSearchParams } from "react-router-dom"
 import Banner from "../components/Banner"
 import HousingCard from "../components/HousingCard"
 import logements from "../data/logements.json"
 import { matchesSectorFilter } from "../utils/location"
+import { areas, catalogueResults, FILTER_DEFS } from "../utils/catalogue"
 
-const FILTER_DEFS = [
-  { id: "all", label: "Tous" },
-  { id: "rive-droite", label: "Paris Rive Droite" },
-  { id: "rive-gauche", label: "Paris Rive Gauche" },
-  { id: "grand-paris", label: "Grand Paris" },
-  { id: "top-rated", label: "Note 5/5" },
-]
+export default function Home({ photos, onPhoto }) {
+  const [params, setParams] = useSearchParams()
+  const comparison = readSelection(params)
 
-const SECTOR_FILTERS = FILTER_DEFS.map((filter) => ({
-  ...filter,
-  count: logements.filter((item) => matchesSectorFilter(item, filter.id)).length,
-}))
+  const { state, pathname, search } = useLocation()
 
-export default function Home() {
-  const [activeFilter, setActiveFilter] = useState("all")
-  const filteredListings = logements.filter((item) => matchesSectorFilter(item, activeFilter))
+  // Filters already replace this history entry. Commit the photo positions
+  // with them instead of spending a second history write on each change.
+  function updateCatalogue(next) {
+    const room = readSelection(next).length > 1 ? state?.room : null
+    setParams(next, { replace: true, preventScrollReset: true, state: { photoPositions: photos, room } })
+  }
+
+  // Group rapid thumbnail presses. A subsequent filter change saves the
+  // latest choices immediately and cancels this pending write.
+  const lastWrite = useRef(-Infinity)
+  useEffect(() => {
+    if (!Object.keys(photos).length || JSON.stringify(state?.photoPositions) === JSON.stringify(photos)) return
+    function save() {
+      // The address changes before a filter transition commits. The next
+      // render will save against that new address, never replay the old one.
+      if ((window.location.hash.slice(1) || "/") !== pathname + search) return
+      lastWrite.current = performance.now()
+      setParams(params, {
+        replace: true, preventScrollReset: true, state: { ...state, photoPositions: photos },
+      })
+    }
+    const wait = 350 - (performance.now() - lastWrite.current)
+    if (wait <= 0) return save()
+    const timer = setTimeout(save, wait)
+    return () => clearTimeout(timer)
+  }, [params, photos, state, setParams, pathname, search])
+
+  // Adding a second listing inserts the full table above the cards. Keep
+  // the pressed button in place without moving visitors using the table.
+  const results = useRef(null)
+  const anchor = useRef(null)
+  useLayoutEffect(() => {
+    const saved = anchor.current
+    anchor.current = null
+    // After removal, wait for the remaining cards to settle before scrolling.
+    if (saved?.target) {
+      saved.target.focus()
+      return
+    }
+    if (!saved?.button?.isConnected) return
+    const delta = saved.button.getBoundingClientRect().top - saved.top
+    if (delta) window.scrollBy({ top: delta, behavior: "instant" })
+  }, [params])
+
+  function toggleListing(listing, button) {
+    if (button) anchor.current = { button, top: button.getBoundingClientRect().top }
+    const updated = comparison.includes(listing)
+      ? comparison.filter(item => item !== listing)
+      : [...comparison, listing]
+    updateCatalogue(withSelection(params, updated))
+  }
+
+  function viewComparison() {
+    const heading = document.querySelector("#comparison h2")
+    heading.focus({ preventScroll: true })
+    heading.scrollIntoView?.({ block: "start" })
+  }
+
+  function removeListing(item) {
+    const index = comparison.indexOf(item)
+    const neighbor = comparison[index + 1] ?? comparison[index - 1]
+    const target = neighbor
+      ? document.getElementById(`selection-${neighbor.id}`)
+      : document.getElementById(`compare-${item.id}`) ?? document.querySelector(".filter-pill[aria-pressed=true]") ?? document.querySelector(".area-select")
+    anchor.current = { target }
+    toggleListing(item)
+  }
+
+  const { activeFilter, wider, topRated, selected, matching, ratedCount, countsWithout, filteredListings, invalidFilters } = catalogueResults(params)
+  const exhausted = filteredListings.length > 0 && comparison.length < 3 &&
+    filteredListings.every(item => comparison.includes(item))
+  const suggest = exhausted || !filteredListings.length
+  const requested = params.getAll("comparer").length
+  const partial = requested !== comparison.length
+
+  function recoverFilters(sector, amenities, rating = topRated) {
+    changeFilters(sector, amenities, rating)
+    document.querySelector(".filter-meta").focus()
+  }
+
+  function changeFilters(sector, amenities, rating = topRated, next = new URLSearchParams(params)) {
+    next.delete("secteur")
+    next.delete("note")
+    if (rating) next.set("note", "5")
+    next.delete("equipement")
+    if (sector !== "all") next.set("secteur", sector)
+    amenities.forEach(({ id }) => next.append("equipement", id))
+    updateCatalogue(next)
+  }
 
   return (
     <main className="home">
       <Banner
         className="banner--home"
-        eyebrow="Sélection architecturale · Paris"
+        eyebrow={`${logements.length} annonces fictives`}
         title="Chez vous, partout et ailleurs"
-        subtitle="Comparez plusieurs pièces avant d'ouvrir une fiche. 20 annonces fictives à Paris et en Île-de-France."
+        subtitle="Jusqu’à 3 logements à comparer."
       />
 
+      {(invalidFilters || partial) && (
+        <div className="catalogue-notice">
+          <div role="status">
+            {invalidFilters && <p>Certains filtres du lien sont inconnus ou répétés. Vérifiez les critères affichés.</p>}
+            {partial && <p>{comparison.length
+              ? `Comparatif partiel. ${comparison.length} annonce${comparison.length > 1 ? "s" : ""} sur ${requested} retenue${comparison.length > 1 ? "s" : ""} (3 annonces distinctes maximum).`
+              : "Aucune annonce du comparatif partagé n’est disponible."}</p>}
+          </div>
+          <button type="button" className="filter-pill" onClick={() => {
+            changeFilters(activeFilter, selected, topRated, withSelection(params, comparison))
+            document.querySelector(".filter-meta").focus()
+          }}>Garder uniquement les choix valides</button>
+        </div>
+      )}
       <div className="filter-bar">
         <div className="filter-pills" role="group" aria-label="Filtrer par secteur">
-          {SECTOR_FILTERS.map((filter) => (
+          {FILTER_DEFS.map((filter) => (
             <button
               key={filter.id}
               type="button"
               className="filter-pill"
               aria-pressed={activeFilter === filter.id}
-              onClick={() => setActiveFilter(filter.id)}
+              onClick={() => changeFilters(filter.id, selected)}
             >
               <span>{filter.label}</span>
-              <span className="filter-pill__count">{filter.count}</span>
+              <span className="filter-pill__count">{matching.filter((item) => matchesSectorFilter(item, filter.id)).length}</span>
             </button>
           ))}
         </div>
 
-        <p className="filter-meta">
+        <select
+          className="area-select"
+          aria-label="Arrondissement ou commune"
+          value={areas.some(area => area.id === activeFilter) ? activeFilter : "all"}
+          onChange={event => changeFilters(event.target.value, selected)}
+        >
+          <option value="all">Arrondissement ou commune</option>
+          {areas.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label} ({matching.filter(item => matchesSectorFilter(item, id)).length})
+            </option>
+          ))}
+        </select>
+        <button type="button" className="filter-pill rating-filter" aria-pressed={topRated}
+          onClick={() => changeFilters(activeFilter, selected, !topRated)}>
+          Note 5/5
+          {topRated && <span className="visually-hidden">Résultats sans ce filtre</span>}
+          <span className="filter-pill__count">{topRated && <span aria-hidden="true">→ </span>}{ratedCount}</span>
+        </button>
+        <p className="filter-meta" role="status" tabIndex={-1}>
           {filteredListings.length} logement{filteredListings.length > 1 ? "s" : ""} affiché{filteredListings.length > 1 ? "s" : ""}
         </p>
       </div>
 
-      <section className="home__grid" aria-label="Annonces Kasa">
+      <EquipmentFilters selected={selected} countsWithout={countsWithout} listings={filteredListings}
+        onChange={options => changeFilters(activeFilter, options)}
+        filtered={topRated || selected.length > 0 || activeFilter !== "all"}
+        onReset={() => recoverFilters("all", [], false)} />
+      {(topRated || selected.length > 0) && (
+        <small className="filter-hint">→ Nombre de logements si vous retirez ce filtre</small>
+      )}
+
+      {comparison.length > 0 && (
+        <button type="button" className="jump-results" onClick={() => {
+          results.current.focus({ preventScroll: true })
+          results.current.scrollIntoView({ block: "start" })
+        }}>
+          {exhausted ? "Trouver un autre logement" : filteredListings.length ? "Passer le comparatif et voir les annonces" : "Voir les recherches proches"}
+          <span aria-hidden="true"> ↓</span>
+        </button>
+      )}
+
+      <Comparison hasChoices={!suggest} photos={photos} listings={comparison} onRemove={removeListing}
+        sector={activeFilter} selected={selected} topRated={topRated}
+        onInclude={option => recoverFilters(option.sector, option.amenities, option.topRated)} />
+
+      {suggest && (
+        <SearchSuggestions target={results} sector={activeFilter} amenities={selected} topRated={topRated}
+          wider={wider} matching={matching} excluded={exhausted ? comparison : []} onChoose={recoverFilters} />
+      )}
+      <section className="home__grid" aria-label="Annonces Kasa" tabIndex={-1}
+        ref={suggest ? null : results}>
         {filteredListings.map((item, index) => (
           <HousingCard
             key={item.id}
             id={item.id}
             title={item.title}
+            compared={comparison.includes(item)}
+            comparisonCount={comparison.length}
+            onViewComparison={viewComparison}
+            onCompare={event => toggleListing(item, event.currentTarget)}
             cover={item.cover}
             pictures={item.pictures}
+            activePhotoIndex={photos[item.id]}
+            onPhoto={onPhoto}
             location={item.location}
             rating={item.rating}
             tags={item.tags}
             host={item.host}
-            loading={index < 4 ? "eager" : "lazy"}
+            loading={!comparison.length && index === 0 ? "eager" : "lazy"}
           />
         ))}
       </section>

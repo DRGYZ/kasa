@@ -1,0 +1,52 @@
+import { matchesSectorFilter } from "./location"
+import { amenitiesOf } from "./amenities"
+
+// A missing amenity means the listing does not mention it.
+export function filterGaps(listing, sector, selected, topRated) {
+  const equipment = amenitiesOf(listing)
+  return {
+    removed: selected.filter(option => !equipment.has(option.label)),
+    keepSector: matchesSectorFilter(listing, sector),
+    keepRating: !topRated || Number(listing.rating) === 5,
+  }
+}
+
+// A shortlist needs every selected home to qualify. Keep exactly the
+// criteria that all of them satisfy, including the rating and location.
+export function includeSelection(listings, sector, selected, topRated) {
+  const gaps = listings.map(item => filterGaps(item, sector, selected, topRated))
+  const removed = new Set(gaps.flatMap(gap => gap.removed))
+  const keepSector = gaps.every(gap => gap.keepSector)
+  const keepRating = gaps.every(gap => gap.keepRating)
+  const labels = [...removed].map(option => option.label)
+  if (!keepSector) labels.push("secteur")
+  if (!keepRating) labels.push("note 5/5")
+  if (!labels.length) return null
+  return {
+    cost: labels.length,
+    label: labels.join(", "),
+    sector: keepSector ? sector : "all",
+    amenities: selected.filter(option => !removed.has(option)),
+    topRated: topRated && keepRating,
+  }
+}
+
+// A closest listing misses the fewest active criteria. Group equal compromises
+// so each suggestion gives the exact number of results after applying it.
+export function alternatives(listings, sector, selected, topRated) {
+  const groups = new Map()
+  let minimum = Infinity
+  for (const listing of listings) {
+    const change = includeSelection([listing], sector, selected, topRated)
+    if (!change) return []
+    if (change.cost > minimum) continue
+    if (change.cost < minimum) {
+      groups.clear()
+      minimum = change.cost
+    }
+
+    if (!groups.has(change.label)) groups.set(change.label, { ...change, count: 0 })
+    groups.get(change.label).count++
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count)
+}

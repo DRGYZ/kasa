@@ -12,17 +12,19 @@
 
   &:hover {
     border-color: $border-strong;
-    transform: translateY(-2px);
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(-2px);
 
-    .triptych__lead img {
-      transform: scale(1.02);
+      .triptych__lead img {
+        transform: scale(1.02);
+      }
     }
   }
 }
 
 .triptych {
   display: grid;
-  grid-template-columns: 1.65fr 1fr;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   gap: 4px;
   padding: 8px 8px 0;
   background: $bg-surface;
@@ -52,6 +54,26 @@
   }
 }
 
+.triptych__lead:has(.listing-image-caption) {
+  // Let a wrapped description make the card taller than the photo.
+  aspect-ratio: auto;
+  display: grid;
+  img, .listing-image-caption { grid-area: 1 / 1; }
+  img { height: auto; aspect-ratio: 16 / 11; }
+}
+
+.listing-image-caption {
+  position: relative;
+  display: grid;
+  align-content: center;
+  background: $bg-subtle;
+  color: $ink-muted;
+  padding: 8px 10px 38px;
+  font-size: clamp(13px, 1.8vw, 16px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .triptych__badge {
   position: absolute;
   left: 10px;
@@ -72,6 +94,8 @@
   gap: 4px;
 }
 
+.triptych__side[data-count="1"] { grid-template-rows: 1fr; }
+
 .triptych__thumb {
   position: relative;
   padding: 0;
@@ -84,7 +108,22 @@
   width: 100%;
   height: 100%;
 
+  span {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: rgba(17, 24, 39, .78);
+    color: $color-white;
+    width: 24px;
+    line-height: 24px;
+    border-radius: 50%;
+    font-size: 16px;
+  }
+
+  // Keep the row height tied to the lead photo as thumbnails decode.
   img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -178,6 +217,7 @@
 }
 
 .dir-a-card__footer {
+  flex-wrap: wrap;
   margin-top: auto;
   padding-top: 10px;
   border-top: 1px solid $border;
@@ -189,6 +229,7 @@
 }
 
 .host-mini {
+  min-height: 24px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -207,9 +248,7 @@
 }
 
 .host-mini__name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .card-cta {

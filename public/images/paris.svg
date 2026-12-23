@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240">
+  <defs>
+    <pattern id="windows" width="32" height="43" patternUnits="userSpaceOnUse">
+      <path d="M7 6h18v29H7z" fill="#ffffec"/>
+      <path d="M9 8h14v25H9z" fill="#3a5261"/>
+      <path d="M16 8v25M9 16h14" stroke="#ffe2c8" stroke-width="1.5"/>
+      <path d="M5 28h22v8H5z" fill="#193848" fill-opacity=".52"/>
+      <path d="M4 28h24M5 36h22M7 28v8m5 0v-8m8 0v8m5 0v-8" stroke="#263441" stroke-width="1.5"/>
+    </pattern>
+    <g id="house">
+      <path d="M0 0h128v182H0z" fill="currentColor"/>
+      <path d="M0 0h128v182H0z" fill="url(#windows)"/>
+      <path d="M0 0h128M0 40h128M0 126h128" stroke="#fff4dd" stroke-width="5"/>
+      <path d="M0 2h128M0 43h128M0 129h128" stroke="#aa674a" stroke-width="2"/>
+      <path d="M12-28v-22h11v22m65 0v-17h11v17" fill="#b55a42"/>
+      <path d="M-5-2L7-34h114l12 32Z" fill="#263e50"/>
+      <path d="M7-34h114l8 9H1Z" fill="#49647a"/>
+      <path id="dormer" d="M10-3v-14l7-6 7 6v14" fill="#dbe4e6"/>
+      <use href="#dormer" x="48"/><use href="#dormer" x="96"/>
+      <path d="M13-4v-12h8v12m40 0v-12h8v12m40 0v-12h8v12" fill="#223345"/>
+    </g>
+    <g id="tree">
+      <path d="M0 0Q-28-3-18-28Q-28-40-14-51Q-15-69 0-70Q13-69 14-50Q28-37 18-26Q27-2 0 0" fill="#437166"/>
+      <path d="M0 24V-40M0-12l-12-10m12 5 10-13" fill="none" stroke="#223b45" stroke-width="3"/>
+    </g>
+  </defs>
+  <circle cx="430" cy="116" r="95" fill="#ff9779"/>
+  <path d="M60 221v-30h42v-15l29-21 25 21h34v-34h49v24h30v-49h14v-13h6v13h9v47h34v-25l21-10 34 10v32h29v-7h34v10h33v-35h21v-21h96v120H60Z" fill="#f3b19c"/>
+  <g fill="#354354">
+    <path d="M392 33h5q2 119 61 199h-23q-41-100-82 0h-23q59-80 62-199m2 47-11 60h23zm-14 68-11 27h51l-11-27Z" fill-rule="evenodd"/>
+    <path d="M393 16h3v19h-3zm-4 17h11v6h-11zm-15 105h41v6h-41zm-10 35h61v8h-61z"/>
+    <path d="M381 146l29 28m-32-14 16 15 18-15m-4-14-29 28" stroke="#354354" fill="none" stroke-width="3"/>
+  </g>
+  <path d="M258 64q9-2 14 5 4-9 13-9m18-22q7-2 10 4 5-7 12-6m177 17q8-1 14 5 3-9 12-10" fill="none" stroke="#354354" stroke-width="3" stroke-linecap="round"/>
+  <use href="#house" transform="translate(130 173) scale(.83)" color="#f6c184"/>
+  <use href="#house" transform="translate(224 144) scale(.88)" color="#ffddaf"/>
+  <use href="#house" transform="translate(460 152) scale(.88)" color="#ffdcaf"/>
+  <use href="#house" transform="translate(554 112)" color="#ef9376"/>
+  <use href="#house" transform="translate(661 77) scale(1.17)" color="#ffdda5"/>
+  <path d="M38 240q10-53 53-32 31-37 61 5 28-4 32 27m107 0q20-38 62-12 30-28 60-10 53-22 75 22" fill="#87a185"/>
+  <use href="#tree" x="205" y="218"/><use href="#tree" x="466" y="220"/>
+  <use href="#tree" transform="translate(637 226) scale(1.25)"/>
+  <use href="#tree" x="685" y="219"/>
+</svg>

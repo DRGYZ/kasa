@@ -18,10 +18,23 @@ export function parseLocation(location = "") {
   if (separatorIndex === -1) {
     return { label: location, area: null }
   }
+  const region = location.slice(0, separatorIndex)
+  const area = location.slice(separatorIndex + 3)
   return {
-    label: location.slice(0, separatorIndex),
-    area: location.slice(separatorIndex + 3),
+    label: region === "Ile de France" ? "Île-de-France" : region,
+    area: area === "Ecouen" ? "Écouen" : area,
   }
+}
+
+export function areaOptions(listings) {
+  const areas = new Set(listings.map(item => parseLocation(item.location).area).filter(Boolean))
+  return [...areas]
+    .sort((a, b) => a.localeCompare(b, "fr", { numeric: true }))
+    .map(label => ({ id: areaId(label), label }))
+}
+
+function areaId(area) {
+  return area.toLowerCase().normalize("NFD").replace(/\p{Mark}/gu, "").replaceAll(" ", "-")
 }
 
 export function matchesSectorFilter(item, filterId) {
@@ -29,8 +42,8 @@ export function matchesSectorFilter(item, filterId) {
   if (filterId === "rive-droite") return RIVE_DROITE.has(area)
   if (filterId === "rive-gauche") return RIVE_GAUCHE.has(area)
   if (filterId === "grand-paris") {
-    return Boolean(area) && !RIVE_DROITE.has(area) && !RIVE_GAUCHE.has(area)
+    // Keep existing links, but never classify a new Paris district as outside Paris.
+    return Boolean(area) && !/^Paris(?:\s|$)/i.test(area)
   }
-  if (filterId === "top-rated") return Number(item.rating) === 5
-  return true
+  return filterId === "all" || Boolean(area && areaId(area) === filterId)
 }

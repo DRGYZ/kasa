@@ -1,15 +1,24 @@
-import { Link, Navigate, useParams } from "react-router-dom"
+import { usePhotoSelection } from "./usePhotoSelection"
+import { photoCaption } from "../utils/photoCaption"
+import { shareAddress } from "../utils/shareAddress"
+import ShareLink from "../components/ShareLink"
+import { housingLink, readSelection, withSelection } from "../utils/comparison"
+import { amenitiesOf } from "../utils/amenities"
+import { Link, Navigate, useLocation, useParams } from "react-router-dom"
 import logements from "../data/logements.json"
 import Slideshow from "../components/Slideshow"
 import Tags from "../components/Tags"
 import Host from "../components/Host"
 import Rating from "../components/Rating"
 import Collapse from "../components/Collapse"
+import { catalogueResults } from "../utils/catalogue"
 import { parseLocation } from "../utils/location"
 
-export default function Housing() {
+export default function Housing({ photos, onPhoto }) {
   const { id } = useParams()
+  const { state } = useLocation()
   const logement = logements.find((item) => item.id === id)
+  const { index, invalid, selectPhoto } = usePhotoSelection(logement, photos, onPhoto)
 
   if (!logement) {
     return <Navigate to="/404" replace />
@@ -19,16 +28,46 @@ export default function Housing() {
   const housingTags = locationTag
     ? [...new Set([...logement.tags, locationTag])]
     : logement.tags
-  const equipments = logement.equipments || []
+  const equipments = [...amenitiesOf(logement)]
+  const filters = new URLSearchParams(state?.catalogueSearch)
+  const selection = readSelection(filters)
+  const included = selection.includes(logement)
+  const full = selection.length === 3 && !included
+  const destination = included || full ? selection : [...selection, logement]
+
+  const alternatives = catalogueResults(filters).filteredListings.filter(item =>
+    item !== logement && !(included && selection.includes(item)),
+  )
+  const nearby = alternatives.filter(item => locationTag && parseLocation(item.location).area === locationTag)
+  // Tags describe a common theme, never evidence of geographic proximity.
+  const suggestions = nearby.length ? nearby.map(item => ({ item })) : alternatives
+    .map(item => ({ item, shared: item.tags.filter(tag => logement.tags.includes(tag)) }))
+    .filter(({ shared }) => shared.length)
+    .sort((a, b) => b.shared.length - a.shared.length)
+    .slice(0, 3)
+  const photoLink = housingLink(id, index)
 
   return (
-    <main className="housing">
-      <Link to="/" className="detail-crumb">
+    <main className="housing" key={id}>
+      <Link
+        to={{ pathname: "/", search: state?.catalogueSearch ?? "" }}
+        state={{ photoPositions: photos, originId: state?.originId, room: state?.room }}
+        className="detail-crumb"
+      >
         <span>← Retour aux annonces</span>
         {locationTag ? <span className="detail-crumb__route">{locationTag}</span> : null}
       </Link>
 
-      <Slideshow key={logement.id} pictures={logement.pictures} title={logement.title} />
+      {invalid && <p className="photo-notice" role="status">
+        Cette photo ne figure pas dans l’annonce. La galerie s’ouvre sur la première photo.
+      </p>}
+      <Slideshow index={index} onSelect={selectPhoto} pictures={logement.pictures} title={logement.title} />
+
+      <ShareLink
+        title="Partager cette vue"
+        label={`Lien du logement · photo ${index + 1} sur ${logement.pictures.length}`}
+        route={photoLink.pathname + photoLink.search}
+      />
 
       <section className="housing__top detail-a__header">
         <div className="housing__left detail-a__main-meta">
@@ -38,6 +77,34 @@ export default function Housing() {
             {locationTag ? ` · ${locationTag}` : ""}
           </p>
           <Tags tags={housingTags} />
+          <Link
+            className="detail-comparison"
+            to={{ pathname: "/", search: withSelection(filters, destination).toString() }}
+            state={{ photoPositions: photos, originId: full ? "comparison-title" : `selection-${id}` }}
+          >
+            {included ? "Voir dans le comparatif" : full
+              ? "Comparatif complet · Gérer mes 3 choix"
+              : "Ajouter au comparatif"}
+          </Link>
+          <button type="button" className="print-listing" onClick={() => window.print()}>
+            Imprimer la fiche
+          </button>
+          {full && (
+            <details className="swap-choice">
+              <summary>Remplacer un choix par ce logement</summary>
+              <p>Choisissez l’annonce à retirer. Les deux autres gardent leur place.</p>
+              {selection.map((item, index) => {
+                const updated = selection.map(choice => choice === item ? logement : choice)
+                return (
+                  <Link key={item.id}
+                    to={{ pathname: "/", search: withSelection(filters, updated).toString() }}
+                    state={{ photoPositions: photos, originId: `selection-${id}` }}>
+                    Remplacer le n° {index + 1} · {item.title}
+                  </Link>
+                )
+              })}
+            </details>
+          )}
         </div>
 
         <div className="housing__right detail-a__host-box">
@@ -66,6 +133,57 @@ export default function Housing() {
           </ul>
         </Collapse>
       </section>
+      <section className="photo-index">
+        <h2>Vues du logement · photo {index + 1} sélectionnée</h2>
+        <ol>
+          {logement.pictures.map((picture, position) => {
+            const route = housingLink(id, position)
+            return (
+              <li key={picture}>
+                <a aria-current={position === index ? "true" : undefined}
+                  href={shareAddress(route.pathname + route.search)}>
+                  {photoCaption(picture) ?? logement.title}
+                </a>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+      {included && selection.length > 1 && (
+        <nav className="selection-nav" aria-label="Autres logements du comparatif">
+          <h2>Dans votre comparatif</h2>
+          {selection.map((item, position) => item.id === id ? null : (
+            <Link
+              key={item.id}
+              to={housingLink(item.id, photos[item.id])}
+              state={{ catalogueSearch: state.catalogueSearch, originId: `selection-${item.id}` }}
+            >
+              <span className="comparison__number">{position + 1}</span>
+              <span>{item.title}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </nav>
+      )}
+      {suggestions.length > 0 && (
+        <nav className="selection-nav nearby" aria-labelledby="nearby-title">
+          <h2 id="nearby-title">{nearby.length ? `À découvrir aussi · ${locationTag}` : "Annonces avec des mots-clés en commun"}</h2>
+          {suggestions.map(({ item, shared }) => (
+            <Link
+              key={item.id}
+              to={housingLink(item.id, photos[item.id])}
+              state={{ catalogueSearch: state?.catalogueSearch, originId: `listing-${item.id}` }}
+            >
+              <span>{item.rating}/5</span>
+              <span>
+                {item.title}
+                {shared && <small>{parseLocation(item.location).area} · {shared.join(" · ")}</small>}
+              </span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </nav>
+      )}
     </main>
   )
 }
