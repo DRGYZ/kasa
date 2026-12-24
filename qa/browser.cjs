@@ -164,6 +164,13 @@ async function check(page, width) {
     const home = await page.locator('.comparison article a').nth(1).innerText()
     await marker.press('Enter')
     assert.equal(await marker.getAttribute('aria-pressed'), 'true')
+    await page.emulateMedia({ forcedColors: 'active' })
+    assert(await comparison.evaluate(el => {
+      const color = selector => getComputedStyle(el.querySelector(selector)).backgroundColor
+      return color('tbody td[data-marked]') === color('.comparison__mark[aria-pressed=true]') &&
+        color('tbody td[data-marked]') !== color('tbody td:not([data-marked])')
+    }))
+    await page.emulateMedia({ forcedColors: 'none' })
     assert.equal(await comparison.locator('.comparison__key').innerText(), '2 · ' + home)
     assert.equal(await comparison.locator('tbody td:nth-child(3)[data-marked]').count(),
       await comparison.locator('tbody tr').count())
@@ -594,6 +601,9 @@ async function check(page, width) {
   await rooms.locator('img').first().waitFor()
   assert.equal(await rooms.locator('img').count(), 2)
   const expandRoom = rooms.locator('.room-views__expand')
+  await page.emulateMedia({ forcedColors: 'active' })
+  assert.equal(await rooms.locator('button[aria-pressed=true]').evaluate(el => getComputedStyle(el).textDecorationLine), 'underline')
+  await page.emulateMedia({ forcedColors: 'none' })
   const beforeRoom = page.url()
   await expandRoom.press('Enter')
   const roomDialog = page.getByRole('dialog')

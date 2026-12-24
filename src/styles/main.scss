@@ -56,13 +56,33 @@ main {
 }
 
 @media (forced-colors: active) {
-  .header__nav a.active, .filter-pill[aria-pressed="true"] {
+  .header__nav a.active, .filter-pill[aria-pressed="true"], .room-views__choices button[aria-pressed="true"] {
     text-decoration: underline 2px;
     text-underline-offset: .2em;
   }
 
   .stage-a__thumb.is-active {
     border: 4px double Highlight;
+  }
+}
+
+@media screen and (forced-colors: active) {
+  // A selected room normally uses a shadow, which disappears in forced colors.
+  .room-views__choices button { border: 1px solid ButtonText; }
+  .room-views__choices button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    &:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
+  }
+
+  @media (max-width: 760px) {
+    .comparison thead button.comparison__mark[aria-pressed="true"],
+    .comparison td[data-marked] {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background: Highlight;
+    }
   }
 }
 
