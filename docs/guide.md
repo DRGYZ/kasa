@@ -12,6 +12,8 @@ Ajoutez `#/?comparer=c67ab8a7&comparer=b9123946` à l’adresse de départ. Les 
 
 Pour comparer trois cuisines, ouvrez `#/?comparer=c67ab8a7&comparer=46d188c5&comparer=bc6f7112`, puis « Comparer les photos par pièce » et « Cuisine ». Suivez une photo et revenez au comparatif avec Précédent ou « Retour aux annonces ». Le comparatif retrouve la pièce que vous consultiez. Depuis une photo du comparatif, les liens sous la galerie ouvrent la même pièce dans les autres annonces. Si la vue manque, « Voir la fiche » ouvre le logement sans présumer de la présence de cette pièce.
 
+Si au moins deux annonces montrent la pièce, « Comparer en grand » permet de passer d’une photo à l’autre sans quitter le comparatif. Utilisez les flèches ou balayez l’image. Le compteur indique votre position parmi les photos disponibles. Chaque légende conserve le numéro du logement dans la sélection. Échap revient au bouton sans modifier l’adresse ni la photo choisie sur chaque fiche.
+
 Dans le volet des photos, ouvrez « Partager cette vue · Cuisine » puis « Copier le lien ». L’adresse contient les identifiants des logements et `piece=cuisine`. Le destinataire arrive directement sur les cuisines, sans vos filtres. Pour envoyer les mêmes logements avec les photos repliées, choisissez « Partager uniquement ces logements ». Si le navigateur refuse la copie, sélectionnez le lien dans le champ et copiez-le manuellement.
 
 Le panneau ne charge ses images qu’à l’ouverture et reste hors de l’impression. Les nombres indiquent les annonces ayant une photo de la pièce. Une vue manquante ne permet pas de conclure que la pièce n’existe pas. Les vues sont choisies par nom de fichier dans `src/utils/roomViews.js`, indépendamment de l’ordre des photos.
