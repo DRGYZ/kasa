@@ -158,7 +158,8 @@ export default function Housing({ photos, onPhoto }) {
             <Link
               key={item.id}
               to={housingLink(item.id, photos[item.id])}
-              state={{ ...context, originId: `selection-${item.id}` }}
+              id={`selection-${id}-${item.id}`}
+              state={{ ...context, originId: `selection-${item.id}`, detailOrigin: `selection-${id}-${item.id}` }}
             >
               <span className="comparison__number">{position + 1}</span>
               <span>{item.title}</span>
@@ -174,7 +175,8 @@ export default function Housing({ photos, onPhoto }) {
             <Link
               key={item.id}
               to={housingLink(item.id, photos[item.id])}
-              state={{ ...context, originId: `listing-${item.id}` }}
+              id={`listing-${id}-${item.id}`}
+              state={{ ...context, originId: `listing-${item.id}`, detailOrigin: `listing-${id}-${item.id}` }}
             >
               <span>{item.rating}/5</span>
               <span>

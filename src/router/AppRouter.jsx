@@ -21,14 +21,19 @@ function RouteFocus() {
     const samePage = from?.pathname === pathname
     // A pasted shortlist or photo is a new hash entry, even on the same
     // page. Local updates replace the current entry and keep focus.
-    const shared = !state && action === "POP" && (pathname === "/" || pathname.startsWith("/housing/"))
+    // A reload can retain thumbnail positions in history.state, even for
+    // a shared URL. Those positions shouldn't suppress the initial focus.
+    const shared = (!from || !state) && action === "POP" && (pathname === "/" || pathname.startsWith("/housing/"))
     if (samePage && !shared) return
     const main = document.querySelector("main")
     const title = main?.querySelector("h1")?.textContent
     document.title = pathname === "/" ? "Kasa · Catalogue de démonstration" : `${title || "Logement"} · Kasa`
     if (main) main.tabIndex = -1
     previous.current = { pathname, state }
-    if (!from || samePage) {
+    // A public comparison can replace a detail route in the same tab.
+    // Back to the original search still takes precedence over its deep link.
+    const newComparison = shared && pathname === "/" && from?.state?.catalogueSearch !== search
+    if (!from || samePage || newComparison) {
       // Jump straight to a shared room or shortlist. Keep mixed links at
       // the top so filter choices and recovery notices remain visible.
       const params = new URLSearchParams(search)
@@ -37,9 +42,17 @@ function RouteFocus() {
         : document.getElementById("comparison-title")
       if (shared && destination && [...params.keys()].every(key => key === "comparer" || key === "piece")
           && params.getAll("comparer").length === document.querySelectorAll("#comparison article").length) {
+        // On reload, scroll restoration can run after React has aligned
+        // the deep link. Only override it during this initial page load.
+        if (!from && document.readyState !== "complete" && window.history.scrollRestoration === "auto") {
+          window.history.scrollRestoration = "manual"
+          window.addEventListener("pageshow", () => requestAnimationFrame(() => {
+            window.history.scrollRestoration = "auto"
+          }), { once: true })
+        }
         destination.focus({ preventScroll: true })
         destination.scrollIntoView?.({ block: "start" })
-      } else if (samePage && main) {
+      } else if (from && main) {
         // The previous control can be far below new search criteria,
         // a partial-link notice or the requested photo.
         main.focus({ preventScroll: true })
@@ -49,7 +62,9 @@ function RouteFocus() {
     }
 
     const returnId = action === "POP" ? from.state?.originId : state?.originId
-    const target = pathname === "/" && returnId && document.getElementById(returnId)
+    const detailOrigin = action === "POP" && pathname.startsWith("/housing/") && from.state?.detailOrigin
+    const focusId = pathname === "/" ? returnId : detailOrigin
+    const target = focusId && document.getElementById(focusId)
     if (target) {
       target.focus({ preventScroll: true })
       target.scrollIntoView?.({ block: "center" })

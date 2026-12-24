@@ -32,7 +32,7 @@ Un lien de recherche ouvert dans le même onglet replace le catalogue en haut de
 
 Si vous modifiez les filtres après avoir sélectionné un logement, sa fiche dans le comparatif précise ce qui l’écarte des résultats. Une annonce sans mention de parking peut en avoir un. Seule la présence annoncée compte pour le filtre. Pour retrouver les annonces du comparatif dans les résultats, « Inclure ces logements » retire seulement les critères signalés et garde ceux que tous les logements choisis remplissent. Ces indications restent à l’écran et ne figurent pas sur la feuille imprimée.
 
-Le lien « Voir le comparatif » permet de revenir à la sélection depuis une carte. Quand les trois places sont prises, les autres cartes proposent ce lien pour libérer une place. Au retour d’une fiche, le focus rejoint le titre du logement dans la grille ou le comparatif d’origine.
+Le lien « Voir le comparatif » permet de revenir à la sélection depuis une carte. Quand les trois places sont prises, les autres cartes proposent ce lien pour libérer une place. Quand vous passez directement d’une fiche à une autre, Précédent vous ramène au lien utilisé dans les suggestions ou le comparatif. Au retour d’une fiche, le focus rejoint le titre du logement dans la grille ou le comparatif d’origine.
 
 « Partager uniquement ces logements » fournit un lien dans l’ordre choisi, sans filtres ni paramètres supplémentaires. Sélectionnez le champ pour copier son contenu.
 
