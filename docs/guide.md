@@ -44,6 +44,8 @@ Si vous modifiez les filtres après avoir sélectionné un logement, sa fiche da
 
 Le lien « Voir le comparatif » permet de revenir à la sélection depuis une carte. Quand les trois places sont prises, les autres cartes proposent ce lien pour libérer une place. Quand vous passez directement d’une fiche à une autre, Précédent vous ramène au lien utilisé dans les suggestions ou le comparatif. Au retour d’une fiche, le focus rejoint le titre du logement dans la grille ou le comparatif d’origine.
 
+« Placer en tête » déplace le logement choisi au premier rang du comparatif. Les autres gardent leur ordre. Le tableau, les photos par pièce, les liens partagés et la fiche imprimée suivent ce classement. La grille des résultats reste dans son ordre initial.
+
 « Partager uniquement ces logements » fournit un lien dans l’ordre choisi, sans filtres ni paramètres supplémentaires. Sélectionnez le champ pour copier son contenu.
 
 À partir de deux annonces, « Imprimer le comparatif » prépare uniquement la sélection, avec les secteurs, notes, équipements communs et différences. Les numéros relient chaque colonne à son logement.

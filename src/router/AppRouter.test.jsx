@@ -428,6 +428,21 @@ describe("Fiche logement", () => {
     expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
   })
 
+  it("place le logement en tête dans le tableau et les photos sans perdre les critères", async () => {
+    await visit("/?secteur=paris-11e&comparer=c67ab8a7&comparer=46d188c5&comparer=bc6f7112&piece=cuisine")
+    await act(async () => container.querySelectorAll(".comparison__first")[1].click())
+    const params = new URLSearchParams(location.hash.split("?")[1])
+    const order = ["bc6f7112", "c67ab8a7", "46d188c5"]
+    expect(params.getAll("comparer")).toEqual(order)
+    expect(params.get("secteur")).toBe("paris-11e")
+    expect(params.get("piece")).toBe("cuisine")
+    expect(document.activeElement.id).toBe("selection-bc6f7112")
+    expect(document.activeElement.getAttribute("aria-label")).toMatch(/Logement 1 sur 3$/)
+    expect([...container.querySelectorAll(".room-views__grid a")].map(link => link.id)).toEqual(order.map(id => "room-" + id))
+    const columns = [...container.querySelectorAll(".comparison thead th[aria-label]")]
+    expect(columns.map(th => th.getAttribute("aria-label"))).toEqual(order.map(id => logements.find(item => item.id === id).title))
+  })
+
   it("suit la cuisine entre annonces sans ajouter le comparatif au lien de la fiche", async () => {
     await visit("/?comparer=c67ab8a7&comparer=46d188c5&comparer=bc6f7112&piece=cuisine")
     await act(async () => container.querySelector("#room-c67ab8a7").click())

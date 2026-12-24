@@ -22,7 +22,7 @@ function SearchMatch({ item, sector, selected, topRated }) {
   )
 }
 
-export default function Comparison({ hasChoices, listings, onRemove, onInclude, photos, sector, selected, topRated }) {
+export default function Comparison({ hasChoices, listings, onRemove, onMoveFirst, onInclude, photos, sector, selected, topRated }) {
   const context = useCatalogueContext()
   const [markedId, setMarkedId] = useState(null)
   const marked = listings.find(item => item.id === markedId)
@@ -44,11 +44,16 @@ export default function Comparison({ hasChoices, listings, onRemove, onInclude, 
       <div className="comparison__list">
         {listings.map((item, index) => (
           <article key={item.id}>
-            <span className="comparison__number">{index + 1}</span>
+            <span className="comparison__number" aria-hidden="true">{index + 1}</span>
             <Link id={`selection-${item.id}`} to={housingLink(item.id, photos[item.id])}
+              aria-label={`${item.title} · Logement ${index + 1} sur ${listings.length}`}
               state={{ ...context, originId: `selection-${item.id}` }}>{item.title}</Link>
             <p>{parseLocation(item.location).area ?? item.location} · {item.rating}/5</p>
             <SearchMatch item={item} sector={sector} selected={selected} topRated={topRated} />
+            {index > 0 && (
+              <button type="button" className="comparison__first" onClick={() => onMoveFirst(item)}
+                aria-label={`Placer en tête · ${item.title}`}>Placer en tête ↑</button>
+            )}
             <button type="button" aria-label={`Retirer ${item.title}`} onClick={() => onRemove(item)}>Retirer</button>
           </article>
         ))}

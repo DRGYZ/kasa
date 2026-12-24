@@ -324,7 +324,7 @@ async function check(page, width) {
   await page.locator('#comparison h2:focus').waitFor()
   const remove = page.locator('#comparison button').first()
   for (const remaining of [2, 1]) {
-    const buttons = page.locator('#comparison article button')
+    const buttons = page.locator('#comparison article button[aria-label^="Retirer"]')
     await buttons.nth(1).click()
     await page.locator('#comparison article').nth(remaining).waitFor({ state: 'detached' })
     assert.equal(await page.locator('#comparison article').count(), remaining)
@@ -592,6 +592,14 @@ async function check(page, width) {
   await rooms.locator('summary').click()
   const kitchenLink = await rooms.locator('input').inputValue()
   assert.equal(kitchenLink, origin + '/kasa/#/?comparer=c67ab8a7&comparer=b9123946&piece=cuisine')
+  await page.locator('.comparison__first').press('Enter')
+  await page.locator('#selection-b9123946:focus').waitFor()
+  assert.equal(await rooms.locator('input').inputValue(),
+    origin + '/kasa/#/?comparer=b9123946&comparer=c67ab8a7&piece=cuisine')
+  assert.match(await page.locator('#selection-c67ab8a7').getAttribute('href'), /photo=3$/)
+  await page.locator('.comparison__first').press('Enter')
+  await page.locator('#selection-c67ab8a7:focus').waitFor()
+  assert.equal(await rooms.locator('input').inputValue(), kitchenLink)
   // A shared room can also be opened while browsing related listings.
   await page.goto(address)
   const related = page.locator('.nearby a').first()

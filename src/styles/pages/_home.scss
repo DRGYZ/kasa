@@ -275,6 +275,8 @@
     margin: 14px 0;
     article { padding: 12px; background: $bg-amenity; border-radius: 10px; }
   }
+  button.comparison__first { background: $accent-soft; color: $accent-ink; margin: 0 6px 4px 0; }
+  button.comparison__first:hover { text-decoration: underline; }
   &__recovery {
     padding: 10px 0;
     border-block: 1px solid $border;

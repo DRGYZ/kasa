@@ -81,6 +81,13 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
     heading.scrollIntoView?.({ block: "start" })
   }
 
+  function moveFirst(item) {
+    // The move button disappears. Keep focus on the same listing's link.
+    anchor.current = { target: document.getElementById(`selection-${item.id}`) }
+    const ordered = [item, ...comparison.filter(other => other !== item)]
+    updateCatalogue(withSelection(params, ordered))
+  }
+
   function removeListing(item) {
     const index = comparison.indexOf(item)
     const neighbor = comparison[index + 1] ?? comparison[index - 1]
@@ -214,7 +221,7 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
         </button>
       )}
 
-      <Comparison hasChoices={!suggest} photos={photos} listings={comparison} onRemove={removeListing}
+      <Comparison hasChoices={!suggest} photos={photos} listings={comparison} onRemove={removeListing} onMoveFirst={moveFirst}
         sector={activeFilter} selected={selected} topRated={topRated}
         onInclude={option => recoverFilters(option.sector, option.amenities, option.topRated)} />
 
