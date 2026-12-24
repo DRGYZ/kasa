@@ -628,6 +628,16 @@ async function checkRelatedListings(page) {
   assert.equal(await page.locator('.dir-a-card').count(), 1)
   await page.locator('#listing-cb02d69b').waitFor()
   await more.press('Enter')
+  if (page.viewportSize().width === 320) {
+    const choices = page.locator('.more-amenities label')
+    const columns = () => choices.evaluateAll(labels => new Set(labels.map(el => el.offsetLeft)).size)
+    assert.equal(await columns(), 2)
+    assert(await choices.evaluateAll(labels => labels.every(el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth)))
+    const larger = await page.addStyleTag({ content: 'html {font-size:200%!important}' })
+    assert.equal(await columns(), 1)
+    assert(await choices.evaluateAll(labels => labels.every(el => el.scrollWidth <= el.clientWidth)))
+    await larger.evaluate(el => el.remove())
+  }
   await page.getByRole('checkbox', { name: /Baignoire/ }).click()
   await page.locator('.more-amenities input:checked').waitFor({ state: 'detached' })
   await page.getByRole('button', { name: /Replier la liste · 20 logements/ }).click()
