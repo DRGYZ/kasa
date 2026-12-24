@@ -1,3 +1,4 @@
+import ShareLink from "../components/ShareLink"
 import SwapChoice from "../components/SwapChoice"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { retainedRoom, sharedRoom } from "../utils/roomViews"
@@ -132,6 +133,7 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
   }
 
   const { activeFilter, wider, topRated, selected, matching, ratedCount, countsWithout, filteredListings, invalidFilters } = catalogueResults(params)
+  const filtered = topRated || selected.length > 0 || activeFilter !== "all"
   const exhausted = filteredListings.length > 0 && comparison.length < 3 &&
     filteredListings.every(item => comparison.includes(item))
   const suggest = exhausted || !filteredListings.length
@@ -250,12 +252,19 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
 
       <EquipmentFilters selected={selected} countsWithout={countsWithout} listings={filteredListings}
         onChange={options => changeFilters(activeFilter, options)}
-        filtered={topRated || selected.length > 0 || activeFilter !== "all"}
+        filtered={filtered}
         onReset={() => recoverFilters("all", [], false)} />
       {(topRated || selected.length > 0) && (
         <small className="filter-hint">→ Nombre de logements si vous retirez ce filtre</small>
       )}
 
+      {filtered && (
+        <ShareLink
+          route={"/?" + filterParams(new URLSearchParams(), activeFilter, selected, topRated)}
+          title="Partager uniquement mes filtres"
+          label="Lien de recherche sans les logements sélectionnés"
+        />
+      )}
       {comparison.length > 0 && (
         <button type="button" className="jump-results" onClick={() => {
           results.current.focus({ preventScroll: true })

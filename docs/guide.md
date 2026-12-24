@@ -56,6 +56,8 @@ Sur petit écran, ouvrez « Équipements » pour choisir vos critères. Une fois
 
 ## Partager une recherche
 
+Après avoir choisi un secteur, une note ou un équipement, ouvrez « Partager uniquement mes filtres ». Le lien contient uniquement vos critères valides. Les logements du comparatif, la pièce ouverte et les paramètres supplémentaires du lien d’arrivée restent de votre côté.
+
 Quand un lien contient des annonces ou des filtres inconnus, répétés ou en trop, Kasa précise quels choix ont pu être repris. « Garder uniquement les choix valides » corrige le lien en conservant la sélection affichée.
 
 Pour cibler un lieu précis, sélectionnez un arrondissement ou une commune. Ce choix remplace le grand secteur et conserve la note, les équipements et le comparatif. Par exemple, `#/?secteur=paris-11e` retrouve les trois annonces du 11e. Le menu indique les résultats disponibles dans chaque lieu.

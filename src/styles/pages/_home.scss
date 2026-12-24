@@ -103,6 +103,14 @@
 }
 .home__grid, .no-matches { scroll-margin-block: 16px; }
 
+.home > .share-link {
+  margin-bottom: 12px;
+  max-width: 46rem;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+  summary { color: $accent-ink; min-height: 44px; }
+}
+
 .filter-hint {
   display: block;
   margin: -8px 0 16px;

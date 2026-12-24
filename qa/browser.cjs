@@ -96,6 +96,8 @@ async function check(page, width) {
     await page.locator('.equipment-toggle').click()
   }
   assert.equal(await page.locator('.dir-a-card').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s')
+  const searchShare = page.locator('.home > .share-link')
+  assert(await searchShare.isHidden())
   await audit(page, 'Équipements')
   const firstOption = page.locator('.amenities input').first()
   const position = await firstOption.evaluate(el => el.offsetTop)
@@ -188,9 +190,15 @@ async function check(page, width) {
       value: { writeText: async value => { window.copied = value } },
     })
   })
+  await searchShare.locator('summary').press('Enter')
+  await searchShare.locator('button').press('Enter')
+  await searchShare.getByText('Lien copié.').waitFor()
+  assert.equal(await page.evaluate(() => window.copied), origin + '/kasa/#/?equipement=wifi')
+  assert.equal(page.url(), catalogue)
+  await searchShare.locator('summary').press('Enter')
   const copySelection = page.locator('.comparison .share-link button')
   await copySelection.press('Enter')
-  await page.getByText('Lien copié.').waitFor()
+  await page.locator('.comparison').getByText('Lien copié.').waitFor()
   assert.equal(await page.evaluate(() => window.copied), selection.href)
   await page.evaluate(() => {
     navigator.clipboard.writeText = async () => { throw new Error('denied') }

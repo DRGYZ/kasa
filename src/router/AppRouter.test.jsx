@@ -431,6 +431,16 @@ describe("Fiche logement", () => {
     expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
   })
 
+  it("partage les filtres valides seuls sans la pièce ni les choix privés", async () => {
+    await visit("/?secteur=rive-gauche&note=5&equipement=wifi&equipement=wifi&equipement=inconnu&comparer=c67ab8a7&comparer=b9123946&piece=cuisine&source=extra")
+    const field = () => container.querySelector(".home > .share-link input")
+    expect(new URL(field().value).hash).toBe("#/?note=5&secteur=rive-gauche&equipement=wifi")
+    await act(async () => container.querySelector(".rating-filter").click())
+    expect(new URL(field().value).hash).toBe("#/?secteur=rive-gauche&equipement=wifi")
+    expect(location.hash).toContain("piece=cuisine")
+    expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
+  })
+
   it("rétablit le dernier logement retiré sans revenir aux anciens filtres", async () => {
     await visit("/?comparer=c67ab8a7")
     await act(async () => container.querySelector(".comparison article button").click())
