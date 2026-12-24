@@ -46,6 +46,8 @@ export function useGalleryControls(currentIndex, total, onSelect, strip) {
     const dx = end.clientX - start.clientX
     const dy = end.clientY - start.clientY
     if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+      // A horizontal swipe on the catalogue cover must not also open its link.
+      if (event.cancelable) event.preventDefault()
       if (dx < 0) goNext()
       else goPrev()
     }

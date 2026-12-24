@@ -4,6 +4,7 @@ import HostAvatar from "./HostAvatar"
 import { photoCaption, photoLabel } from "../utils/photoCaption"
 import { housingLink } from "../utils/comparison"
 import ListingImage from "./ListingImage"
+import { useGalleryControls } from "./useGalleryControls"
 import { useNearbyImages } from "./useNearbyImages"
 import { Link } from "react-router-dom"
 import { parseLocation } from "../utils/location"
@@ -32,6 +33,7 @@ export default function HousingCard({
 
   const pics = pictures && pictures.length > 0 ? pictures : [cover]
   const safeIdx = activePhotoIndex >= pics.length ? 0 : activePhotoIndex
+  const { touch, navigate } = useGalleryControls(safeIdx, pics.length, index => onPhoto(id, index))
   const details = housingLink(id, safeIdx)
   const returnState = { ...context, originId: `listing-${id}` }
   // The same two buttons let keyboard and touch users reach the whole gallery.
@@ -89,6 +91,9 @@ export default function HousingCard({
         <Link
           to={details} state={returnState}
           className="triptych__lead"
+          {...(!isSingle && touch)}
+          onKeyDown={isSingle ? undefined : navigate}
+          aria-keyshortcuts={isSingle ? undefined : "ArrowLeft ArrowRight Home End"}
           aria-description={photoCaption(pics[safeIdx])}
           aria-label={`Ouvrir ${title} · photo ${safeIdx + 1} sur ${pics.length}`}
         >

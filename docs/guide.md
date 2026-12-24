@@ -4,6 +4,8 @@
 
 ## Parcourir les annonces au clavier
 
+Sur une carte, placez le focus sur la grande photo. Les flèches gauche et droite changent de vue, Début et Fin rejoignent la première et la dernière photo. Entrée ouvre la fiche sur cette vue. Sur écran tactile, balayez la photo horizontalement, puis touchez-la pour l’ouvrir.
+
 Activez « Liste compacte » près du nombre de résultats. Chaque ligne affiche le titre, le secteur, la note et les commandes de comparaison. Le titre ouvre la fiche à la photo déjà choisie. Revenez aux annonces puis désactivez la liste pour retrouver vos aperçus. Ce choix reste actif pendant la navigation sur le site et disparaît au rechargement. Les liens partagés ne le transmettent pas.
 
 ## Économiser les données

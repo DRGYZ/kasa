@@ -54,6 +54,8 @@
   }
 }
 
+.triptych__lead[aria-keyshortcuts] { touch-action: pan-y pinch-zoom; }
+
 .triptych__lead:has(.listing-image-caption) {
   // Let a wrapped description make the card taller than the photo.
   aspect-ratio: auto;
