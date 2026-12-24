@@ -196,6 +196,29 @@ async function check(page, width) {
   assert.equal(await page.evaluate(() => window.copied), origin + '/kasa/#/?equipement=wifi')
   assert.equal(page.url(), catalogue)
   await searchShare.locator('summary').press('Enter')
+  // Closing a panel ends its copy session, even if permission is still pending.
+  const shareToggle = searchShare.locator('summary')
+  await shareToggle.press('Enter')
+  const shareStatus = searchShare.locator('[role=status]')
+  assert.equal(await shareStatus.textContent(), '')
+  for (const granted of [true, false]) {
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => new Promise((resolve, reject) => {
+        window.completeCopy = allowed => allowed ? resolve() : reject(new Error('denied'))
+      })
+    })
+    await searchShare.locator('button').press('Enter')
+    await shareToggle.press('Enter')
+    await shareToggle.press('Enter')
+    await page.evaluate(allowed => window.completeCopy(allowed), granted)
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    assert.equal(await shareStatus.textContent(), '')
+    assert(await shareToggle.evaluate(toggle => toggle === document.activeElement))
+  }
+  await shareToggle.press('Enter')
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async value => { window.copied = value }
+  })
   const copySelection = page.locator('.comparison .share-link button')
   await copySelection.press('Enter')
   await page.locator('.comparison').getByText('Lien copié.').waitFor()

@@ -34,6 +34,7 @@ function CopyAction({ address, field }) {
 export default function ShareLink({ route, title, label, children }) {
   const address = shareAddress(route)
   const id = useId()
+  const [session, setSession] = useState(0)
   const field = useRef(null)
 
   function selectLink(event) {
@@ -45,11 +46,12 @@ export default function ShareLink({ route, title, label, children }) {
 
   return (
     <details className="share-link">
-      <summary>{title}</summary>
+      {/* Native toggle events can coalesce across a fast close and reopen. */}
+      <summary onClick={() => setSession(value => value + 1)}>{title}</summary>
       <label htmlFor={id}>{label}</label>
       <div className="share-link__row">
         <input ref={field} id={id} type="text" readOnly value={address} onFocus={selectLink} onClick={selectLink} />
-        <CopyAction key={address} address={address} field={field} />
+        <CopyAction key={session + ":" + address} address={address} field={field} />
       </div>
       {children}
     </details>
