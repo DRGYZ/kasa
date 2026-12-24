@@ -1,6 +1,6 @@
 import { expect, it } from "vitest"
 import listings from "../data/logements.json"
-import { roomIndex, roomViews, sharedRoom } from "./roomViews"
+import { retainedRoom, roomIndex, roomViews, sharedRoom } from "./roomViews"
 import { withSelection } from "./comparison"
 import { photoCaption } from "./photoCaption"
 
@@ -41,6 +41,9 @@ it("retire la pièce du lien quand sa dernière photo quitte la sélection", () 
   const [kitchen, first, second] = ["c67ab8a7", "b9123946", "f72a452f"].map(id =>
     listings.find(item => item.id === id))
   expect(withSelection(params, [first, kitchen]).get("piece")).toBe("cuisine")
+  expect(retainedRoom([first, kitchen], "Cuisine")).toBe("Cuisine")
+  expect(retainedRoom([first, second], "Cuisine")).toBeNull()
+  expect(retainedRoom([kitchen], "Cuisine")).toBeNull()
   const edited = withSelection(params, [first, second])
   expect(edited.has("piece")).toBe(false)
   expect(edited.getAll("comparer")).toEqual([first.id, second.id])

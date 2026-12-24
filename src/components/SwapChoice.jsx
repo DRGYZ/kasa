@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom"
 import { useCatalogueContext } from "../router/useCatalogueContext"
+import { retainedRoom } from "../utils/roomViews"
 import { withSelection } from "../utils/comparison"
 
 export default function SwapChoice({ selection, listing, photos, onSwap }) {
@@ -25,7 +26,10 @@ export default function SwapChoice({ selection, listing, photos, onSwap }) {
         return (
           <Link key={item.id}
             to={{ pathname: "/", search: withSelection(new URLSearchParams(context.catalogueSearch), updated).toString() }}
-            state={{ previousFilters: context.previousFilters, photoPositions: photos, originId: `selection-${listing.id}` }}>
+            state={{
+              previousFilters: context.previousFilters, photoPositions: photos,
+              originId: `selection-${listing.id}`, room: retainedRoom(updated, context.room),
+            }}>
             {label}
           </Link>
         )

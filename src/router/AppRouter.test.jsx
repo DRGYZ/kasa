@@ -395,6 +395,8 @@ describe("Fiche logement", () => {
     const [a, b, c] = logements
     const query = [a, b, c].map(item => "comparer=" + item.id).join("&")
     await visit("/?secteur=rive-droite&" + query)
+    await act(async () => container.querySelector(".room-views__toggle").click())
+    const room = container.querySelector(".room-views__choices [aria-pressed=true]").textContent
     const card = [...container.querySelectorAll(".dir-a-card")].find(el => !el.querySelector(".compare-toggle"))
     const title = card.querySelector("h2").textContent
     await act(async () => card.querySelector(".card-cta").click())
@@ -406,6 +408,7 @@ describe("Fiche logement", () => {
     const links = [...container.querySelectorAll(".comparison article a")]
     expect(links.map(link => link.textContent)).toEqual([a.title, title, c.title])
     expect(links[1].hash).toContain("?photo=2")
+    expect(container.querySelector(".room-views__choices [aria-pressed=true]").textContent.split(" ")[0]).toBe(room.split(" ")[0])
     expect(document.activeElement).toBe(links[1])
     expect(location.hash).toContain("secteur=rive-droite")
   })

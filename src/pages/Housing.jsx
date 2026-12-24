@@ -1,5 +1,5 @@
 import SwapChoice from "../components/SwapChoice"
-import { roomIndex, roomViews } from "../utils/roomViews"
+import { retainedRoom, roomIndex, roomViews } from "../utils/roomViews"
 import { useCatalogueContext } from "../router/useCatalogueContext"
 import { usePhotoSelection } from "./usePhotoSelection"
 import { photoCaption } from "../utils/photoCaption"
@@ -110,7 +110,11 @@ export default function Housing({ photos, onPhoto }) {
           <Link
             className="detail-comparison"
             to={{ pathname: "/", search: withSelection(filters, destination).toString() }}
-            state={{ previousFilters: context.previousFilters, photoPositions: photos, originId: full ? "comparison-title" : `selection-${id}` }}
+            state={{
+              previousFilters: context.previousFilters, photoPositions: photos,
+              originId: full ? "comparison-title" : `selection-${id}`,
+              room: retainedRoom(destination, context.room),
+            }}
           >
             {included ? "Voir dans le comparatif" : full
               ? "Comparatif complet · Gérer mes 3 choix"

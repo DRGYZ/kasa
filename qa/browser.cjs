@@ -600,6 +600,11 @@ async function check(page, width) {
   await page.locator('.comparison__first').press('Enter')
   await page.locator('#selection-c67ab8a7:focus').waitFor()
   assert.equal(await rooms.locator('input').inputValue(), kitchenLink)
+  await page.locator('#room-c67ab8a7').press('Enter')
+  await page.locator('.detail-comparison').press('Enter')
+  await page.locator('#selection-c67ab8a7:focus').waitFor()
+  await rooms.getByRole('button', { name: /Cuisine/, pressed: true }).waitFor()
+  assert(!page.url().includes('piece='))
   // A shared room can also be opened while browsing related listings.
   await page.goto(address)
   const related = page.locator('.nearby a').first()

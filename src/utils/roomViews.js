@@ -13,8 +13,15 @@ export function roomIndex(listing, room) {
   )
 }
 
-export function availableRoom(listings, room) {
+function availableRoom(listings, room) {
   return Boolean(room && listings.length >= 2 && listings.some(item => roomIndex(item, room) >= 0))
+}
+
+// A locally opened room belongs to the visit. Keep it through edits
+// without writing it into a general comparison link.
+export function retainedRoom(listings, label) {
+  const room = roomViews.find(view => view.label === label)
+  return availableRoom(listings, room) ? room.label : null
 }
 
 export function sharedRoom(params, listings) {
