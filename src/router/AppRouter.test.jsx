@@ -238,9 +238,21 @@ describe("Page d'accueil et comparaison", () => {
     expect(container.querySelector(".no-matches")).toBeNull()
   })
 
+  it("évite de proposer uniquement un logement déjà retenu quand la recherche est vide", async () => {
+    await visit("/?secteur=paris-14e&note=5&comparer=cb2f9222")
+    expect(container.querySelector(".no-matches").textContent).toContain("Aucun logement")
+    expect(findButtonByText(".no-matches button", "Retirer note")).toBeUndefined()
+    expect(findButtonByText(".comparison__recovery button", "Inclure ce logement")).toBeTruthy()
+    act(() => findButtonByText(".no-matches button", "Paris Rive Gauche » · +1 autre logement").click())
+    expect(container.querySelectorAll('.dir-a-card .compare-toggle[aria-pressed="false"]')).toHaveLength(1)
+    expect(container.querySelector(".no-matches")).toBeNull()
+    expect(location.hash).toContain("note=5")
+    expect(location.hash).toContain("comparer=cb2f9222")
+  })
+
   it("élargit Écouen aux communes hors Paris sans perdre le Wi-Fi ni le comparatif", async () => {
     await visit("/?secteur=ecouen&equipement=wifi&comparer=c67ab8a7")
-    const wider = findButtonByText(".no-matches button", "Élargir à « Hors Paris » · 4 logements")
+    const wider = findButtonByText(".no-matches button", "Élargir à « Hors Paris » · +4 autres logements")
     act(() => wider.click())
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(4)
     expect(location.hash).toContain("secteur=grand-paris")

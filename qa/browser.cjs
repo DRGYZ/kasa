@@ -472,7 +472,7 @@ async function checkSearchRecovery(page) {
   assert.equal(await page.locator('.no-matches').count(), 0)
   const kept = '?secteur=rive-gauche&note=5&equipement=wifi&equipement=parking&equipement=lift&equipement=washer'
   await page.goto(origin + '/kasa/#/' + kept + '&equipement=desk&comparer=c67ab8a7')
-  const removeDesk = page.getByRole('button', { name: 'Retirer Bureau · 1 logement' })
+  const removeDesk = page.getByRole('button', { name: 'Retirer Bureau · +1 autre logement' })
   await removeDesk.waitFor()
   assert.match(await page.locator('.comparison__match').innerText(), /Hors résultats.*Bureau/)
   await page.getByRole('button', { name: 'Voir les recherches proches' }).press('Enter')
@@ -1040,7 +1040,8 @@ async function checkTouch(page) {
   await restore.waitFor()
   await page.locator('.compare-toggle').first().tap()
   await restore.tap()
-  await wider.waitFor()
+  // The chosen home is still in the shortlist. Three other homes match.
+  await page.getByRole('button', { name: 'Élargir à « Hors Paris » · +3 autres logements' }).waitFor()
   assert.equal(await page.locator('.comparison article').count(), 1)
   assert(page.url().includes('secteur=ecouen'))
 }

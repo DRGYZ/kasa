@@ -275,7 +275,7 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
 
       {suggest && (
         <SearchSuggestions target={results} sector={activeFilter} amenities={selected} topRated={topRated}
-          wider={wider} matching={matching} excluded={exhausted ? comparison : []} onChoose={recoverFilters} />
+          wider={wider} matching={matching} exhausted={exhausted} excluded={comparison.length < 3 ? comparison : []} onChoose={recoverFilters} />
       )}
       <section className="home__grid" data-compact={compact || undefined} aria-label="Annonces Kasa" tabIndex={-1}
         ref={suggest ? null : results}>
