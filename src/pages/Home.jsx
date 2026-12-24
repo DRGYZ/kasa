@@ -1,12 +1,12 @@
 import ShareLink from "../components/ShareLink"
 import SwapChoice from "../components/SwapChoice"
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { retainedRoom, sharedRoom } from "../utils/roomViews"
 import { readSelection, withSelection } from "../utils/comparison"
 import SearchSuggestions from "../components/SearchSuggestions"
 import EquipmentFilters from "../components/EquipmentFilters"
 import Comparison from "../components/Comparison"
-import { useLocation, useSearchParams } from "react-router-dom"
+import { CatalogueRoute } from "../router/useCatalogueContext"
 import Banner from "../components/Banner"
 import HousingCard from "../components/HousingCard"
 import logements from "../data/logements.json"
@@ -14,40 +14,25 @@ import { matchesSectorFilter } from "../utils/location"
 import { areas, catalogueResults, filterParams, FILTER_DEFS } from "../utils/catalogue"
 
 export default function Home({ photos, onPhoto, compact, setCompact }) {
-  const [params, setParams] = useSearchParams()
+  const { params, state, replace, location } = useContext(CatalogueRoute)
   const comparison = readSelection(params)
   const [lastChange, setLastChange] = useState(null)
   const canUndo = lastChange && lastChange.after.length === comparison.length &&
     lastChange.after.every((entry, index) => entry === comparison[index])
 
-  const { state, pathname, search } = useLocation()
-
   // Filters already replace this history entry. Commit the photo positions
   // with them instead of spending a second history write on each change.
   function updateCatalogue(next, previousFilters = state?.previousFilters, roomLabel = state?.room) {
     const room = retainedRoom(readSelection(next), roomLabel)
-    setParams(next, { replace: true, preventScrollReset: true, state: { photoPositions: photos, room, previousFilters } })
+    replace(next, { photoPositions: photos, room, previousFilters })
   }
 
-  // Group rapid thumbnail presses. A subsequent filter change saves the
-  // latest choices immediately and cancels this pending write.
-  const lastWrite = useRef(-Infinity)
+  // Photo positions and filter edits share the same history budget.
   useEffect(() => {
     if (!Object.keys(photos).length || JSON.stringify(state?.photoPositions) === JSON.stringify(photos)) return
-    function save() {
-      // The address changes before a filter transition commits. The next
-      // render will save against that new address, never replay the old one.
-      if ((window.location.hash.slice(1) || "/") !== pathname + search) return
-      lastWrite.current = performance.now()
-      setParams(params, {
-        replace: true, preventScrollReset: true, state: { ...state, photoPositions: photos },
-      })
-    }
-    const wait = 350 - (performance.now() - lastWrite.current)
-    if (wait <= 0) return save()
-    const timer = setTimeout(save, wait)
-    return () => clearTimeout(timer)
-  }, [params, photos, state, setParams, pathname, search])
+    if ((window.location.hash.slice(1) || "/") !== location.pathname + location.search) return
+    replace(params, { ...state, photoPositions: photos })
+  }, [params, photos, state, replace, location])
 
   // Adding a second listing inserts the full table above the cards. Keep
   // the pressed button in place without moving visitors using the table.

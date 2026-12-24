@@ -717,6 +717,37 @@ async function check(page, width) {
   assert.equal(await page.locator('.triptych__badge').first().innerText(), 'Photo 3 / 5')
   assert.match(await page.locator('#comparison article a').getAttribute('href'), /photo=3$/)
 
+  if (width === 320) {
+    await page.goto(origin + '/kasa/?visit=filters#/')
+    await page.locator('.compact-toggle').click()
+    const count = await page.evaluate(async () => {
+      const original = history.replaceState
+      let writes = 0
+      history.replaceState = function (...args) {
+        writes++
+        return original.apply(this, args)
+      }
+      try {
+        const rating = document.querySelector('.rating-filter')
+        for (let i = 0; i < 121; i++) {
+          rating.click()
+          await new Promise(resolve => requestAnimationFrame(resolve))
+        }
+        // Navigate immediately, before the queued URL catches up.
+        document.querySelector('.listing-row h2 a').click()
+        return writes
+      } finally {
+        history.replaceState = original
+      }
+    })
+    assert(count < 90, 'Coalesce sustained filter toggles')
+    await page.locator('.detail-crumb[href*="note=5"]').waitFor()
+    await page.goBack()
+    await page.locator('.rating-filter[aria-pressed=true]').waitFor()
+    assert.equal(new URL(page.url()).hash, '#/?note=5')
+    assert.match(await page.locator('.filter-meta').innerText(), /5 logements affichés/)
+  }
+
   // A thumbnail press can land before a filter transition has rendered.
   await page.goto(origin + '/kasa/?visit=rapid')
   await page.locator('.triptych__thumb').first().waitFor()

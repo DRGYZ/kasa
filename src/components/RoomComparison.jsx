@@ -2,7 +2,7 @@ import { useState } from "react"
 import PhotoViewer from "./PhotoViewer"
 import { useGalleryControls } from "./useGalleryControls"
 import { useCatalogueContext } from "../router/useCatalogueContext"
-import { Link, useLocation, useSearchParams } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { roomIndex, roomViews, sharedRoom } from "../utils/roomViews"
 import ShareLink from "./ShareLink"
 import { housingLink, withSelection } from "../utils/comparison"
@@ -42,15 +42,14 @@ function RoomViewer({ listings, active, context }) {
 }
 
 export default function RoomComparison({ listings, onRoomChange }) {
-  const { state } = useLocation()
   const context = useCatalogueContext()
-  const [params] = useSearchParams()
+  const params = new URLSearchParams(context.catalogueSearch)
   const options = roomViews.map(room => {
     const indices = listings.map(item => roomIndex(item, room))
     return { room, indices, count: indices.filter(index => index >= 0).length }
   }).filter(option => option.count)
   if (!options.length) return null
-  const selected = params.has("piece") ? sharedRoom(params, listings)?.label : state?.room
+  const selected = params.has("piece") ? sharedRoom(params, listings)?.label : context.room
   const active = options.find(option => option.room.label === selected)
   const link = withSelection(new URLSearchParams(), listings)
   if (active) link.set("piece", active.room.slug)

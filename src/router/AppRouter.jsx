@@ -1,3 +1,4 @@
+import { CatalogueRoute, useCatalogueRoute } from "./useCatalogueContext"
 import listings from "../data/logements.json"
 import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import { HashRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom"
@@ -115,7 +116,8 @@ export default function AppRouter() {
 }
 
 function AppRoutes() {
-  const location = useLocation()
+  const catalogue = useCatalogueRoute()
+  const { location } = catalogue
   const { state } = location
   const action = useNavigationType()
   // A pasted catalogue hash can replace the view without unmounting Home.
@@ -134,7 +136,7 @@ function AppRoutes() {
   }, [])
 
   return (
-    <>
+    <CatalogueRoute.Provider value={catalogue}>
       <RouteFocus />
       <button className="skip-link" type="button" onClick={() => document.querySelector("main")?.focus()}>
         Aller au contenu
@@ -150,6 +152,6 @@ function AppRoutes() {
       </Routes>
 
       <Footer />
-    </>
+    </CatalogueRoute.Provider>
   )
 }
