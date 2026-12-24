@@ -12,14 +12,17 @@ export function usePhotoSelection(listing, photos, onPhoto) {
     values.length !== 1 || !/^[1-9]\d*$/.test(values[0]) || number > listing?.pictures.length
   )
   const linkedIndex = values.length && !invalid ? number - 1 : 0
-  const index = photos[id] ?? linkedIndex
+  // Room links can deliberately point to a different photo than the card.
+  // Only in-place gallery changes can be ahead of the throttled URL.
+  const index = navigation === "REPLACE" ? photos[id] ?? linkedIndex : linkedIndex
   const cancelPending = useRef()
   const lastWrite = useRef(-Infinity)
 
   // A direct link or history traversal takes priority over a pending photo.
   useLayoutEffect(() => {
-    if (navigation === "POP" && listing) {
+    if (navigation !== "REPLACE" && listing) {
       cancelPending.current?.()
+      lastWrite.current = -Infinity
       onPhoto(id, linkedIndex)
     }
   }, [navigation, key, listing, id, linkedIndex, onPhoto])
