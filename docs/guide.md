@@ -8,7 +8,7 @@ Activez « Liste compacte » près du nombre de résultats. Chaque ligne affiche
 
 ## Économiser les données
 
-Quand le navigateur signale l’économie de données à l’ouverture du site, chaque carte charge uniquement sa photo principale. Les flèches numérotées affichent les autres vues à la demande. Sur les fiches, choisissez une photo par son numéro ou, sur grand écran, par sa description. Les initiales remplacent les portraits des hôtes.
+Quand le navigateur signale l’économie de données à l’ouverture du site, chaque carte charge uniquement sa photo principale. Les flèches numérotées affichent les autres vues à la demande. Sur les fiches, chaque numéro indique aussi le sujet de la photo. Par exemple, choisissez « Cuisine » pour voir la cuisine sans télécharger les autres pièces. Sur grand écran, les légendes complètes restent visibles. Les initiales remplacent les portraits des hôtes.
 
 ## Comparer deux logements
 
@@ -92,7 +92,7 @@ Lorsque vous maintenez une flèche pour parcourir les photos, la galerie et le l
 
 Les 87 photos ont chacune une légende en français. Elle reste lisible sous la galerie et en vue agrandie si le téléchargement échoue. Les miniatures annoncent la scène avant le changement de photo. Le fichier `src/data/photoCaptions.json` associe chaque description au nom du fichier, indépendamment de sa place dans la galerie.
 
-La galerie conserve la même rangée de commandes et les mêmes miniatures lors du passage entre ordinateur et mobile. Tab rejoint la photo sélectionnée. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.
+Tab rejoint la photo sélectionnée. Si les vignettes occupent plusieurs lignes, ↑ et ↓ passent à la ligne voisine dans la même colonne, ou à la dernière vue si la ligne est incomplète. Les flèches gauche et droite changent de photo, Début et Fin rejoignent la première et la dernière. Tab permet ensuite de quitter les miniatures.
 
 « Agrandir » montre la photo entière sans recadrage. Parcourez les photos par glissement, avec les boutons ou les flèches du clavier. Échap ferme la vue et conserve la dernière photo dans la fiche et son lien.
 

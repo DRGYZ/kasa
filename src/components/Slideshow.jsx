@@ -1,7 +1,7 @@
 import PhotoViewer from "./PhotoViewer"
 import { useGalleryControls } from "./useGalleryControls"
 import { saveData } from "../utils/saveData"
-import { photoCaption } from "../utils/photoCaption"
+import { photoCaption, photoLabel } from "../utils/photoCaption"
 import ListingImage from "./ListingImage"
 import { useLayoutEffect, useRef, useState } from "react"
 
@@ -98,7 +98,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
               tabIndex={idx === currentIndex ? 0 : -1}
               onKeyDown={navigate}
               onClick={() => onSelect(idx)}
-              aria-label={`Afficher la photo ${idx + 1} sur ${total}`}
+              aria-label={`Afficher la photo ${idx + 1} sur ${total}${saveData ? " · " + photoLabel(pic) : ""}`}
               aria-description={photoCaption(pic)}
               aria-pressed={idx === currentIndex}
             >
@@ -111,7 +111,10 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
                 />
               )}
               <span className="stage-a__thumb-num">{formatThumbNumber(idx)}</span>
-              {saveData && <span className="stage-a__description">{photoCaption(pic)}</span>}
+              {saveData && <>
+                <span className="stage-a__label">{photoLabel(pic)}</span>
+                <span className="stage-a__description">{photoCaption(pic)}</span>
+              </>}
             </button>
           ))}
         </div>

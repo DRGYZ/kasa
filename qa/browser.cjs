@@ -1062,6 +1062,12 @@ async function checkDataSaver(page) {
   const photos = page.locator('.stage-a__thumb')
   assert.equal(await photos.count(), 5)
   assert.equal(await photos.locator('img').count(), 0)
+  if (page.viewportSize().width === 320) {
+    const labels = photos.locator('.stage-a__label:visible')
+    assert.deepEqual(await labels.allTextContents(), ['Salon', 'Chaussons', 'Cuisine', 'Étagères', 'Canapé'])
+    assert(await photos.evaluateAll(items => items.every(button =>
+      button.scrollWidth <= button.clientWidth && button.offsetHeight >= 44)))
+  }
   assert.deepEqual([...requested], ['accommodation-20-3.jpg'])
   await photos.nth(2).press('ArrowRight')
   await page.waitForURL(/photo=4$/)
@@ -1070,6 +1076,11 @@ async function checkDataSaver(page) {
   })
   await page.locator('.gallery-retry').waitFor()
   assert.deepEqual([...requested], ['accommodation-20-3.jpg', 'accommodation-20-4.jpg'])
+  await photos.nth(3).press('ArrowDown')
+  await photos.nth(4).and(page.locator(':focus[aria-pressed=true]')).waitFor()
+  await page.keyboard.press('ArrowUp')
+  const above = page.viewportSize().width === 320 ? 2 : 3
+  await photos.nth(above).and(page.locator(':focus[aria-pressed=true]')).waitFor()
   await audit(page, 'Galerie économe')
   await page.goto(origin + '/kasa/?economy-catalogue#/')
   const card = page.locator('.dir-a-card').first()

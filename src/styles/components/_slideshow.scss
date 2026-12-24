@@ -398,9 +398,24 @@
     grid-auto-rows: auto;
     align-content: start;
     .stage-a__thumb { padding: .6rem; }
+    .stage-a__label { display: none; }
   }
   @media (max-width: 768px) {
-    .stage-a__thumb { flex-basis: 44px; justify-content: center; }
+    grid-area: 3 / 1 / 4 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    align-items: stretch;
+    padding-top: 0;
+    .stage-a__thumb { height: auto; gap: .25rem; padding: .25rem; }
+    .stage-a__thumb-num { font-size: .75rem; }
+    .stage-a__label { font-size: .8125rem; overflow-wrap: anywhere; }
     .stage-a__description { display: none; }
+  }
+}
+
+@media (max-width: 768px) {
+  .stage-a:has([data-numbered]) {
+    .stage-a__caption { grid-area: 2 / 1; align-self: center; padding: 8px; }
+    .stage-a__overlay-nav { flex-direction: column; justify-content: center; }
   }
 }

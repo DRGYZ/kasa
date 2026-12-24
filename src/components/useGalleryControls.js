@@ -5,12 +5,23 @@ export function useGalleryControls(currentIndex, total, onSelect, strip) {
 
   function navigate(event) {
     if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return
-    const next = {
+    let next = {
       ArrowLeft: (currentIndex + total - 1) % total,
       ArrowRight: (currentIndex + 1) % total,
       Home: 0,
       End: total - 1,
     }[event.key]
+    // Read the rendered column count only for vertical navigation.
+    // The numbered grid reflows with text size and the regular mobile
+    // strip needs to leave Up and Down available for page scrolling.
+    if (strip && !event.currentTarget.matches("dialog") && ["ArrowUp", "ArrowDown"].includes(event.key)) {
+      const buttons = Array.from(strip.current.children)
+      const columns = buttons.findIndex(button => button.offsetTop !== buttons[0].offsetTop)
+      if (columns < 1) return
+      const row = Math.floor(currentIndex / columns) + (event.key === "ArrowUp" ? -1 : 1)
+      if (row < 0 || row * columns >= total) return
+      next = Math.min(row * columns + currentIndex % columns, total - 1)
+    }
     if (!Number.isInteger(next)) return
     event.preventDefault()
     // A replacement photo unmounts its retry button. Keep arrow keys
