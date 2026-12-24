@@ -443,6 +443,22 @@ describe("Fiche logement", () => {
     expect(container.querySelector(".selection-undo")).toBeNull()
   })
 
+  it("respecte la fermeture des photos après le retrait du seul logement avec cuisine", async () => {
+    await visit("/?comparer=c67ab8a7&comparer=b9123946&comparer=f72a452f&piece=cuisine")
+    const toggle = () => container.querySelector(".room-views__toggle")
+    expect(toggle().getAttribute("aria-expanded")).toBe("true")
+    await act(async () => container.querySelector(".comparison article button").click())
+    expect(location.hash).not.toContain("piece=")
+    expect(toggle().getAttribute("aria-expanded")).toBe("false")
+    await act(async () => toggle().click())
+    await act(async () => toggle().click())
+    await act(async () => container.querySelector(".rating-filter").click())
+    await act(async () => container.querySelector(".selection-undo button").click())
+    expect(location.hash).toContain("comparer=c67ab8a7")
+    expect(location.hash).not.toContain("piece=")
+    expect(toggle().getAttribute("aria-expanded")).toBe("false")
+  })
+
   it("ne rétablit pas un ancien retrait après un nouvel ajout", async () => {
     await visit("/?comparer=c67ab8a7&comparer=b9123946")
     await act(async () => container.querySelector(".comparison article button").click())

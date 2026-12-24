@@ -41,10 +41,10 @@ function RoomViewer({ listings, active, context }) {
   )
 }
 
-export default function RoomComparison({ listings }) {
+export default function RoomComparison({ listings, onRoomChange }) {
   const { state } = useLocation()
   const context = useCatalogueContext()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const options = roomViews.map(room => {
     const indices = listings.map(item => roomIndex(item, room))
     return { room, indices, count: indices.filter(index => index >= 0).length }
@@ -56,25 +56,17 @@ export default function RoomComparison({ listings }) {
   if (active) link.set("piece", active.room.slug)
   const best = options.reduce((best, option) => option.count > best.count ? option : best)
 
-  // Only an explicit room link opens photos on arrival. After a local
-  // change, keep the choice in this visit so Back restores the right photo.
-  function show(room) {
-    const next = new URLSearchParams(params)
-    next.delete("piece")
-    setParams(next, { replace: true, preventScrollReset: true, state: { ...state, room } })
-  }
-
   return (
     <div className="room-views">
       <button className="room-views__toggle" type="button" aria-expanded={Boolean(active)}
-        onClick={() => show(active ? null : best.room.label)}>
+        onClick={() => onRoomChange(active ? null : best.room.label)}>
         Comparer les photos par pièce <span aria-hidden="true">{active ? "−" : "+"}</span>
       </button>
       {active && <>
         <div className="room-views__choices" role="group" aria-label="Pièce à comparer">
           {options.map(({ room, count }) => (
             <button type="button" key={room.label}
-              aria-pressed={room === active.room} onClick={() => show(room.label)}>
+              aria-pressed={room === active.room} onClick={() => onRoomChange(room.label)}>
               {room.label} <span>{count}/{listings.length}</span>
             </button>
           ))}

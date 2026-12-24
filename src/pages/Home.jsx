@@ -83,6 +83,15 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
     updateCatalogue(withSelection(params, updated))
   }
 
+  function changeRoom(room) {
+    // Once the visitor chooses or closes another view, undo should only
+    // restore the listing, even when the new view has since been closed.
+    setLastChange(change => change && { ...change, piece: null, room: null })
+    const next = new URLSearchParams(params)
+    next.delete("piece")
+    updateCatalogue(next, state?.previousFilters, room)
+  }
+
   function undoSelection() {
     const next = withSelection(params, lastChange.before)
     if (!next.has("piece") && !state?.room && lastChange.piece) next.set("piece", lastChange.piece)
@@ -258,7 +267,7 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
       )}
 
       {!undoCard && undoControl}
-      <Comparison hasChoices={!suggest} photos={photos} listings={comparison} onRemove={removeListing} onMoveFirst={moveFirst}
+      <Comparison hasChoices={!suggest} photos={photos} listings={comparison} onRemove={removeListing} onMoveFirst={moveFirst} onRoomChange={changeRoom}
         sector={activeFilter} selected={selected} topRated={topRated}
         onInclude={option => recoverFilters(option.sector, option.amenities, option.topRated)} />
 

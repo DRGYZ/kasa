@@ -22,7 +22,7 @@ function SearchMatch({ item, sector, selected, topRated }) {
   )
 }
 
-export default function Comparison({ hasChoices, listings, onRemove, onMoveFirst, onInclude, photos, sector, selected, topRated }) {
+export default function Comparison({ hasChoices, listings, onRemove, onMoveFirst, onRoomChange, onInclude, photos, sector, selected, topRated }) {
   const context = useCatalogueContext()
   const [markedId, setMarkedId] = useState(null)
   const marked = listings.find(item => item.id === markedId)
@@ -68,7 +68,7 @@ export default function Comparison({ hasChoices, listings, onRemove, onMoveFirst
       )}
       {listings.length > 1 && (
         <>
-          <RoomComparison listings={listings} />
+          <RoomComparison listings={listings} onRoomChange={onRoomChange} />
           <p><strong>En commun</strong> · {common.join(", ") || "Aucun équipement commun indiqué"}</p>
           <p className="comparison__short">✓ = indiqué · — = non indiqué</p>
           <div className="comparison__scroll" role="region" aria-label="Différences entre logements" tabIndex={0}>

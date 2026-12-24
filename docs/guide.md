@@ -28,7 +28,7 @@ Sur petit écran, appuyez sur un numéro du tableau pour retrouver le titre du l
 
 Si les trois places sont prises, ouvrez « Remplacer un choix » sur la carte qui vous intéresse. Sélectionnez le logement à retirer ou appuyez sur Échap pour annuler. La nouvelle annonce prend le même numéro avec la photo affichée. Les filtres restent actifs et le focus revient au bouton « Comparer » de la carte.
 
-Sur le catalogue, « Annuler le retrait » ou « Annuler le remplacement » remet le logement à sa place et conserve les filtres actuels. Vous pouvez revenir sur le dernier changement avant de modifier à nouveau la sélection ou de quitter la page.
+Sur le catalogue, « Annuler le retrait » ou « Annuler le remplacement » remet le logement à sa place et conserve les filtres actuels. Si vous avez depuis choisi une autre pièce ou fermé les photos, ce choix est conservé. Vous pouvez revenir sur le dernier changement avant de modifier à nouveau la sélection ou de quitter la page.
 
 Depuis une fiche, « Ajouter au comparatif » retrouve vos filtres et place le focus sur le logement ajouté. Si vous avez déjà trois choix, vous pouvez consulter la sélection intacte ou choisir précisément l’annonce à remplacer. La nouvelle fiche prend sa place et conserve la photo affichée. Le bouton Précédent du navigateur permet de retrouver la fiche avec le comparatif précédent.
 
