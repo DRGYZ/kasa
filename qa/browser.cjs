@@ -68,6 +68,17 @@ async function check(page, width) {
   await page.locator('.skip-link:focus').waitFor()
   await page.keyboard.press('Enter')
   await page.locator('main:focus').waitFor()
+  if (width === 320) {
+    await page.evaluate(() => document.fonts.ready)
+    assert(await page.evaluate(() => {
+      const center = selector => {
+        const rect = document.querySelector(selector).getBoundingClientRect()
+        return rect.top + rect.height / 2
+      }
+      return Math.abs(center('.area-select') - center('.rating-filter')) < 1 &&
+        Math.abs(center('.filter-meta') - center('.compact-toggle')) < 1
+    }), 'Pair the location and rating filters, then the result count and view switch')
+  }
   await page.emulateMedia({ forcedColors: 'active' })
   assert.equal(await page.locator('.filter-pill[aria-pressed=true]').evaluate(el => getComputedStyle(el).textDecorationLine), 'underline')
   await page.emulateMedia({ forcedColors: 'none' })

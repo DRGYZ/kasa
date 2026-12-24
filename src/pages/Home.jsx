@@ -203,7 +203,7 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
           value={areas.some(area => area.id === activeFilter) ? activeFilter : "all"}
           onChange={event => changeFilters(event.target.value, selected)}
         >
-          <option value="all">Arrondissement ou commune</option>
+          <option value="all">Arr. ou commune</option>
           {areas.map(({ id, label }) => (
             <option key={id} value={id}>
               {label} ({matching.filter(item => matchesSectorFilter(item, id)).length})

@@ -173,7 +173,7 @@
 
 @media (max-width: 768px) {
   .filter-bar {
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 16px;
   }
 
@@ -421,7 +421,20 @@
     gap: 6px;
   }
   .filter-pills button { justify-content: space-between; }
+  // Wrap at the select’s natural width so larger text keeps its full label.
+  .area-select { flex: 1 1 auto; }
+  .rating-filter { min-width: 30%; justify-content: space-between; }
+  .catalogue-view { width: 100%; justify-content: space-between; gap: 6px; }
+  .filter-meta { font-family: inherit; }
   .filter-pill { padding-inline: 8px; }
+}
+
+@media (min-width: 769px) and (max-width: 1199px) {
+  .filter-bar, .catalogue-view { gap: 8px; }
+  .filter-bar .filter-pill { padding-inline: 7px; gap: 5px; }
+  .filter-meta { font-family: inherit; }
+  .amenities { column-gap: 12px; }
+  .amenities input { margin: 0; }
 }
 
 .rating-filter { margin-right: auto; }
