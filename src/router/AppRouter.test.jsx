@@ -451,6 +451,17 @@ describe("Fiche logement", () => {
     expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
   })
 
+  it.each([
+    ["frigo", "0979876d", "Frigo américain"],
+    ["lit", "bc6f7112", "Lit king size"],
+  ])("repère le filtre %s même si seul le modèle précis est annoncé", async (filter, id, label) => {
+    await visit(`/?equipement=${filter}&comparer=${id}&comparer=b9123946`)
+    const row = container.querySelector(".comparison tbody tr")
+    expect(row.querySelector("th").textContent).toBe(label + "Votre filtre")
+    expect([...row.querySelectorAll("td")].map(cell => cell.getAttribute("aria-label"))).toEqual(["Oui", "Non indiqué"])
+    expect(container.querySelectorAll(".comparison__priority")).toHaveLength(1)
+  })
+
   it("rapproche les frigos annoncés sans masquer la précision du modèle", async () => {
     await visit("/?equipement=frigo&comparer=0979876d&comparer=c67ab8a7")
     const matches = [...container.querySelectorAll(".comparison__match")]

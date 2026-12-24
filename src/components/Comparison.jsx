@@ -3,7 +3,7 @@ import { useState } from "react"
 import RoomComparison from "./RoomComparison"
 import ShareLink from "./ShareLink"
 import { housingLink, withSelection } from "../utils/comparison"
-import { amenitiesOf, matchingAmenities } from "../utils/amenities"
+import { amenitiesOf, amenityCategory, matchingAmenities } from "../utils/amenities"
 import { Link } from "react-router-dom"
 import { parseLocation } from "../utils/location"
 import { filterGaps, includeSelection } from "../utils/alternatives"
@@ -34,6 +34,12 @@ export default function Comparison({ hasChoices, listings, onRemove, onMoveFirst
   const equipment = listings.map(matchingAmenities)
   const common = labels.filter(name => equipment.every(items => items.has(name)))
   const priorities = new Set(selected.map(option => option.label))
+  // If only a specific model is mentioned, its row also carries the
+  // broader filter. Keep the distinction when both labels are present.
+  for (const label of labels) {
+    const category = amenityCategory(label)
+    if (priorities.has(category) && !labels.includes(category)) priorities.add(label)
+  }
   const differences = labels
     .filter((name) => !common.includes(name))
     .sort((a, b) => Number(priorities.has(b)) - Number(priorities.has(a)) || a.localeCompare(b, "fr"))

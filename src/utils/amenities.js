@@ -21,9 +21,19 @@ export function amenitiesOf(listing) {
 
 // Only an explicit subtype implies its category. Never infer the reverse,
 // or assume a fitted kitchen includes a particular appliance.
+const categories = new Map([
+  ["Frigo américain", "Frigo"],
+  ["Lit king size", "Lit"],
+])
+
+export function amenityCategory(label) {
+  return categories.get(label)
+}
+
 export function matchingAmenities(listing) {
   const names = amenitiesOf(listing)
-  if (names.has("Frigo américain")) names.add("Frigo")
-  if (names.has("Lit king size")) names.add("Lit")
+  for (const [model, category] of categories) {
+    if (names.has(model)) names.add(category)
+  }
   return names
 }
