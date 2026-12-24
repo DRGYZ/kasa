@@ -37,6 +37,20 @@ async function audit(page, state) {
 }
 
 async function check(page, width) {
+  await checkStartup(page)
+  const last = await checkCatalogue(page, width)
+  const { catalogue, comparison } = await checkComparison(page, width)
+  const address = origin + '/kasa/#/housing/' + require('../src/data/logements.json')[0].id
+  await checkGallery(page, { width, last, catalogue, comparison, address })
+  await checkSearchRecovery(page)
+  await checkReplacement(page)
+  await checkRelatedListings(page)
+  await checkRoomTour(page, address)
+  await checkDirectPhotos(page, address)
+  await checkRapidNavigation(page, width)
+}
+
+async function checkStartup(page) {
   await page.route('**/assets/index-*.js', route => route.abort(), { times: 1 })
   const direct = origin + '/kasa/#/?secteur=paris-11e'
   await page.goto(direct)
@@ -61,6 +75,9 @@ async function check(page, width) {
     assert.equal(await page.locator('#startup-retry').count(), 0)
     assert.equal(page.url(), direct)
   }
+}
+
+async function checkCatalogue(page, width) {
   await page.goto(origin + '/kasa/')
   const skip = page.locator('.skip-link')
   await skip.waitFor({ state: 'attached' })
@@ -114,6 +131,10 @@ async function check(page, width) {
   await page.emulateMedia({ reducedMotion: motion ? 'reduce' : 'no-preference' })
   assert.equal(await transition(), !motion)
   await page.emulateMedia({ reducedMotion: motion ? 'no-preference' : 'reduce' })
+  return last
+}
+
+async function checkComparison(page, width) {
   const searchShare = page.locator('.home > .share-link')
   assert(await searchShare.isHidden())
   await audit(page, 'Équipements')
@@ -255,6 +276,10 @@ async function check(page, width) {
   await page.getByText(/Copie automatique indisponible/).waitFor()
   assert(await link.evaluate(field => field === document.activeElement && field.selectionStart === 0 &&
     field.selectionEnd === field.value.length))
+  return { catalogue, comparison }
+}
+
+async function checkGallery(page, { width, last, catalogue, comparison, address }) {
   // Remote listing assets are blocked to exercise the local placeholder.
   await page.waitForSelector('.triptych__lead img[alt*="indisponible"]')
   const strip = page.locator('.triptych').first()
@@ -277,7 +302,7 @@ async function check(page, width) {
   const photoField = sharePhoto.locator('input')
   await audit(page, 'Photos')
   await photoField.click()
-  const address = origin + '/kasa/#/housing/' + require('../src/data/logements.json')[0].id
+
   assert.equal(await photoField.inputValue(), address + '?photo=2')
   const panels = page.locator('.housing .collapse__header')
   await panels.first().click()
@@ -391,7 +416,9 @@ async function check(page, width) {
   await page.locator('.amenities > .filter-pill').click()
   await page.locator('.filter-meta:focus').waitFor()
   assert.match(await page.title(), /Catalogue/)
+}
 
+async function checkSearchRecovery(page) {
   const area = page.getByLabel('Arrondissement ou commune')
   await area.selectOption('paris-11e')
   await page.locator('.filter-meta').filter({ hasText: '3 logements affichés' }).waitFor()
@@ -459,7 +486,9 @@ async function check(page, width) {
   await page.getByText('Voir dans le comparatif', { exact: true }).click()
   await page.locator('#comparison article a:focus').waitFor()
   assert.equal(await page.locator('#comparison article').count(), 2)
+}
 
+async function checkReplacement(page) {
   await page.locator('.amenities > .filter-pill').click()
   await page.locator('.compare-toggle[aria-pressed=false]').first().click()
   await page.locator('#comparison article').nth(2).waitFor()
@@ -546,6 +575,9 @@ async function check(page, width) {
   assert(await undoAction.isHidden())
 
   await page.locator('.compare-toggle').last().focus()
+}
+
+async function checkRelatedListings(page) {
   await page.goto(origin + '/kasa/#/?secteur=paris-11e&equipement=wifi&equipement=unknown&comparer=c67ab8a7&comparer=old')
   await page.locator('main:focus').waitFor()
   await page.waitForFunction(() => window.scrollY === 0)
@@ -596,6 +628,9 @@ async function check(page, width) {
   await page.locator('.more-amenities summary:focus').waitFor()
   await page.waitForURL(url => !url.hash.includes('equipement='))
   assert.equal(await page.locator('.dir-a-card').count(), 20)
+}
+
+async function checkRoomTour(page, address) {
   await page.goto(origin + '/kasa/#/?comparer=c67ab8a7&comparer=b9123946')
   const heading = page.locator('#comparison-title:focus')
   await heading.waitFor()
@@ -754,6 +789,9 @@ async function check(page, width) {
   await page.locator('#selection-c67ab8a7:focus').waitFor()
   assert(!page.url().includes('piece='))
   assert(await rooms.locator('[aria-expanded=false]').isVisible())
+}
+
+async function checkDirectPhotos(page, address) {
   await page.goto(address + '?photo=2')
   await page.locator('.print-listing').focus()
   await page.goto(address + '?photo=99')
@@ -779,7 +817,9 @@ async function check(page, width) {
   assert.equal(page.url(), savedCatalogue)
   assert.equal(await page.locator('.triptych__badge').first().innerText(), 'Photo 3 / 5')
   assert.match(await page.locator('#comparison article a').getAttribute('href'), /photo=3$/)
+}
 
+async function checkRapidNavigation(page, width) {
   if (width === 320) {
     await page.goto(origin + '/kasa/?visit=gallery#/housing/c67ab8a7')
     await page.locator('.gallery-expand').click()
