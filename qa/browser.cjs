@@ -770,6 +770,24 @@ async function check(page, width) {
   assert.match(await page.locator('#comparison article a').getAttribute('href'), /photo=3$/)
 
   if (width === 320) {
+    await page.goto(origin + '/kasa/?visit=gallery#/housing/c67ab8a7')
+    await page.locator('.gallery-expand').click()
+    await page.evaluate(async () => {
+      const button = document.querySelector('.photo-viewer[open] .gallery-close')
+      for (let i = 0; i < 38; i++) {
+        button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        await new Promise(resolve => requestAnimationFrame(resolve))
+        const counter = document.querySelector('.photo-viewer__toolbar span').textContent
+        if (counter !== ((i + 1) % 5 + 1) + ' / 5') throw new Error('Dropped gallery key ' + (i + 1))
+      }
+      button.click()
+      document.querySelector('.detail-crumb').click()
+    })
+    await page.locator('.triptych__badge').first().filter({ hasText: 'Photo 4 / 5' }).waitFor()
+    await page.goBack()
+    await page.waitForURL(/housing\/c67ab8a7\?photo=4$/)
+    assert.match(await page.locator('.photo-index [aria-current]').getAttribute('href'), /photo=4$/)
+
     await page.goto(origin + '/kasa/?visit=filters#/')
     await page.locator('.compact-toggle').click()
     const count = await page.evaluate(async () => {

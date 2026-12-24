@@ -567,15 +567,19 @@ describe("Fiche logement", () => {
     vi.useFakeTimers()
     try {
       const next = galleryButton("Image suivante")
-      for (let i = 0; i < 3; i++) act(() => next.click())
-      expect(location.hash).toBe("#" + path + "?photo=2")
+      const count = listing.pictures.length
+      const changes = count * 5 + 3
+      for (let i = 0; i < changes; i++) act(() => next.click())
       expect(container.querySelector(".slideshow__img").getAttribute("src")).toBe(listing.pictures[3])
       expect(container.querySelector(".share-link input").value).toContain("?photo=4")
-      act(() => vi.advanceTimersByTime(170))
+      act(() => vi.advanceTimersByTime(500))
       expect(location.hash).toBe("#" + path + "?photo=4")
       act(() => next.click())
+      act(() => window.dispatchEvent(new Event("pagehide")))
+      expect(location.hash).toBe("#" + path + (count === 4 ? "" : "?photo=5"))
+      act(() => next.click())
       act(() => container.querySelector(".detail-crumb").click())
-      act(() => vi.advanceTimersByTime(170))
+      act(() => vi.advanceTimersByTime(5000))
       expect(location.hash).toBe("#/")
     } finally {
       vi.useRealTimers()

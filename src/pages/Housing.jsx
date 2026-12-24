@@ -22,7 +22,7 @@ export default function Housing({ photos, onPhoto }) {
   const { state } = useLocation()
   const context = useCatalogueContext()
   const logement = logements.find((item) => item.id === id)
-  const { index, invalid, selectPhoto } = usePhotoSelection(logement, photos, onPhoto)
+  const { index, invalid, selectPhoto } = usePhotoSelection(logement, onPhoto)
 
   if (!logement) {
     return <Navigate to="/404" replace />
