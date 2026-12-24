@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react"
+import { sharedRoom } from "../utils/roomViews"
 import { readSelection, withSelection } from "../utils/comparison"
 import SearchSuggestions from "../components/SearchSuggestions"
 import EquipmentFilters from "../components/EquipmentFilters"
@@ -90,6 +91,7 @@ export default function Home({ photos, onPhoto }) {
   const suggest = exhausted || !filteredListings.length
   const requested = params.getAll("comparer").length
   const partial = requested !== comparison.length
+  const invalidRoom = params.has("piece") && !sharedRoom(params, comparison)
 
   function recoverFilters(sector, amenities, rating = topRated) {
     changeFilters(sector, amenities, rating)
@@ -115,16 +117,19 @@ export default function Home({ photos, onPhoto }) {
         subtitle="Jusqu’à 3 logements à comparer."
       />
 
-      {(invalidFilters || partial) && (
+      {(invalidFilters || partial || invalidRoom) && (
         <div className="catalogue-notice">
           <div role="status">
             {invalidFilters && <p>Certains filtres du lien sont inconnus ou répétés. Vérifiez les critères affichés.</p>}
+            {invalidRoom && <p>La vue demandée est indisponible pour cette sélection.</p>}
             {partial && <p>{comparison.length
               ? `Comparatif partiel. ${comparison.length} annonce${comparison.length > 1 ? "s" : ""} sur ${requested} retenue${comparison.length > 1 ? "s" : ""} (3 annonces distinctes maximum).`
               : "Aucune annonce du comparatif partagé n’est disponible."}</p>}
           </div>
           <button type="button" className="filter-pill" onClick={() => {
-            changeFilters(activeFilter, selected, topRated, withSelection(params, comparison))
+            const valid = withSelection(params, comparison)
+            if (invalidRoom) valid.delete("piece")
+            changeFilters(activeFilter, selected, topRated, valid)
             document.querySelector(".filter-meta").focus()
           }}>Garder uniquement les choix valides</button>
         </div>

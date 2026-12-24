@@ -12,6 +12,7 @@ export function readSelection(params) {
 export function withSelection(params, selection) {
   const next = new URLSearchParams(params)
   next.delete("comparer")
+  if (selection.length < 2) next.delete("piece")
   selection.slice(0, 3).forEach(({ id }) => next.append("comparer", id))
   return next
 }

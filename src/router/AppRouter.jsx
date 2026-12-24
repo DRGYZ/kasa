@@ -29,14 +29,16 @@ function RouteFocus() {
     if (main) main.tabIndex = -1
     previous.current = { pathname, state }
     if (!from || samePage) {
-      // A shared shortlist contains just the chosen IDs. Leave mixed links
-      // at the top so filter choices and recovery notices remain visible.
+      // Jump straight to a shared room or shortlist. Keep mixed links at
+      // the top so filter choices and recovery notices remain visible.
       const params = new URLSearchParams(search)
-      const title = document.getElementById("comparison-title")
-      if (shared && title && [...params.keys()].every(key => key === "comparer")
+      const destination = params.has("piece")
+        ? document.querySelector('.room-views__toggle[aria-expanded="true"]')
+        : document.getElementById("comparison-title")
+      if (shared && destination && [...params.keys()].every(key => key === "comparer" || key === "piece")
           && params.getAll("comparer").length === document.querySelectorAll("#comparison article").length) {
-        title.focus({ preventScroll: true })
-        title.scrollIntoView?.({ block: "start" })
+        destination.focus({ preventScroll: true })
+        destination.scrollIntoView?.({ block: "start" })
       } else if (samePage && main) {
         // The previous control can be far below new search criteria,
         // a partial-link notice or the requested photo.
