@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react"
-import { sharedRoom } from "../utils/roomViews"
+import { availableRoom, roomViews, sharedRoom } from "../utils/roomViews"
 import { readSelection, withSelection } from "../utils/comparison"
 import SearchSuggestions from "../components/SearchSuggestions"
 import EquipmentFilters from "../components/EquipmentFilters"
@@ -20,7 +20,8 @@ export default function Home({ photos, onPhoto }) {
   // Filters already replace this history entry. Commit the photo positions
   // with them instead of spending a second history write on each change.
   function updateCatalogue(next) {
-    const room = readSelection(next).length > 1 ? state?.room : null
+    const previous = roomViews.find(view => view.label === state?.room)
+    const room = availableRoom(readSelection(next), previous) ? previous.label : null
     setParams(next, { replace: true, preventScrollReset: true, state: { photoPositions: photos, room } })
   }
 

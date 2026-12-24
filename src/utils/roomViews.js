@@ -13,9 +13,12 @@ export function roomIndex(listing, room) {
   )
 }
 
+export function availableRoom(listings, room) {
+  return Boolean(room && listings.length >= 2 && listings.some(item => roomIndex(item, room) >= 0))
+}
+
 export function sharedRoom(params, listings) {
   const values = params.getAll("piece")
-  if (values.length !== 1 || listings.length < 2) return undefined
-  return roomViews.find(room => room.slug === values[0] &&
-    listings.some(item => roomIndex(item, room) >= 0))
+  if (values.length !== 1) return undefined
+  return roomViews.find(room => room.slug === values[0] && availableRoom(listings, room))
 }

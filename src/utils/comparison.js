@@ -1,4 +1,5 @@
 import listings from "../data/logements.json"
+import { sharedRoom } from "./roomViews"
 
 const byId = new Map(listings.map(listing => [listing.id, listing]))
 
@@ -12,8 +13,9 @@ export function readSelection(params) {
 export function withSelection(params, selection) {
   const next = new URLSearchParams(params)
   next.delete("comparer")
-  if (selection.length < 2) next.delete("piece")
-  selection.slice(0, 3).forEach(({ id }) => next.append("comparer", id))
+  const included = selection.slice(0, 3)
+  if (!sharedRoom(next, included)) next.delete("piece")
+  included.forEach(({ id }) => next.append("comparer", id))
   return next
 }
 

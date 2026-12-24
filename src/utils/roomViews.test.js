@@ -1,6 +1,7 @@
 import { expect, it } from "vitest"
 import listings from "../data/logements.json"
 import { roomIndex, roomViews, sharedRoom } from "./roomViews"
+import { withSelection } from "./comparison"
 import { photoCaption } from "./photoCaption"
 
 it("associe chaque vue à un fichier du catalogue sans dépendre de l’ordre des photos", () => {
@@ -33,4 +34,16 @@ it("n’ouvre que les vues uniques et disponibles dans le comparatif partagé", 
   params.append("piece", "cuisine")
   expect(sharedRoom(params, pair)).toBeUndefined()
   expect(sharedRoom(new URLSearchParams("piece=inconnue"), pair)).toBeUndefined()
+})
+
+it("retire la pièce du lien quand sa dernière photo quitte la sélection", () => {
+  const params = new URLSearchParams("piece=cuisine&note=5")
+  const [kitchen, first, second] = ["c67ab8a7", "b9123946", "f72a452f"].map(id =>
+    listings.find(item => item.id === id))
+  expect(withSelection(params, [first, kitchen]).get("piece")).toBe("cuisine")
+  const edited = withSelection(params, [first, second])
+  expect(edited.has("piece")).toBe(false)
+  expect(edited.getAll("comparer")).toEqual([first.id, second.id])
+  expect(edited.get("note")).toBe("5")
+  expect(params.get("piece")).toBe("cuisine")
 })
