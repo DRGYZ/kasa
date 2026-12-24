@@ -903,8 +903,23 @@ async function checkTouch(page) {
   await page.locator('.room-views__toggle').tap()
   await page.locator('.room-views button').filter({ hasText: 'Couchage' }).tap()
   await page.locator('.room-views__expand').tap()
+  await page.setViewportSize({ width: 568, height: 320 })
+  const image = viewer.locator('.photo-viewer__image')
+  const frame = await image.boundingBox()
+  assert(frame.height >= 319 && frame.width >= 360)
+  for (const selector of ['.photo-viewer__toolbar', '.photo-viewer__caption']) {
+    const rect = await viewer.locator(selector).boundingBox()
+    assert(rect.x >= frame.x + frame.width && rect.y + rect.height <= 321)
+  }
   await viewer.getByRole('button', { name: 'Photo suivante' }).tap()
   assert.match(await viewer.locator('strong').innerText(), /Logement 2/)
+  const spacing = await page.addStyleTag({ content:
+    'html{font-size:200%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  await viewer.evaluate(el => { el.scrollTop = el.scrollHeight })
+  assert(await viewer.evaluate(el => el.scrollWidth <= el.clientWidth))
+  assert(Math.abs((await image.boundingBox()).y) <= 1)
+  await spacing.evaluate(el => el.remove())
+  await page.setViewportSize({ width: 360, height: 820 })
   await viewer.getByRole('button', { name: 'Photo suivante' }).tap()
   assert.match(await viewer.locator('strong').innerText(), /Logement 1/)
   await viewer.locator('.gallery-close').tap()
