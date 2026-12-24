@@ -1,5 +1,5 @@
 import SwapChoice from "../components/SwapChoice"
-import { useEffect, useLayoutEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { retainedRoom, sharedRoom } from "../utils/roomViews"
 import { readSelection, withSelection } from "../utils/comparison"
 import SearchSuggestions from "../components/SearchSuggestions"
@@ -15,13 +15,16 @@ import { areas, catalogueResults, filterParams, FILTER_DEFS } from "../utils/cat
 export default function Home({ photos, onPhoto, compact, setCompact }) {
   const [params, setParams] = useSearchParams()
   const comparison = readSelection(params)
+  const [lastChange, setLastChange] = useState(null)
+  const canUndo = lastChange && lastChange.after.length === comparison.length &&
+    lastChange.after.every((entry, index) => entry === comparison[index])
 
   const { state, pathname, search } = useLocation()
 
   // Filters already replace this history entry. Commit the photo positions
   // with them instead of spending a second history write on each change.
-  function updateCatalogue(next, previousFilters = state?.previousFilters) {
-    const room = retainedRoom(readSelection(next), state?.room)
+  function updateCatalogue(next, previousFilters = state?.previousFilters, roomLabel = state?.room) {
+    const room = retainedRoom(readSelection(next), roomLabel)
     setParams(next, { replace: true, preventScrollReset: true, state: { photoPositions: photos, room, previousFilters } })
   }
 
@@ -53,8 +56,8 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
     const saved = anchor.current
     anchor.current = null
     // Wait for the new controls to mount before returning focus after a swap or removal.
-    if (saved?.replacement) {
-      document.getElementById(`compare-${saved.replacement}`)?.focus()
+    if (saved?.focusId) {
+      document.getElementById(saved.focusId)?.focus()
       return
     }
     if (saved?.target) {
@@ -66,12 +69,34 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
     if (delta) window.scrollBy({ top: delta, behavior: "instant" })
   }, [params])
 
+  // Only keep the last edit while the catalogue is mounted. A new search
+  // is independent of the shortlist, so undo never rewinds filters or photos.
+  function changeSelection(updated, card) {
+    const removed = comparison.find(item => !updated.includes(item))
+    const shared = sharedRoom(params, comparison)
+    const lostRoom = !retainedRoom(updated, shared?.label ?? state?.room)
+    setLastChange(removed ? {
+      removed, before: comparison, after: updated, card,
+      piece: lostRoom ? shared?.slug : null,
+      room: lostRoom ? state?.room : null,
+    } : null)
+    updateCatalogue(withSelection(params, updated))
+  }
+
+  function undoSelection() {
+    const next = withSelection(params, lastChange.before)
+    if (!next.has("piece") && !state?.room && lastChange.piece) next.set("piece", lastChange.piece)
+    anchor.current = { focusId: `selection-${lastChange.removed.id}` }
+    setLastChange(null)
+    updateCatalogue(next, state?.previousFilters, state?.room ?? lastChange.room)
+  }
+
   function toggleListing(listing, button) {
     if (button) anchor.current = { button, top: button.getBoundingClientRect().top }
     const updated = comparison.includes(listing)
       ? comparison.filter(item => item !== listing)
       : [...comparison, listing]
-    updateCatalogue(withSelection(params, updated))
+    changeSelection(updated, button ? listing : null)
   }
 
   function viewComparison() {
@@ -84,7 +109,7 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
     // The move button disappears. Keep focus on the same listing's link.
     anchor.current = { target: document.getElementById(`selection-${item.id}`) }
     const ordered = [item, ...comparison.filter(other => other !== item)]
-    updateCatalogue(withSelection(params, ordered))
+    changeSelection(ordered)
   }
 
   function removeListing(item) {
@@ -121,6 +146,18 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
     changeFilters(previous.activeFilter, previous.selected, previous.topRated)
     document.querySelector(".filter-meta").focus()
   }
+
+  // Keep the action beside the edited card. If filters hide that card,
+  // the same action stays available above the comparison.
+  const undoCard = canUndo && filteredListings.includes(lastChange.card) ? lastChange.card : null
+  const undoControl = canUndo && (
+    <div className="selection-undo">
+      <span role="status">Retiré du comparatif · {lastChange.removed.title}</span>
+      <button type="button" className="filter-pill filter-undo" onClick={undoSelection}>
+        {lastChange.after.length === lastChange.before.length ? "Annuler le remplacement" : "Annuler le retrait"}
+      </button>
+    </div>
+  )
 
   return (
     <main className="home">
@@ -220,6 +257,7 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
         </button>
       )}
 
+      {!undoCard && undoControl}
       <Comparison hasChoices={!suggest} photos={photos} listings={comparison} onRemove={removeListing} onMoveFirst={moveFirst}
         sector={activeFilter} selected={selected} topRated={topRated}
         onInclude={option => recoverFilters(option.sector, option.amenities, option.topRated)} />
@@ -250,10 +288,11 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
             host={item.host}
             loading={!comparison.length && index === 0 ? "eager" : "lazy"}
           >
+            {undoCard === item && undoControl}
             {comparison.length === 3 && !comparison.includes(item) && (
               <SwapChoice selection={comparison} listing={item} onSwap={updated => {
-                anchor.current = { replacement: item.id }
-                updateCatalogue(withSelection(params, updated))
+                anchor.current = { focusId: `compare-${item.id}` }
+                changeSelection(updated, item)
               }} />
             )}
           </HousingCard>

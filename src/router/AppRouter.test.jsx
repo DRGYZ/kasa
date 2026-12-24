@@ -431,6 +431,27 @@ describe("Fiche logement", () => {
     expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
   })
 
+  it("rétablit le dernier logement retiré sans revenir aux anciens filtres", async () => {
+    await visit("/?comparer=c67ab8a7")
+    await act(async () => container.querySelector(".comparison article button").click())
+    expect(container.querySelector(".comparison")).toBeNull()
+    await act(async () => container.querySelector(".rating-filter").click())
+    await act(async () => container.querySelector(".selection-undo button").click())
+    expect(location.hash).toContain("note=5")
+    expect(location.hash).toContain("comparer=c67ab8a7")
+    expect(document.activeElement.id).toBe("selection-c67ab8a7")
+    expect(container.querySelector(".selection-undo")).toBeNull()
+  })
+
+  it("ne rétablit pas un ancien retrait après un nouvel ajout", async () => {
+    await visit("/?comparer=c67ab8a7&comparer=b9123946")
+    await act(async () => container.querySelector(".comparison article button").click())
+    expect(container.querySelector(".selection-undo")).toBeTruthy()
+    await act(async () => container.querySelector("#compare-bc6f7112").click())
+    expect(container.querySelector(".selection-undo")).toBeNull()
+    expect(location.hash).not.toContain("c67ab8a7")
+  })
+
   it("place le logement en tête dans le tableau et les photos sans perdre les critères", async () => {
     await visit("/?secteur=paris-11e&comparer=c67ab8a7&comparer=46d188c5&comparer=bc6f7112&piece=cuisine")
     await act(async () => container.querySelectorAll(".comparison__first")[1].click())
