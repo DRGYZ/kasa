@@ -667,6 +667,40 @@ async function check(page, width) {
   await page.locator('#comparison article a[href$="photo=2"]').waitFor()
 }
 
+async function checkCompact(page) {
+  await page.goto(origin + '/kasa/?visit=compact')
+  const toggle = page.getByRole('button', { name: 'Liste compacte' })
+  const list = page.locator('.home__grid')
+  const titles = list.locator('h2 a')
+  await page.locator('.triptych__thumb').first().click()
+  const chosen = await titles.first().getAttribute('href')
+  assert.match(chosen, /photo=2$/)
+  const height = await list.evaluate(grid => grid.offsetHeight)
+  await toggle.press('Enter')
+  await page.locator('.listing-row').first().waitFor()
+  assert.equal(await list.locator('img').count(), 0)
+  assert.equal(await list.locator('a,button').count(), 40)
+  assert(await list.evaluate((grid, before) => grid.offsetHeight < before * 0.7, height))
+  await audit(page, 'Liste compacte')
+  await titles.first().press('Enter')
+  await page.waitForURL(/photo=2$/)
+  await page.locator('.detail-crumb').press('Enter')
+  await page.locator('.listing-row h2 a:focus').waitFor()
+  assert.equal(await titles.first().getAttribute('href'), chosen)
+  for (let i = 0; i < 3; i++) await list.locator('.compare-toggle').nth(i).press('Enter')
+  const swap = list.locator('.swap-choice').first()
+  await swap.locator('summary').press('Enter')
+  const spacing = await page.addStyleTag({ content:
+    'html{font-size:200%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  assert(await list.evaluate(grid => grid.scrollWidth <= grid.clientWidth))
+  await spacing.evaluate(el => el.remove())
+  await swap.locator('button').nth(1).press('Enter')
+  await page.locator('.listing-row:nth-child(4) .compare-toggle:focus').waitFor()
+  await toggle.press('Enter')
+  await page.locator('.triptych__lead').first().waitFor()
+  assert.equal(await titles.first().getAttribute('href'), chosen)
+}
+
 async function checkTouch(page) {
   await page.goto(origin + '/kasa/')
   assert(await page.locator('.area-select').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16))
@@ -811,6 +845,7 @@ async function run() {
         await checkTouch(page)
       } else {
         await check(page, width)
+        await checkCompact(page)
         await checkDataSaver(page)
       }
       assert.deepEqual(errors, [])

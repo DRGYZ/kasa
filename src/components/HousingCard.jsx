@@ -14,6 +14,7 @@ export default function HousingCard({
   cover,
   compared,
   comparisonCount,
+  compact,
   children,
   onViewComparison,
   onCompare,
@@ -27,7 +28,7 @@ export default function HousingCard({
   loading = "lazy",
 }) {
   const context = useCatalogueContext()
-  const [card, loadCover, loadExtras] = useNearbyImages(loading === "eager", saveData)
+  const [card, loadCover, loadExtras] = useNearbyImages(loading === "eager", saveData, compact)
 
   const pics = pictures && pictures.length > 0 ? pictures : [cover]
   const safeIdx = activePhotoIndex >= pics.length ? 0 : activePhotoIndex
@@ -41,6 +42,46 @@ export default function HousingCard({
   const { area, label } = parseLocation(location)
   const areaLabel = area || label
   const full = comparisonCount === 3 && !compared
+
+  const heading = (
+    <h2 className="card__title dir-a-card__title">
+      <Link id={returnState.originId} to={details} state={returnState}>{title}</Link>
+    </h2>
+  )
+  const stars = (
+    <span className="rating-inline" aria-label={`Note ${rating} sur 5`}>
+      <span className="rating-inline__star" aria-hidden="true">★</span>
+      <span>{rating}/5</span>
+    </span>
+  )
+  const controls = (
+    <>
+      {!full && <button type="button" className="compare-toggle" id={`compare-${id}`}
+        aria-label={`Comparer ${title}`}
+        aria-pressed={compared}
+        onClick={onCompare}>
+        {compared ? "✓ Comparer" : "+ Comparer"}
+      </button>}
+      {(compared || (full && !compact)) && (
+        <button type="button" className="view-comparison" aria-controls="comparison"
+          onClick={onViewComparison}>
+          Voir le comparatif ({comparisonCount}/3)
+        </button>
+      )}
+    </>
+  )
+
+  if (compact) return (
+    <article className="listing-row">
+      {heading}
+      <span className="arr-chip">{areaLabel}</span>
+      {stars}
+      <div className="listing-row__actions">
+        {controls}
+        {children}
+      </div>
+    </article>
+  )
 
   return (
     <article className="card dir-a-card" ref={card}>
@@ -88,27 +129,11 @@ export default function HousingCard({
       <div className="dir-a-card__body">
         <div className="dir-a-card__meta">
           {areaLabel ? <span className="arr-chip">{areaLabel}</span> : <span />}
-          {!full && <button type="button" className="compare-toggle" id={`compare-${id}`}
-            aria-label={`Comparer ${title}`}
-            aria-pressed={compared}
-            onClick={onCompare}>
-            {compared ? "✓ Comparer" : "+ Comparer"}
-          </button>}
-          {(compared || full) && (
-            <button type="button" className="view-comparison" aria-controls="comparison"
-              onClick={onViewComparison}>
-              Voir le comparatif ({comparisonCount}/3)
-            </button>
-          )}
-          <span className="rating-inline" aria-label={`Note ${rating} sur 5`}>
-            <span className="rating-inline__star" aria-hidden="true">★</span>
-            <span>{rating}/5</span>
-          </span>
+          {controls}
+          {stars}
         </div>
 
-        <h2 className="card__title dir-a-card__title">
-          <Link id={returnState.originId} to={details} state={returnState}>{title}</Link>
-        </h2>
+        {heading}
 
         {children}
 

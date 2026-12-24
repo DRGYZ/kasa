@@ -29,7 +29,7 @@ function watchCards(rootMargin) {
 const approach = watchCards("48px 0px")
 const enter = watchCards("0px 0px -16px")
 
-export function useNearbyImages(eager, saveData) {
+export function useNearbyImages(eager, saveData, compact) {
   const card = useRef(null)
   const [near, setNear] = useState(eager)
   const [entered, setEntered] = useState(false)
@@ -38,11 +38,11 @@ export function useNearbyImages(eager, saveData) {
   const extras = !saveData && (entered || fallback)
 
   useEffect(() => {
-    if (!cover) return approach(card.current, setNear)
-  }, [cover])
+    if (!compact && !cover) return approach(card.current, setNear)
+  }, [cover, compact])
   useEffect(() => {
-    if (!extras && !saveData) return enter(card.current, setEntered)
-  }, [extras, saveData])
+    if (!compact && !extras && !saveData) return enter(card.current, setEntered)
+  }, [extras, saveData, compact])
 
   return [card, cover || extras, extras]
 }

@@ -101,6 +101,7 @@ function AppRoutes() {
   const { state } = useLocation()
   // Retain explicit photo choices while cards are filtered out or unmounted.
   // Shared catalogue URLs still contain only filters and the comparison.
+  const [compact, setCompact] = useState(false)
   const [photos, setPhotos] = useState(() => restorePhotos(state?.photoPositions))
   const rememberPhoto = useCallback((id, index) => {
     setPhotos(previous => (previous[id] ?? 0) === index ? previous : { ...previous, [id]: index })
@@ -115,7 +116,7 @@ function AppRoutes() {
       <Header />
 
       <Routes>
-        <Route path="/" element={<Home photos={photos} onPhoto={rememberPhoto} />} />
+        <Route path="/" element={<Home compact={compact} setCompact={setCompact} photos={photos} onPhoto={rememberPhoto} />} />
         <Route path="/about" element={<About />} />
         <Route path="/housing/:id" element={<Housing photos={photos} onPhoto={rememberPhoto} />} />
         <Route path="/404" element={<Error />} />

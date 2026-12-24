@@ -12,7 +12,7 @@ import logements from "../data/logements.json"
 import { matchesSectorFilter } from "../utils/location"
 import { areas, catalogueResults, filterParams, FILTER_DEFS } from "../utils/catalogue"
 
-export default function Home({ photos, onPhoto }) {
+export default function Home({ photos, onPhoto, compact, setCompact }) {
   const [params, setParams] = useSearchParams()
   const comparison = readSelection(params)
 
@@ -177,9 +177,18 @@ export default function Home({ photos, onPhoto }) {
           {topRated && <span className="visually-hidden">Résultats sans ce filtre</span>}
           <span className="filter-pill__count">{topRated && <span aria-hidden="true">→ </span>}{ratedCount}</span>
         </button>
-        <p className="filter-meta" role="status" tabIndex={-1}>
-          {filteredListings.length} logement{filteredListings.length > 1 ? "s" : ""} affiché{filteredListings.length > 1 ? "s" : ""}
-        </p>
+        <div className="catalogue-view">
+          <p className="filter-meta" role="status" tabIndex={-1}>
+            {filteredListings.length} logement{filteredListings.length > 1 ? "s" : ""} affiché{filteredListings.length > 1 ? "s" : ""}
+          </p>
+          <button type="button" className="filter-pill compact-toggle" aria-pressed={compact}
+            onClick={() => setCompact(!compact)}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            Liste compacte
+          </button>
+        </div>
         {state?.previousFilters && (
           <button type="button" className="filter-pill filter-undo" onClick={restoreFilters}>
             Rétablir mes filtres
@@ -213,11 +222,12 @@ export default function Home({ photos, onPhoto }) {
         <SearchSuggestions target={results} sector={activeFilter} amenities={selected} topRated={topRated}
           wider={wider} matching={matching} excluded={exhausted ? comparison : []} onChoose={recoverFilters} />
       )}
-      <section className="home__grid" aria-label="Annonces Kasa" tabIndex={-1}
+      <section className="home__grid" data-compact={compact || undefined} aria-label="Annonces Kasa" tabIndex={-1}
         ref={suggest ? null : results}>
         {filteredListings.map((item, index) => (
           <HousingCard
             key={item.id}
+            compact={compact}
             id={item.id}
             title={item.title}
             compared={comparison.includes(item)}

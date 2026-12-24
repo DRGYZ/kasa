@@ -2,6 +2,10 @@
 
 [Retour au projet](../README.md) · [Tests navigateur](../qa/README.md)
 
+## Parcourir les annonces au clavier
+
+Activez « Liste compacte » près du nombre de résultats. Chaque ligne affiche le titre, le secteur, la note et les commandes de comparaison. Le titre ouvre la fiche à la photo déjà choisie. Revenez aux annonces puis désactivez la liste pour retrouver vos aperçus. Ce choix reste actif pendant la navigation sur le site et disparaît au rechargement. Les liens partagés ne le transmettent pas.
+
 ## Économiser les données
 
 Quand le navigateur signale l’économie de données à l’ouverture du site, chaque carte charge uniquement sa photo principale. Les flèches numérotées affichent les autres vues à la demande. Sur les fiches, choisissez une photo par son numéro ou, sur grand écran, par sa description. Les initiales remplacent les portraits des hôtes.
