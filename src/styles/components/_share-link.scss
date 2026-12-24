@@ -3,11 +3,34 @@
 .share-link {
   min-width: 0;
   summary { cursor: pointer; font-weight: 700; padding-block: 10px; }
+  &__row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0;
+  }
+  [role="status"] { flex-basis: 100%; }
+  [role="status"]:empty { position: absolute; }
+  button.share-link__copy {
+    min-height: 44px;
+    padding: 8px 14px;
+    font: inherit;
+    font-weight: 700;
+    color: white;
+    background: $accent-ink;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    &:hover { background: $accent-hover; }
+  }
   input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    min-height: 44px;
     display: block;
     box-sizing: border-box;
     width: 100%;
-    margin: 6px 0;
     padding: 10px;
     border-radius: 8px;
     border: 1px solid $ink-muted;

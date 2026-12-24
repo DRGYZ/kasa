@@ -170,6 +170,23 @@ async function check(page, width) {
     const field = document.querySelector('.comparison .share-link input')
     return field.selectionStart === 0 && field.selectionEnd === field.value.length
   })
+  // The host clipboard is never touched, including when a write is refused.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async value => { window.copied = value } },
+    })
+  })
+  const copySelection = page.locator('.comparison .share-link button')
+  await copySelection.press('Enter')
+  await page.getByText('Lien copié.').waitFor()
+  assert.equal(await page.evaluate(() => window.copied), selection.href)
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => { throw new Error('denied') }
+  })
+  await copySelection.click()
+  await page.getByText(/Copie automatique indisponible/).waitFor()
+  assert(await link.evaluate(field => field === document.activeElement && field.selectionStart === 0 &&
+    field.selectionEnd === field.value.length))
   // Remote listing assets are blocked to exercise the local placeholder.
   await page.waitForSelector('.triptych__lead img[alt*="indisponible"]')
   const strip = page.locator('.triptych').first()
@@ -475,7 +492,7 @@ async function check(page, width) {
   await rooms.locator('img').first().waitFor()
   assert.equal(await rooms.locator('img').count(), 2)
   await rooms.getByRole('button', { name: /Cuisine/ }).press('Enter')
-  assert.match(await rooms.getByRole('status').innerText(), /Cuisine · 1 annonce avec photo/)
+  assert.match(await rooms.locator('p[role=status]').innerText(), /Cuisine · 1 annonce avec photo/)
   assert.match(await rooms.locator('img').getAttribute('alt'), /Cuisine blanche/)
   const caption = rooms.locator('.room-views__photo .listing-image-caption')
   await caption.waitFor()
@@ -490,7 +507,7 @@ async function check(page, width) {
   await page.waitForURL(/housing\/c67ab8a7\?photo=3/)
   await page.goBack()
   await page.locator('#room-c67ab8a7:focus').waitFor()
-  assert.match(await rooms.getByRole('status').innerText(), /Cuisine/)
+  assert.match(await rooms.locator('p[role=status]').innerText(), /Cuisine/)
   assert.equal(await page.locator('.comparison article').count(), 2)
   await rooms.locator('summary').click()
   const kitchenLink = await rooms.locator('input').inputValue()
@@ -499,9 +516,18 @@ async function check(page, width) {
   await page.reload()
   await rooms.locator('.room-views__toggle:focus').waitFor()
   await rooms.getByRole('button', { name: /Cuisine/, pressed: true }).waitFor()
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => new Promise(resolve => { window.finishCopy = resolve }) },
+    })
+  })
+  await rooms.locator('summary').click()
+  await rooms.locator('.share-link button').click()
   await rooms.getByRole('button', { name: /Séjour/ }).click()
   await page.waitForURL(url => !url.hash.includes('piece='))
   assert.match(await rooms.locator('input').inputValue(), /piece=sejour$/)
+  await page.evaluate(() => window.finishCopy())
+  assert.equal(await rooms.locator('.share-link [role=status]').textContent(), '')
   await page.goto(kitchenLink + '&piece=sejour')
   await rooms.locator('[aria-expanded=false]').waitFor()
   await page.getByText(/La vue demandée est indisponible/).waitFor()
