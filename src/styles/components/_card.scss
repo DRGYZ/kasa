@@ -268,16 +268,34 @@
   }
 }
 
-.triptych__thumb[data-numbered] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 44px;
-  color: $ink;
-  font: 600 14px $font-mono;
-  span { position: static; background: transparent; color: $accent-ink; }
-  &:last-child:not(:only-child) { flex-direction: row-reverse; }
+.card-views {
+  color: $accent-ink;
+  font: 700 .875rem/1.35 $font-sans;
+  overflow-wrap: anywhere;
+
+  summary, button {
+    cursor: pointer;
+    min-height: 44px;
+    padding: 12px 8px;
+  }
+
+  div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 4px;
+  }
+
+  button {
+    font: inherit;
+    text-align: left;
+    border-radius: 8px;
+    border: 1px solid $border;
+    background: $bg-surface;
+    color: $ink;
+    b { font-family: $font-mono; margin-right: .25em; }
+    &:hover { border-color: $accent-ink; }
+    &[aria-pressed="true"] { background: $accent-soft; color: $accent-ink; border: 2px solid currentColor; padding: 11px 7px; }
+  }
 }
 
 .swap-choice {

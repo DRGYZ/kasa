@@ -8,7 +8,7 @@ Activez « Liste compacte » près du nombre de résultats. Chaque ligne affiche
 
 ## Économiser les données
 
-Quand le navigateur signale l’économie de données à l’ouverture du site, chaque carte charge uniquement sa photo principale. Les flèches numérotées affichent les autres vues à la demande. Sur les fiches, chaque numéro indique aussi le sujet de la photo. Par exemple, choisissez « Cuisine » pour voir la cuisine sans télécharger les autres pièces. Sur grand écran, les légendes complètes restent visibles. Les initiales remplacent les portraits des hôtes.
+Quand le navigateur signale l’économie de données à l’ouverture du site, chaque carte charge uniquement sa photo principale. Sur la carte, ouvrez « Choisir la vue » pour lire les sujets sans charger les images. Choisissez une photo pour la prévisualiser directement et ouvrir la fiche sur cette vue. Sur les fiches, chaque numéro indique aussi le sujet de la photo. Par exemple, choisissez « Cuisine » pour voir la cuisine sans télécharger les autres pièces. Sur grand écran, les légendes complètes restent visibles. Les initiales remplacent les portraits des hôtes.
 
 ## Comparer deux logements
 

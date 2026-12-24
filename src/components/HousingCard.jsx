@@ -1,7 +1,7 @@
 import { useCatalogueContext } from "../router/useCatalogueContext"
 import { saveData } from "../utils/saveData"
 import HostAvatar from "./HostAvatar"
-import { photoCaption } from "../utils/photoCaption"
+import { photoCaption, photoLabel } from "../utils/photoCaption"
 import { housingLink } from "../utils/comparison"
 import ListingImage from "./ListingImage"
 import { useNearbyImages } from "./useNearbyImages"
@@ -85,7 +85,7 @@ export default function HousingCard({
 
   return (
     <article className="card dir-a-card" ref={card}>
-      <div className={`triptych ${isSingle ? "triptych--single" : ""}`.trim()}>
+      <div className={`triptych ${isSingle || saveData ? "triptych--single" : ""}`.trim()}>
         <Link
           to={details} state={returnState}
           className="triptych__lead"
@@ -105,20 +105,32 @@ export default function HousingCard({
           </span>
         </Link>
 
-        {!isSingle ? (
+        {!isSingle && saveData && (
+          <details className="card-views">
+            <summary aria-description={title}>Choisir la vue · {photoLabel(pics[safeIdx]) ?? safeIdx + 1}</summary>
+            <div role="group" aria-label={title}>
+              {pics.map((pic, index) => (
+                <button key={pic} type="button" aria-pressed={index === safeIdx}
+                  aria-description={photoCaption(pic)} onClick={() => onPhoto(id, index)}>
+                  <b>{index + 1}</b> {photoLabel(pic) ?? "Photo"}
+                </button>
+              ))}
+            </div>
+          </details>
+        )}
+        {!isSingle && !saveData ? (
           <div className="triptych__side" data-count={secondaryIndices.length}>
             {/* Keep the button slots mounted when their photos change. */}
             {secondaryIndices.map((picIdx, slotIndex) => (
               <button
                 key={slotIndex}
                 type="button"
-                className="triptych__thumb" data-numbered={saveData || undefined}
+                className="triptych__thumb"
                 aria-description={photoCaption(pics[picIdx])}
                 onClick={() => onPhoto(id, picIdx)}
                 aria-label={`${slotIndex === 0 ? "Photo suivante" : "Photo précédente"} · ${picIdx + 1} sur ${pics.length} · ${title}`}
               >
                 {loadExtras && <ListingImage src={pics[picIdx]} alt="" loading={loading} fetchPriority="low" decoding="async" />}
-                {saveData && <strong aria-hidden="true">{picIdx + 1}</strong>}
                 <span aria-hidden="true">{slotIndex === 0 ? "→" : "←"}</span>
               </button>
             ))}
