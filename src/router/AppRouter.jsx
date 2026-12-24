@@ -115,7 +115,16 @@ export default function AppRouter() {
 }
 
 function AppRoutes() {
-  const { state } = useLocation()
+  const location = useLocation()
+  const { state } = location
+  const action = useNavigationType()
+  // A pasted catalogue hash can replace the view without unmounting Home.
+  // Start fresh panels and undo history, but retain local photo and layout
+  // preferences. In-page filter changes use REPLACE and keep their controls.
+  const [visit, setVisit] = useState({ location, revision: 0 })
+  if (location.pathname === "/" && !state && action === "POP" && visit.location !== location) {
+    setVisit({ location, revision: visit.revision + 1 })
+  }
   // Retain explicit photo choices while cards are filtered out or unmounted.
   // Shared catalogue URLs still contain only filters and the comparison.
   const [compact, setCompact] = useState(false)
@@ -133,7 +142,7 @@ function AppRoutes() {
       <Header />
 
       <Routes>
-        <Route path="/" element={<Home compact={compact} setCompact={setCompact} photos={photos} onPhoto={rememberPhoto} />} />
+        <Route path="/" element={<Home key={visit.revision} compact={compact} setCompact={setCompact} photos={photos} onPhoto={rememberPhoto} />} />
         <Route path="/about" element={<About />} />
         <Route path="/housing/:id" element={<Housing photos={photos} onPhoto={rememberPhoto} />} />
         <Route path="/404" element={<Error />} />

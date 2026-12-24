@@ -353,6 +353,15 @@ async function check(page, width) {
   await area.selectOption('arnouville')
   await page.locator('.filter-meta').filter({ hasText: '2 logements affichés' }).waitFor()
 
+  await page.goto(origin + '/kasa/#/?equipement=lift&equipement=washer&equipement=desk')
+  const labels = page.locator('#equipment-options > label')
+  await labels.first().waitFor()
+  const enlargedFilters = await page.addStyleTag({ content:
+    'html{font-size:200%!important} *{letter-spacing:.12em!important;line-height:1.5!important;word-spacing:.16em!important}' })
+  assert(await labels.evaluateAll(rows => rows.every(el => el.scrollWidth <= el.clientWidth &&
+    el.querySelector('input').getBoundingClientRect().width >= 17)))
+  await enlargedFilters.evaluate(el => el.remove())
+
   await page.goto(origin + '/kasa/#/?secteur=paris-17e&note=5&equipement=wifi&equipement=parking&comparer=c67ab8a7&comparer=b9123946')
   await page.locator('.comparison tbody tr:first-child .comparison__priority').waitFor()
   assert.match(await page.locator('.comparison tbody th').first().innerText(), /Parking/)

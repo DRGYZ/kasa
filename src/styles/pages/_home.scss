@@ -214,12 +214,14 @@
     align-items: center;
     gap: 6px;
     min-height: 36px;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
     cursor: pointer;
   }
 
-  input { accent-color: $ink; width: 17px; height: 17px; }
+  input { accent-color: $ink; width: 17px; height: 17px; flex-shrink: 0; }
   #equipment-options { display: contents; }
-  .filter-pill__count { white-space: nowrap; }
+  .filter-pill__count { white-space: nowrap; font-size: .75rem; }
   .equipment-toggle { display: none; }
   button { margin-left: auto; }
   button:disabled { opacity: .55; cursor: default; }
@@ -242,8 +244,7 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
     gap: 0 16px;
   }
-  label { min-height: 44px; overflow-wrap: anywhere; }
-  input { flex-shrink: 0; }
+  label { min-height: 44px; }
   .filter-pill__count { margin-left: auto; }
   button { margin: 8px 0 0; min-height: 44px; }
 }
@@ -375,9 +376,12 @@
 @media (max-width: 600px) {
   .amenities {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr));
+    gap: 0 10px;
     padding: 8px 12px;
+    label { min-height: 44px; border-bottom: 1px solid $border; }
+    .filter-pill__count { margin-left: auto; }
+    .filter-pill { grid-column: 1 / -1; min-height: 44px; width: 100%; }
     margin-bottom: 14px;
     strong { display: none; }
     .equipment-toggle {
@@ -407,7 +411,6 @@
       }
     }
     .equipment-toggle[aria-expanded="false"] ~ #equipment-options { display: none; }
-    .equipment-toggle[aria-expanded="false"] ~ button { grid-column: 1 / -1; }
     button { margin-left: 0; justify-content: center; }
     button:disabled { display: none; }
     input { margin: 0; }

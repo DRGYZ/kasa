@@ -431,6 +431,23 @@ describe("Fiche logement", () => {
     expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
   })
 
+  it("ouvre les critères du nouveau lien sans réutiliser l’annulation du catalogue précédent", async () => {
+    await visit("/?comparer=c67ab8a7&comparer=b9123946")
+    await act(async () => container.querySelector(".compact-toggle").click())
+    await act(async () => container.querySelector(".comparison article button").click())
+    expect(container.querySelector(".selection-undo")).toBeTruthy()
+    await act(async () => {
+      history.pushState(null, "", "/#/?comparer=b9123946&equipement=lift")
+      window.dispatchEvent(new PopStateEvent("popstate"))
+    })
+    expect(container.querySelector(".equipment-toggle").getAttribute("aria-expanded")).toBe("true")
+    expect(container.querySelector(".selection-undo")).toBeNull()
+    expect(container.querySelector(".compact-toggle").getAttribute("aria-pressed")).toBe("true")
+    await act(async () => container.querySelector(".equipment-toggle").click())
+    await act(async () => container.querySelector(".rating-filter").click())
+    expect(container.querySelector(".equipment-toggle").getAttribute("aria-expanded")).toBe("false")
+  })
+
   it("partage les filtres valides seuls sans la pièce ni les choix privés", async () => {
     await visit("/?secteur=rive-gauche&note=5&equipement=wifi&equipement=wifi&equipement=inconnu&comparer=c67ab8a7&comparer=b9123946&piece=cuisine&source=extra")
     const field = () => container.querySelector(".home > .share-link input")
