@@ -19,6 +19,17 @@ it("associe chaque vue à un fichier du catalogue sans dépendre de l’ordre de
   }
 })
 
+it("distingue un coin repas visible d’une cuisine sans sièges visibles", () => {
+  const withSeats = listings.find(item => item.id === "7af00cd6")
+  const withoutSeats = listings.find(item => item.id === "46d188c5")
+  const params = new URLSearchParams("piece=repas")
+  const room = sharedRoom(params, [withoutSeats, withSeats])
+  expect(room.label).toBe("Coin repas")
+  expect(photoCaption(withSeats.pictures[roomIndex(withSeats, room)])).toContain("trois chaises hautes")
+  expect(roomIndex(withoutSeats, room)).toBe(-1)
+  expect(sharedRoom(params, [withoutSeats, listings[0]])).toBeUndefined()
+})
+
 it("ne déduit aucune vue des équipements ou du nom du logement", () => {
   const kitchen = roomViews.find(room => room.label === "Cuisine")
   expect(roomIndex({ pictures: [], equipments: ["Cuisine"] }, kitchen)).toBe(-1)
