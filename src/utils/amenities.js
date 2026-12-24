@@ -18,3 +18,12 @@ export const amenityOptions = [
 export function amenitiesOf(listing) {
   return new Set(listing.equipments.map(name => aliases.get(name) ?? name))
 }
+
+// Only an explicit subtype implies its category. Never infer the reverse,
+// or assume a fitted kitchen includes a particular appliance.
+export function matchingAmenities(listing) {
+  const names = amenitiesOf(listing)
+  if (names.has("Frigo américain")) names.add("Frigo")
+  if (names.has("Lit king size")) names.add("Lit")
+  return names
+}

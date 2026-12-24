@@ -431,6 +431,15 @@ describe("Fiche logement", () => {
     expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
   })
 
+  it("rapproche les frigos annoncés sans masquer la précision du modèle", async () => {
+    await visit("/?equipement=frigo&comparer=0979876d&comparer=c67ab8a7")
+    const matches = [...container.querySelectorAll(".comparison__match")]
+    expect(matches.map(el => el.textContent)).toEqual(["Correspond à vos filtres", "Correspond à vos filtres"])
+    expect(container.querySelector(".comparison > p").textContent).toContain("Frigo")
+    const rows = [...container.querySelectorAll(".comparison tbody th")].map(el => el.textContent)
+    expect(rows.filter(name => name.startsWith("Frigo"))).toEqual(["Frigo américain"])
+  })
+
   it("ouvre les critères du nouveau lien sans réutiliser l’annulation du catalogue précédent", async () => {
     await visit("/?comparer=c67ab8a7&comparer=b9123946")
     await act(async () => container.querySelector(".compact-toggle").click())

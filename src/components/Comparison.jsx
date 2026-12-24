@@ -3,7 +3,7 @@ import { useState } from "react"
 import RoomComparison from "./RoomComparison"
 import ShareLink from "./ShareLink"
 import { housingLink, withSelection } from "../utils/comparison"
-import { amenitiesOf } from "../utils/amenities"
+import { amenitiesOf, matchingAmenities } from "../utils/amenities"
 import { Link } from "react-router-dom"
 import { parseLocation } from "../utils/location"
 import { filterGaps, includeSelection } from "../utils/alternatives"
@@ -28,12 +28,13 @@ export default function Comparison({ hasChoices, listings, onRemove, onMoveFirst
   const marked = listings.find(item => item.id === markedId)
   if (!listings.length) return null
   const recovery = includeSelection(listings, sector, selected, topRated)
-  const equipment = listings.map(amenitiesOf)
-  const common = [...(equipment[0] ?? [])].filter((name) =>
-    equipment.every((items) => items.has(name)),
-  )
+  // Show only labels mentioned by a host. A specific appliance can
+  // satisfy a common category without adding a duplicate equipment row.
+  const labels = [...new Set(listings.flatMap(item => [...amenitiesOf(item)]))]
+  const equipment = listings.map(matchingAmenities)
+  const common = labels.filter(name => equipment.every(items => items.has(name)))
   const priorities = new Set(selected.map(option => option.label))
-  const differences = [...new Set(equipment.flatMap((items) => [...items]))]
+  const differences = labels
     .filter((name) => !common.includes(name))
     .sort((a, b) => Number(priorities.has(b)) - Number(priorities.has(a)) || a.localeCompare(b, "fr"))
 

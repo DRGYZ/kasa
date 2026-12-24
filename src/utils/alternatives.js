@@ -1,9 +1,9 @@
 import { matchesSectorFilter } from "./location"
-import { amenitiesOf } from "./amenities"
+import { matchingAmenities } from "./amenities"
 
 // A missing amenity means the listing does not mention it.
 export function filterGaps(listing, sector, selected, topRated) {
-  const equipment = amenitiesOf(listing)
+  const equipment = matchingAmenities(listing)
   return {
     removed: selected.filter(option => !equipment.has(option.label)),
     keepSector: matchesSectorFilter(listing, sector),

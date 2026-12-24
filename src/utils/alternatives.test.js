@@ -2,7 +2,7 @@ import { expect, it } from "vitest"
 import listings from "../data/logements.json"
 import { catalogueResults, filterParams, moreAmenities } from "./catalogue"
 import { alternatives } from "./alternatives"
-import { amenitiesOf, amenityOptions } from "./amenities"
+import { amenitiesOf, amenityOptions, matchingAmenities } from "./amenities"
 import { areaOptions, matchesSectorFilter } from "./location"
 
 it("vérifie les compromis et leurs compteurs pour les cinq filtres principaux", () => {
@@ -83,7 +83,7 @@ it("retrouve chaque équipement du catalogue et ses combinaisons par paire", () 
       const result = catalogueResults(params)
       expect(result.invalidFilters).toBe(false)
       expect(result.filteredListings).toEqual(listings.filter(listing =>
-        pair.every(option => amenitiesOf(listing).has(option.label))))
+        pair.every(option => matchingAmenities(listing).has(option.label))))
     }
   }
 })
@@ -102,4 +102,21 @@ it("rétablit les critères sans écraser les nouveaux logements ni la pièce", 
   expect(catalogueResults(next)).toMatchObject({
     activeFilter: "ecouen", topRated: true, selected: original.selected, invalidFilters: false,
   })
+})
+
+it.each([
+  ["frigo", "frigo-americain", "0979876d", 10],
+  ["lit", "lit-king-size", "bc6f7112", 2],
+])("inclut les variantes de %s sans présumer du modèle", (general, specific, id, count) => {
+  const search = query => catalogueResults(new URLSearchParams(query))
+  const broad = search("equipement=" + general)
+  const exact = search("equipement=" + specific)
+  const both = search("equipement=" + general + "&equipement=" + specific)
+  expect(broad.filteredListings).toHaveLength(count)
+  expect(exact.filteredListings.map(item => item.id)).toEqual([id])
+  expect(both.filteredListings).toEqual(exact.filteredListings)
+  expect(both.countsWithout.get(exact.selected[0])).toBe(count)
+  expect(both.countsWithout.get(broad.selected[0])).toBe(1)
+  expect(alternatives(exact.filteredListings, "all", broad.selected, false)).toEqual([])
+  expect(amenitiesOf(exact.filteredListings[0]).has(broad.selected[0].label)).toBe(false)
 })

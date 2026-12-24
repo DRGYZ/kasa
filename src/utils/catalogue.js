@@ -1,4 +1,4 @@
-import { amenityOptions, amenitiesOf } from "./amenities"
+import { amenityOptions, matchingAmenities } from "./amenities"
 import { areaOptions, matchesSectorFilter } from "./location"
 import logements from "../data/logements.json"
 
@@ -11,7 +11,7 @@ export const FILTER_DEFS = [
 
 export const areas = areaOptions(logements)
 const scopes = [...FILTER_DEFS, ...areas]
-export const equipmentByListing = new Map(logements.map(item => [item, amenitiesOf(item)]))
+export const equipmentByListing = new Map(logements.map(item => [item, matchingAmenities(item)]))
 
 // Keep the five original link IDs. Derive the remaining filters from the
 // normalized listing labels so comparison and search use one vocabulary.
