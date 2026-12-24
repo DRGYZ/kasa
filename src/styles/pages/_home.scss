@@ -65,6 +65,12 @@
   }
 }
 
+.filter-undo {
+  min-height: 44px;
+  color: $accent-ink;
+  border-color: currentColor;
+}
+
 .filter-pill__count {
   font-family: $font-mono;
   font-size: 11px;

@@ -1,3 +1,4 @@
+import { useCatalogueContext } from "../router/useCatalogueContext"
 import { Link, useLocation, useSearchParams } from "react-router-dom"
 import { roomIndex, roomViews, sharedRoom } from "../utils/roomViews"
 import ShareLink from "./ShareLink"
@@ -6,7 +7,8 @@ import { photoCaption } from "../utils/photoCaption"
 import ListingImage from "./ListingImage"
 
 export default function RoomComparison({ listings }) {
-  const { search, state } = useLocation()
+  const { state } = useLocation()
+  const context = useCatalogueContext()
   const [params, setParams] = useSearchParams()
   const options = roomViews.map(room => {
     const indices = listings.map(item => roomIndex(item, room))
@@ -54,7 +56,7 @@ export default function RoomComparison({ listings }) {
                 <strong>{item.title}</strong>
                 {src ? (
                   <Link className="room-views__link" id={"room-" + item.id} to={housingLink(item.id, index)}
-                    state={{ catalogueSearch: search, originId: "room-" + item.id, room: active.room.label }}>
+                    state={{ ...context, originId: "room-" + item.id, room: active.room.label }}>
                     <span className="room-views__photo">
                       <ListingImage key={src} src={src} alt={photoCaption(src)} showCaptionOnError />
                     </span>

@@ -1,3 +1,4 @@
+import { useCatalogueContext } from "../router/useCatalogueContext"
 import { usePhotoSelection } from "./usePhotoSelection"
 import { photoCaption } from "../utils/photoCaption"
 import { shareAddress } from "../utils/shareAddress"
@@ -17,6 +18,7 @@ import { parseLocation } from "../utils/location"
 export default function Housing({ photos, onPhoto }) {
   const { id } = useParams()
   const { state } = useLocation()
+  const context = useCatalogueContext()
   const logement = logements.find((item) => item.id === id)
   const { index, invalid, selectPhoto } = usePhotoSelection(logement, photos, onPhoto)
 
@@ -29,7 +31,7 @@ export default function Housing({ photos, onPhoto }) {
     ? [...new Set([...logement.tags, locationTag])]
     : logement.tags
   const equipments = [...amenitiesOf(logement)]
-  const filters = new URLSearchParams(state?.catalogueSearch)
+  const filters = new URLSearchParams(context.catalogueSearch)
   const selection = readSelection(filters)
   const included = selection.includes(logement)
   const full = selection.length === 3 && !included
@@ -50,8 +52,8 @@ export default function Housing({ photos, onPhoto }) {
   return (
     <main className="housing" key={id}>
       <Link
-        to={{ pathname: "/", search: state?.catalogueSearch ?? "" }}
-        state={{ photoPositions: photos, originId: state?.originId, room: state?.room }}
+        to={{ pathname: "/", search: context.catalogueSearch }}
+        state={{ previousFilters: context.previousFilters, photoPositions: photos, originId: state?.originId, room: state?.room }}
         className="detail-crumb"
       >
         <span>← Retour aux annonces</span>
@@ -80,7 +82,7 @@ export default function Housing({ photos, onPhoto }) {
           <Link
             className="detail-comparison"
             to={{ pathname: "/", search: withSelection(filters, destination).toString() }}
-            state={{ photoPositions: photos, originId: full ? "comparison-title" : `selection-${id}` }}
+            state={{ previousFilters: context.previousFilters, photoPositions: photos, originId: full ? "comparison-title" : `selection-${id}` }}
           >
             {included ? "Voir dans le comparatif" : full
               ? "Comparatif complet · Gérer mes 3 choix"
@@ -98,7 +100,7 @@ export default function Housing({ photos, onPhoto }) {
                 return (
                   <Link key={item.id}
                     to={{ pathname: "/", search: withSelection(filters, updated).toString() }}
-                    state={{ photoPositions: photos, originId: `selection-${id}` }}>
+                    state={{ previousFilters: context.previousFilters, photoPositions: photos, originId: `selection-${id}` }}>
                     Remplacer le n° {index + 1} · {item.title}
                   </Link>
                 )
@@ -156,7 +158,7 @@ export default function Housing({ photos, onPhoto }) {
             <Link
               key={item.id}
               to={housingLink(item.id, photos[item.id])}
-              state={{ catalogueSearch: state.catalogueSearch, originId: `selection-${item.id}` }}
+              state={{ ...context, originId: `selection-${item.id}` }}
             >
               <span className="comparison__number">{position + 1}</span>
               <span>{item.title}</span>
@@ -172,7 +174,7 @@ export default function Housing({ photos, onPhoto }) {
             <Link
               key={item.id}
               to={housingLink(item.id, photos[item.id])}
-              state={{ catalogueSearch: state?.catalogueSearch, originId: `listing-${item.id}` }}
+              state={{ ...context, originId: `listing-${item.id}` }}
             >
               <span>{item.rating}/5</span>
               <span>

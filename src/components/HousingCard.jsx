@@ -1,10 +1,11 @@
+import { useCatalogueContext } from "../router/useCatalogueContext"
 import { saveData } from "../utils/saveData"
 import HostAvatar from "./HostAvatar"
 import { photoCaption } from "../utils/photoCaption"
 import { housingLink } from "../utils/comparison"
 import ListingImage from "./ListingImage"
 import { useNearbyImages } from "./useNearbyImages"
-import { Link, useLocation } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { parseLocation } from "../utils/location"
 
 export default function HousingCard({
@@ -24,13 +25,13 @@ export default function HousingCard({
   host = null,
   loading = "lazy",
 }) {
-  const { search } = useLocation()
+  const context = useCatalogueContext()
   const [card, loadImages] = useNearbyImages(loading === "eager")
 
   const pics = pictures && pictures.length > 0 ? pictures : [cover]
   const safeIdx = activePhotoIndex >= pics.length ? 0 : activePhotoIndex
   const details = housingLink(id, safeIdx)
-  const returnState = { catalogueSearch: search, originId: `listing-${id}` }
+  const returnState = { ...context, originId: `listing-${id}` }
   // The same two buttons let keyboard and touch users reach the whole gallery.
   const secondaryIndices = pics.length > 2
     ? [(safeIdx + 1) % pics.length, (safeIdx + pics.length - 1) % pics.length]

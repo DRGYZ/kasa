@@ -9,7 +9,7 @@ import Banner from "../components/Banner"
 import HousingCard from "../components/HousingCard"
 import logements from "../data/logements.json"
 import { matchesSectorFilter } from "../utils/location"
-import { areas, catalogueResults, FILTER_DEFS } from "../utils/catalogue"
+import { areas, catalogueResults, filterParams, FILTER_DEFS } from "../utils/catalogue"
 
 export default function Home({ photos, onPhoto }) {
   const [params, setParams] = useSearchParams()
@@ -19,10 +19,10 @@ export default function Home({ photos, onPhoto }) {
 
   // Filters already replace this history entry. Commit the photo positions
   // with them instead of spending a second history write on each change.
-  function updateCatalogue(next) {
+  function updateCatalogue(next, previousFilters = state?.previousFilters) {
     const previous = roomViews.find(view => view.label === state?.room)
     const room = availableRoom(readSelection(next), previous) ? previous.label : null
-    setParams(next, { replace: true, preventScrollReset: true, state: { photoPositions: photos, room } })
+    setParams(next, { replace: true, preventScrollReset: true, state: { photoPositions: photos, room, previousFilters } })
   }
 
   // Group rapid thumbnail presses. A subsequent filter change saves the
@@ -95,18 +95,20 @@ export default function Home({ photos, onPhoto }) {
   const invalidRoom = params.has("piece") && !sharedRoom(params, comparison)
 
   function recoverFilters(sector, amenities, rating = topRated) {
-    changeFilters(sector, amenities, rating)
+    // Keep only the criteria, so undo never replaces a newer shortlist.
+    const previous = filterParams(new URLSearchParams(), activeFilter, selected, topRated)
+    updateCatalogue(filterParams(params, sector, amenities, rating), previous.toString())
     document.querySelector(".filter-meta").focus()
   }
 
-  function changeFilters(sector, amenities, rating = topRated, next = new URLSearchParams(params)) {
-    next.delete("secteur")
-    next.delete("note")
-    if (rating) next.set("note", "5")
-    next.delete("equipement")
-    if (sector !== "all") next.set("secteur", sector)
-    amenities.forEach(({ id }) => next.append("equipement", id))
-    updateCatalogue(next)
+  function changeFilters(sector, amenities, rating = topRated, base = params) {
+    updateCatalogue(filterParams(base, sector, amenities, rating), null)
+  }
+
+  function restoreFilters() {
+    const previous = catalogueResults(new URLSearchParams(state.previousFilters))
+    changeFilters(previous.activeFilter, previous.selected, previous.topRated)
+    document.querySelector(".filter-meta").focus()
   }
 
   return (
@@ -173,6 +175,11 @@ export default function Home({ photos, onPhoto }) {
         <p className="filter-meta" role="status" tabIndex={-1}>
           {filteredListings.length} logement{filteredListings.length > 1 ? "s" : ""} affiché{filteredListings.length > 1 ? "s" : ""}
         </p>
+        {state?.previousFilters && (
+          <button type="button" className="filter-pill filter-undo" onClick={restoreFilters}>
+            Rétablir mes filtres
+          </button>
+        )}
       </div>
 
       <EquipmentFilters selected={selected} countsWithout={countsWithout} listings={filteredListings}

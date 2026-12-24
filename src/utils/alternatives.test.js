@@ -1,6 +1,6 @@
 import { expect, it } from "vitest"
 import listings from "../data/logements.json"
-import { catalogueResults, moreAmenities } from "./catalogue"
+import { catalogueResults, filterParams, moreAmenities } from "./catalogue"
 import { alternatives } from "./alternatives"
 import { amenitiesOf, amenityOptions } from "./amenities"
 import { areaOptions, matchesSectorFilter } from "./location"
@@ -86,4 +86,20 @@ it("retrouve chaque équipement du catalogue et ses combinaisons par paire", () 
         pair.every(option => amenitiesOf(listing).has(option.label))))
     }
   }
+})
+
+it("rétablit les critères sans écraser les nouveaux logements ni la pièce", () => {
+  const criteria = new URLSearchParams("secteur=ecouen&note=5&equipement=wifi&equipement=parking&comparer=ancien")
+  const original = catalogueResults(criteria)
+  const snapshot = filterParams(new URLSearchParams(), original.activeFilter, original.selected, original.topRated)
+  expect(snapshot.has("comparer")).toBe(false)
+  const current = new URLSearchParams("secteur=grand-paris&comparer=c67ab8a7&comparer=b9123946&piece=cuisine")
+  const prior = catalogueResults(snapshot)
+  const next = filterParams(current, prior.activeFilter, prior.selected, prior.topRated)
+  expect(next.getAll("comparer")).toEqual(["c67ab8a7", "b9123946"])
+  expect(next.get("piece")).toBe("cuisine")
+  expect(current.get("secteur")).toBe("grand-paris")
+  expect(catalogueResults(next)).toMatchObject({
+    activeFilter: "ecouen", topRated: true, selected: original.selected, invalidFilters: false,
+  })
 })

@@ -1,9 +1,10 @@
+import { useCatalogueContext } from "../router/useCatalogueContext"
 import { useState } from "react"
 import RoomComparison from "./RoomComparison"
 import ShareLink from "./ShareLink"
 import { housingLink, withSelection } from "../utils/comparison"
 import { amenitiesOf } from "../utils/amenities"
-import { Link, useLocation } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { parseLocation } from "../utils/location"
 import { filterGaps, includeSelection } from "../utils/alternatives"
 
@@ -22,7 +23,7 @@ function SearchMatch({ item, sector, selected, topRated }) {
 }
 
 export default function Comparison({ hasChoices, listings, onRemove, onInclude, photos, sector, selected, topRated }) {
-  const { search } = useLocation()
+  const context = useCatalogueContext()
   const [markedId, setMarkedId] = useState(null)
   const marked = listings.find(item => item.id === markedId)
   if (!listings.length) return null
@@ -45,7 +46,7 @@ export default function Comparison({ hasChoices, listings, onRemove, onInclude, 
           <article key={item.id}>
             <span className="comparison__number">{index + 1}</span>
             <Link id={`selection-${item.id}`} to={housingLink(item.id, photos[item.id])}
-              state={{ catalogueSearch: search, originId: `selection-${item.id}` }}>{item.title}</Link>
+              state={{ ...context, originId: `selection-${item.id}` }}>{item.title}</Link>
             <p>{parseLocation(item.location).area ?? item.location} · {item.rating}/5</p>
             <SearchMatch item={item} sector={sector} selected={selected} topRated={topRated} />
             <button type="button" aria-label={`Retirer ${item.title}`} onClick={() => onRemove(item)}>Retirer</button>

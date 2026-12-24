@@ -34,6 +34,17 @@ export function widerSector(area, matching) {
   return count && count < matching.length ? { ...sector, count } : null
 }
 
+export function filterParams(base, sector, amenities, rating) {
+  const next = new URLSearchParams(base)
+  next.delete("secteur")
+  next.delete("note")
+  next.delete("equipement")
+  if (rating) next.set("note", "5")
+  if (sector !== "all") next.set("secteur", sector)
+  amenities.forEach(({ id }) => next.append("equipement", id))
+  return next
+}
+
 export function catalogueResults(params) {
   const activeFilter = scopes.find(({ id }) => id === params.get("secteur"))?.id ?? "all"
   const topRated = params.get("note") === "5" || params.get("secteur") === "top-rated"
