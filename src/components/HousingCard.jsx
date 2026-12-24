@@ -14,6 +14,7 @@ export default function HousingCard({
   cover,
   compared,
   comparisonCount,
+  children,
   onViewComparison,
   onCompare,
   pictures = [],
@@ -108,6 +109,8 @@ export default function HousingCard({
         <h2 className="card__title dir-a-card__title">
           <Link id={returnState.originId} to={details} state={returnState}>{title}</Link>
         </h2>
+
+        {children}
 
         {tags.length > 0 ? (
           <ul className="card-tags">

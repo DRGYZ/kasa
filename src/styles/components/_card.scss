@@ -279,3 +279,24 @@
   span { position: static; background: transparent; color: $accent-ink; }
   &:last-child:not(:only-child) { flex-direction: row-reverse; }
 }
+
+.swap-choice {
+  margin-top: 6px;
+  color: $accent-ink;
+  font-size: 14px;
+  line-height: 1.5;
+
+  summary, a, button { cursor: pointer; font-weight: 700; padding-block: 12px; }
+  p { color: $ink-muted; margin: 0 0 6px; }
+  button { width: 100%; text-align: left; background: none; color: inherit; font: inherit; border: 0; padding: 12px 0; font-weight: 700; }
+  a, button { display: block; border-top: 1px solid $border; text-decoration: underline; }
+}
+
+.dir-a-card .swap-choice {
+  margin: 0;
+  background: $accent-soft;
+  padding-inline: 12px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+  button:hover { color: $ink; }
+}

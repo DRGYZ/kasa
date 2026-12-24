@@ -1,3 +1,4 @@
+import SwapChoice from "../components/SwapChoice"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { availableRoom, roomViews, sharedRoom } from "../utils/roomViews"
 import { readSelection, withSelection } from "../utils/comparison"
@@ -52,7 +53,11 @@ export default function Home({ photos, onPhoto }) {
   useLayoutEffect(() => {
     const saved = anchor.current
     anchor.current = null
-    // After removal, wait for the remaining cards to settle before scrolling.
+    // Wait for the new controls to mount before returning focus after a swap or removal.
+    if (saved?.replacement) {
+      document.getElementById(`compare-${saved.replacement}`)?.focus()
+      return
+    }
     if (saved?.target) {
       saved.target.focus()
       return
@@ -228,7 +233,14 @@ export default function Home({ photos, onPhoto }) {
             tags={item.tags}
             host={item.host}
             loading={!comparison.length && index === 0 ? "eager" : "lazy"}
-          />
+          >
+            {comparison.length === 3 && !comparison.includes(item) && (
+              <SwapChoice selection={comparison} listing={item} onSwap={updated => {
+                anchor.current = { replacement: item.id }
+                updateCatalogue(withSelection(params, updated))
+              }} />
+            )}
+          </HousingCard>
         ))}
       </section>
     </main>

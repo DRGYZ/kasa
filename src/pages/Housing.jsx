@@ -1,3 +1,4 @@
+import SwapChoice from "../components/SwapChoice"
 import { roomIndex, roomViews } from "../utils/roomViews"
 import { useCatalogueContext } from "../router/useCatalogueContext"
 import { usePhotoSelection } from "./usePhotoSelection"
@@ -118,22 +119,7 @@ export default function Housing({ photos, onPhoto }) {
           <button type="button" className="print-listing" onClick={() => window.print()}>
             Imprimer la fiche
           </button>
-          {full && (
-            <details className="swap-choice">
-              <summary>Remplacer un choix par ce logement</summary>
-              <p>Choisissez l’annonce à retirer. Les deux autres gardent leur place.</p>
-              {selection.map((item, index) => {
-                const updated = selection.map(choice => choice === item ? logement : choice)
-                return (
-                  <Link key={item.id}
-                    to={{ pathname: "/", search: withSelection(filters, updated).toString() }}
-                    state={{ previousFilters: context.previousFilters, photoPositions: photos, originId: `selection-${id}` }}>
-                    Remplacer le n° {index + 1} · {item.title}
-                  </Link>
-                )
-              })}
-            </details>
-          )}
+          {full && <SwapChoice selection={selection} listing={logement} photos={photos} />}
         </div>
 
         <div className="housing__right detail-a__host-box">

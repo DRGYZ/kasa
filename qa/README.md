@@ -11,7 +11,7 @@ npm run build
 node qa/browser.cjs
 ```
 
-Pour contrôler aussi l’accessibilité de sept écrans à chacune des deux largeurs, ajoutez `axe-core@4.13.0` à la commande d’installation de Playwright et lancez `node qa/browser.cjs chromium --axe`. Un échec indique la règle et les éléments concernés. Ces contrôles automatiques ne remplacent pas un essai au clavier et au lecteur d’écran.
+Pour contrôler aussi l’accessibilité de huit écrans, dont le remplacement depuis la grille, à chacune des deux largeurs, ajoutez `axe-core@4.13.0` à la commande d’installation de Playwright et lancez `node qa/browser.cjs chromium --axe`. Un échec indique la règle et les éléments concernés. Ces contrôles automatiques ne remplacent pas un essai au clavier et au lecteur d’écran.
 
 Le parcours simule un presse-papiers disponible puis un refus d’accès. Il vérifie que le lien reste sélectionnable à la main sans toucher au presse-papiers de la machine.
 

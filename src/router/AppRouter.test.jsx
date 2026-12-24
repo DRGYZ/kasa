@@ -365,6 +365,21 @@ describe("Fiche logement", () => {
     }
   })
 
+  it("échange une annonce depuis la grille et garde les filtres et le focus", async () => {
+    const [a, b, c] = logements
+    const query = [a, b, c].map(item => "comparer=" + item.id).join("&")
+    await visit("/?secteur=rive-droite&" + query)
+    const panel = container.querySelector(".dir-a-card .swap-choice")
+    const card = panel.closest("article")
+    const title = card.querySelector("h2").textContent
+    await act(async () => panel.querySelector("summary").click())
+    await act(async () => panel.querySelectorAll("button")[1].click())
+    const links = [...container.querySelectorAll(".comparison article a")]
+    expect(links.map(link => link.textContent)).toEqual([a.title, title, c.title])
+    expect(document.activeElement).toBe(card.querySelector(".compare-toggle"))
+    expect(location.hash).toContain("secteur=rive-droite")
+  })
+
   it("remplace uniquement le choix désigné et conserve la photo et le filtre", async () => {
     const [a, b, c] = logements
     const query = [a, b, c].map(item => "comparer=" + item.id).join("&")

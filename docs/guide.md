@@ -18,6 +18,8 @@ Le panneau ne charge ses images qu’à l’ouverture et reste hors de l’impre
 
 Sur petit écran, appuyez sur un numéro du tableau pour retrouver le titre du logement et suivre sa colonne. Appuyez à nouveau pour retirer le repère. Ce choix reste hors du lien partagé et du document imprimé.
 
+Si les trois places sont prises, ouvrez « Remplacer un choix » sur la carte qui vous intéresse. Sélectionnez le logement à retirer ou appuyez sur Échap pour annuler. La nouvelle annonce prend le même numéro avec la photo affichée. Les filtres restent actifs et le focus revient au bouton « Comparer » de la carte.
+
 Depuis une fiche, « Ajouter au comparatif » retrouve vos filtres et place le focus sur le logement ajouté. Si vous avez déjà trois choix, vous pouvez consulter la sélection intacte ou choisir précisément l’annonce à remplacer. La nouvelle fiche prend sa place et conserve la photo affichée. Le bouton Précédent du navigateur permet de retrouver la fiche avec le comparatif précédent.
 
 Si un arrondissement ou une commune ne donne aucun résultat, le catalogue propose la même rive de Paris ou les communes hors Paris quand cela suffit. Par exemple, à Écouen avec le Wi-Fi, « Hors Paris » retrouve quatre logements. La note et les équipements restent sélectionnés. Après avoir élargi ou réinitialisé la recherche, « Rétablir mes filtres » retrouve les critères précédents et conserve les logements ajoutés ou retirés entre-temps. Ce retour reste disponible jusqu’au prochain changement de filtres et ne figure pas dans le lien partagé.
