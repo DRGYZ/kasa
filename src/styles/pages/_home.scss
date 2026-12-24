@@ -109,15 +109,9 @@
 .home__grid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
-@media (max-width: 1024px) {
-  .home__grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
+  // Preserve the gallery proportions when a filter leaves just one result.
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21.5rem), 1fr));
+  gap: clamp(16px, 1.65vw, 20px);
 }
 
 @media (max-width: 768px) {

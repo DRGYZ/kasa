@@ -13,6 +13,8 @@ node qa/browser.cjs
 
 Pour contrôler aussi l’accessibilité de huit écrans, dont le remplacement depuis la grille, à chacune des deux largeurs, ajoutez `axe-core@4.13.0` à la commande d’installation de Playwright et lancez `node qa/browser.cjs chromium --axe`. Un échec indique la règle et les éléments concernés. Ces contrôles automatiques ne remplacent pas un essai au clavier et au lecteur d’écran.
 
+La grille affiche une, deux et trois colonnes à 320, 768 et 1366 px. Le parcours vérifie que la photo principale peut commencer à charger juste avant l’entrée de la carte dans la fenêtre. Les vues secondaires attendent que la carte apparaisse.
+
 Le parcours simule un presse-papiers disponible puis un refus d’accès. Il vérifie que le lien reste sélectionnable à la main sans toucher au presse-papiers de la machine.
 
 Avec `navigator.connection.saveData` activé avant le chargement, le test ouvre directement la troisième photo. Il vérifie que seule cette image est demandée, puis que la flèche droite déclenche le chargement de la quatrième. Il contrôle aussi l’absence de miniatures et de portraits dans le catalogue.

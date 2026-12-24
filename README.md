@@ -4,7 +4,7 @@ Catalogue de locations réalisé pour le parcours Développeur d’application J
 
 [Voir la démo](https://drgyz.github.io/kasa/) · [Guide détaillé](docs/guide.md) · [Tests navigateur](qa/README.md)
 
-![Filtres de recherche et galeries de deux logements parisiens](docs/screenshots/accueil.jpg)
+![Filtres et galeries de trois logements parisiens côte à côte](docs/screenshots/accueil.jpg)
 
 ## Démarrer
 

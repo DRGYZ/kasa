@@ -27,7 +27,7 @@ export default function HousingCard({
   loading = "lazy",
 }) {
   const context = useCatalogueContext()
-  const [card, loadImages] = useNearbyImages(loading === "eager")
+  const [card, loadCover, loadExtras] = useNearbyImages(loading === "eager", saveData)
 
   const pics = pictures && pictures.length > 0 ? pictures : [cover]
   const safeIdx = activePhotoIndex >= pics.length ? 0 : activePhotoIndex
@@ -51,7 +51,7 @@ export default function HousingCard({
           aria-description={photoCaption(pics[safeIdx])}
           aria-label={`Ouvrir ${title} · photo ${safeIdx + 1} sur ${pics.length}`}
         >
-          {loadImages && <ListingImage
+          {loadCover && <ListingImage
             className="card__img"
             showCaptionOnError
             src={pics[safeIdx]}
@@ -76,7 +76,7 @@ export default function HousingCard({
                 onClick={() => onPhoto(id, picIdx)}
                 aria-label={`${slotIndex === 0 ? "Photo suivante" : "Photo précédente"} · ${picIdx + 1} sur ${pics.length} · ${title}`}
               >
-                {loadImages && !saveData && <ListingImage src={pics[picIdx]} alt="" loading={loading} fetchPriority="low" decoding="async" />}
+                {loadExtras && <ListingImage src={pics[picIdx]} alt="" loading={loading} fetchPriority="low" decoding="async" />}
                 {saveData && <strong aria-hidden="true">{picIdx + 1}</strong>}
                 <span aria-hidden="true">{slotIndex === 0 ? "→" : "←"}</span>
               </button>
@@ -125,7 +125,7 @@ export default function HousingCard({
         <div className="dir-a-card__footer">
           <div className="host-mini">
             {host?.name && (
-              <HostAvatar className="host-mini__avatar" name={host.name} picture={loadImages ? host.picture : null} />
+              <HostAvatar className="host-mini__avatar" name={host.name} picture={loadExtras ? host.picture : null} />
             )}
             <span className="host-mini__name">Hôte : {host?.name || ""}</span>
           </div>

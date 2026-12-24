@@ -1,28 +1,17 @@
 import { useEffect, useRef, useState } from "react"
 
-// All catalogue cards share the same viewport and prefetch distance.
-// A detached card must not receive notifications from an earlier search.
-const pending = new Map()
-let observer
-
-function reveal(entries) {
-  for (const { target, isIntersecting } of entries) {
-    if (isIntersecting && target.isConnected) pending.get(target)?.(true)
-  }
-}
-
-export function useNearbyImages(eager) {
-  const card = useRef(null)
-  const [approached, setApproached] = useState(eager)
-  const visible = eager || approached || typeof IntersectionObserver === "undefined"
-
-  useEffect(() => {
-    if (visible) return
-    const node = card.current
-    // A card can fetch three full photos and an avatar. Start near the
-    // fold without automatically fetching another entire row.
-    observer ??= new IntersectionObserver(reveal, { rootMargin: "144px 0px" })
-    pending.set(node, setApproached)
+// Share one observer per distance across the catalogue. Images stay mounted
+// after their first visit, even when expanding a comparison moves the grid.
+function watchCards(rootMargin) {
+  const pending = new Map()
+  let observer
+  return (node, show) => {
+    observer ??= new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting && target.isConnected) pending.get(target)?.(true)
+      }
+    }, { rootMargin })
+    pending.set(node, show)
     observer.observe(node)
     return () => {
       observer.unobserve(node)
@@ -32,7 +21,28 @@ export function useNearbyImages(eager) {
         observer = undefined
       }
     }
-  }, [visible])
+  }
+}
 
-  return [card, visible]
+// A row can include nine full-size photos. Start its covers just before
+// they appear, then fetch secondary pictures as the row enters the screen.
+const approach = watchCards("48px 0px")
+const enter = watchCards("0px 0px -16px")
+
+export function useNearbyImages(eager, saveData) {
+  const card = useRef(null)
+  const [near, setNear] = useState(eager)
+  const [entered, setEntered] = useState(false)
+  const fallback = typeof IntersectionObserver === "undefined"
+  const cover = eager || near || fallback
+  const extras = !saveData && (entered || fallback)
+
+  useEffect(() => {
+    if (!cover) return approach(card.current, setNear)
+  }, [cover])
+  useEffect(() => {
+    if (!extras && !saveData) return enter(card.current, setEntered)
+  }, [extras, saveData])
+
+  return [card, cover || extras, extras]
 }

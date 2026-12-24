@@ -40,30 +40,41 @@ function findButtonByText(selector, label) {
 
 describe("Page d'accueil et comparaison", () => {
   it("observe les cartes éloignées ensemble et libère celles qui quittent la recherche", async () => {
-    const pending = new Set()
-    let instances = 0
-    let notify
+    const observers = []
     vi.stubGlobal("IntersectionObserver", class {
-      constructor(callback) { instances++; notify = callback }
-      observe(node) { pending.add(node) }
-      unobserve(node) { pending.delete(node) }
-      disconnect() { pending.clear() }
+      pending = new Set()
+      constructor(callback) {
+        this.notify = target => callback([{ target, isIntersecting: true }])
+        observers.push(this)
+      }
+      observe(node) { this.pending.add(node) }
+      unobserve(node) { this.pending.delete(node) }
+      disconnect() { this.pending.clear() }
     })
     await visit("/")
-    expect(instances).toBe(1)
-    expect(pending.size).toBe(logements.length - 1)
+    expect(observers).toHaveLength(2)
+    const extras = observers.find(item => item.pending.size === logements.length)
+    const covers = observers.find(item => item !== extras)
+    expect(covers.pending.size).toBe(logements.length - 1)
     expect(container.querySelectorAll(".card__img")).toHaveLength(1)
-    const [revealed, removed] = pending
+    const [revealed, removed] = covers.pending
     expect(revealed.querySelector("img")).toBeNull()
+    act(() => covers.notify(revealed))
+    expect(revealed.querySelectorAll("img")).toHaveLength(1)
     expect(revealed.querySelector(".host-initials")).toBeTruthy()
-    act(() => notify([{ target: revealed, isIntersecting: true }]))
-    expect(revealed.querySelector("img")).toBeTruthy()
-    expect(pending.has(revealed)).toBe(false)
+    expect(covers.pending.has(revealed)).toBe(false)
+    expect(extras.pending.has(revealed)).toBe(true)
+    act(() => extras.notify(revealed))
+    expect(revealed.querySelectorAll(".triptych__thumb img")).toHaveLength(2)
+    expect(revealed.querySelector(".host-mini img")).toBeTruthy()
+    expect(extras.pending.has(revealed)).toBe(false)
     act(() => findButtonByText(".filter-pill", "Hors Paris").click())
-    expect(pending.has(removed)).toBe(false)
-    act(() => notify([{ target: removed, isIntersecting: true }]))
+    for (const observer of observers) {
+      expect(observer.pending.has(removed)).toBe(false)
+      act(() => observer.notify(removed))
+    }
     expect(removed.querySelector("img")).toBeNull()
-    expect(instances).toBe(1)
+    expect(observers).toHaveLength(2)
   })
 
   it("attend que les cartes approchent avant de charger les photos sous un comparatif partagé", async () => {
