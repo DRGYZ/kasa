@@ -10,7 +10,7 @@ import { CatalogueRoute } from "../router/useCatalogueContext"
 import Banner from "../components/Banner"
 import HousingCard from "../components/HousingCard"
 import logements from "../data/logements.json"
-import { matchesSectorFilter } from "../utils/location"
+import { matchesSectorFilter, places } from "../utils/location"
 import { areas, catalogueResults, filterParams, FILTER_DEFS } from "../utils/catalogue"
 
 export default function Home({ photos, onPhoto, compact, setCompact }) {
@@ -118,6 +118,7 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
   }
 
   const { activeFilter, wider, topRated, selected, matching, ratedCount, countsWithout, filteredListings, invalidFilters } = catalogueResults(params)
+  const place = places.find(option => option.id === activeFilter)
   const filtered = topRated || selected.length > 0 || activeFilter !== "all"
   const exhausted = filteredListings.length > 0 && comparison.length < 3 &&
     filteredListings.every(item => comparison.includes(item))
@@ -199,15 +200,19 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
 
         <select
           className="area-select"
-          aria-label="Arrondissement ou commune"
-          value={areas.some(area => area.id === activeFilter) ? activeFilter : "all"}
+          aria-label="Arrondissement ou commune, lieu cité"
+          value={(place || areas.some(area => area.id === activeFilter)) ? activeFilter : "all"}
           onChange={event => changeFilters(event.target.value, selected)}
         >
-          <option value="all">Arr. ou commune</option>
-          {areas.map(({ id, label }) => (
-            <option key={id} value={id}>
-              {label} ({matching.filter(item => matchesSectorFilter(item, id)).length})
-            </option>
+          <option value="all">Choisir un lieu</option>
+          {[["Arrondissements et communes", areas], ["Lieux cités par les hôtes", places]].map(([group, options]) => (
+            <optgroup key={group} label={group}>
+              {options.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label} ({matching.filter(item => matchesSectorFilter(item, id)).length})
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         <button type="button" className="filter-pill rating-filter" aria-pressed={topRated}
@@ -235,6 +240,9 @@ export default function Home({ photos, onPhoto, compact, setCompact }) {
         )}
       </div>
 
+      {place && (
+        <p className="filter-hint">« {place.label} » figure dans les mots-clés des annonces. La distance au logement n’est pas précisée.</p>
+      )}
       <EquipmentFilters selected={selected} countsWithout={countsWithout} listings={filteredListings}
         onChange={options => changeFilters(activeFilter, options)}
         filtered={filtered}

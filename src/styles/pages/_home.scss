@@ -10,6 +10,16 @@
 }
 
 .area-select {
+  // Native selects otherwise reserve space for the longest group name.
+  width: 10em;
+  &:has([value^="lieu-"]:checked) {
+    width: 13em;
+    @supports (field-sizing: content) {
+      field-sizing: content;
+      width: auto;
+      min-width: min(100%, 9.5em);
+    }
+  }
   min-width: 0;
   max-width: 100%;
   border: 1px solid $border-strong;
@@ -421,7 +431,7 @@
     gap: 6px;
   }
   .filter-pills button { justify-content: space-between; }
-  // Wrap at the select’s natural width so larger text keeps its full label.
+  // Wrap only when the selected place needs the full row.
   .area-select { flex: 1 1 auto; }
   .rating-filter { min-width: 30%; justify-content: space-between; }
   .catalogue-view { width: 100%; justify-content: space-between; gap: 6px; }

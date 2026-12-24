@@ -3,11 +3,12 @@ import listings from "../data/logements.json"
 import { catalogueResults, filterParams, moreAmenities } from "./catalogue"
 import { alternatives, includeSelection } from "./alternatives"
 import { amenitiesOf, amenityOptions, matchingAmenities } from "./amenities"
-import { areaOptions, matchesSectorFilter } from "./location"
+import { areaOptions, matchesSectorFilter, places } from "./location"
 
 it("vérifie les compromis et leurs compteurs pour les cinq filtres principaux", () => {
   const searches = []
-  for (const sector of ["all", "rive-droite", "rive-gauche", "grand-paris", ...areaOptions(listings).map(area => area.id)]) {
+  const locations = [...areaOptions(listings), ...places].map(area => area.id)
+  for (const sector of ["all", "rive-droite", "rive-gauche", "grand-paris", ...locations]) {
     for (const topRated of [true, false]) {
       for (let mask = 0; mask < 2 ** amenityOptions.length; mask++) {
         const amenities = amenityOptions.filter((_, bit) => mask & (1 << bit))
@@ -62,6 +63,19 @@ it("vérifie les compromis et leurs compteurs pour les cinq filtres principaux",
       expect(actual).toContainEqual(expect.objectContaining({ sector, topRated, amenities, count }))
     }
   }
+})
+
+it("retrouve les lieux cités sans les confondre avec les adresses", () => {
+  for (const { id, label } of places) {
+    const expected = listings.filter(item => item.tags.includes(label))
+    expect(expected.length).toBeGreaterThan(0)
+    const result = catalogueResults(new URLSearchParams({ secteur: id }))
+    expect(result.invalidFilters).toBe(false)
+    expect(result.filteredListings).toEqual(expected)
+  }
+  const marais = catalogueResults(new URLSearchParams("secteur=lieu-marais"))
+  expect(marais.filteredListings.map(item => item.id)).toEqual(["7af00cd6", "2cf259e1", "5323c29b"])
+  expect(catalogueResults(new URLSearchParams("secteur=lieu-parc")).invalidFilters).toBe(true)
 })
 
 it("conserve les anciens liens tout en distinguant Paris et les autres localités", () => {

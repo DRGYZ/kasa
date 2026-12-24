@@ -1,5 +1,5 @@
 import { amenityOptions, matchingAmenities } from "./amenities"
-import { areaOptions, matchesSectorFilter } from "./location"
+import { areaOptions, matchesSectorFilter, places } from "./location"
 import logements from "../data/logements.json"
 
 export const FILTER_DEFS = [
@@ -10,7 +10,7 @@ export const FILTER_DEFS = [
 ]
 
 export const areas = areaOptions(logements)
-const scopes = [...FILTER_DEFS, ...areas]
+const scopes = [...FILTER_DEFS, ...areas, ...places]
 export const equipmentByListing = new Map(logements.map(item => [item, matchingAmenities(item)]))
 
 // Keep the five original link IDs. Derive the remaining filters from the
@@ -24,9 +24,10 @@ export const moreAmenities = [...labels].sort((a, b) => a.localeCompare(b, "fr")
 const allAmenities = [...amenityOptions, ...moreAmenities]
 
 export function surroundingSector(area) {
-  if (!areas.some(option => option.id === area)) return null
-  const local = logements.find(item => matchesSectorFilter(item, area))
-  return FILTER_DEFS.find(option => option.id !== "all" && matchesSectorFilter(local, option.id))
+  if (!areas.some(option => option.id === area) && !places.some(option => option.id === area)) return null
+  const local = logements.filter(item => matchesSectorFilter(item, area))
+  if (!local.length) return null
+  return FILTER_DEFS.find(option => option.id !== "all" && local.every(item => matchesSectorFilter(item, option.id)))
 }
 
 // When an exact area is empty, the surrounding sector may be enough.

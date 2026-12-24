@@ -420,6 +420,12 @@ async function checkGallery(page, { width, last, catalogue, comparison, address 
 
 async function checkSearchRecovery(page) {
   const area = page.getByLabel('Arrondissement ou commune')
+  await area.selectOption('lieu-marais')
+  await page.locator('.filter-hint').filter({ hasText: 'Marais' }).waitFor()
+  assert.equal(await page.locator('.dir-a-card').count(), 3)
+  await page.reload()
+  assert.equal(await area.inputValue(), 'lieu-marais')
+  await page.locator('.dir-a-card__title').filter({ hasText: 'Studio près de République' }).waitFor()
   await area.selectOption('paris-11e')
   await page.locator('.filter-meta').filter({ hasText: '3 logements affichés' }).waitFor()
   await page.reload()

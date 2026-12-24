@@ -64,6 +64,8 @@ Quand un lien contient des annonces ou des filtres inconnus, répétés ou en tr
 
 Pour cibler un lieu précis, sélectionnez un arrondissement ou une commune. Ce choix remplace le grand secteur et conserve la note, les équipements et le comparatif. Par exemple, `#/?secteur=paris-11e` retrouve les trois annonces du 11e. Le menu indique les résultats disponibles dans chaque lieu.
 
+Dans « Choisir un lieu », la rubrique « Lieux cités par les hôtes » recherche les mots-clés des annonces. Par exemple, `#/?secteur=lieu-marais` retrouve trois logements dans le 3e et le 11e. La mention d’un lieu ne garantit ni une adresse dans ce quartier ni une distance précise.
+
 « Autres équipements » propose tous les autres critères des annonces, de la baignoire à la climatisation. Le lien `#/?equipement=baignoire` conserve ce choix. Les équipements cochés sont tous requis. Les compteurs de secteur suivent les équipements et le lien conserve les critères, par exemple `#/?secteur=rive-gauche&equipement=wifi`. Les variantes « WIFI » et « Wi-fi » sont regroupées. Le retour navigateur depuis une fiche retrouve la recherche. Les liens Accueil et le logo retrouvent aussi les filtres et le comparatif après un détour par À propos dans le même onglet.
 
 « Frigo » inclut aussi les frigos américains, et « Lit » inclut les lits king size. Les filtres plus précis exigent une mention explicite du modèle. La fiche du logement ne compte chaque équipement qu’une fois.
