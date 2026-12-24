@@ -32,6 +32,8 @@ Sur le catalogue, « Annuler le retrait » ou « Annuler le remplacement » reme
 
 Depuis une fiche, « Ajouter au comparatif » retrouve vos filtres et place le focus sur le logement ajouté. Si vous avez déjà trois choix, vous pouvez consulter la sélection intacte ou choisir précisément l’annonce à remplacer. La nouvelle fiche prend sa place et conserve la photo affichée. Le bouton Précédent du navigateur permet de retrouver la fiche avec le comparatif précédent.
 
+Pour retrouver les annonces du comparatif dans les résultats, « Inclure ces logements » élargit la recherche juste assez pour les afficher. Par exemple, avec le 17ᵉ comme point de départ, une sélection dans le 17ᵉ et le 10ᵉ conserve la rive droite. Si les logements sont sur les deux rives, la recherche couvre tous les secteurs. La note et les équipements satisfaits par chaque annonce restent actifs.
+
 Si un arrondissement ou une commune ne donne aucun résultat, le catalogue propose la même rive de Paris ou les communes hors Paris quand cela suffit. Par exemple, à Écouen avec le Wi-Fi, « Hors Paris » retrouve quatre logements. La note et les équipements restent sélectionnés. Après avoir élargi ou réinitialisé la recherche, « Rétablir mes filtres » retrouve les critères précédents et conserve les logements ajoutés ou retirés entre-temps. Ce retour reste disponible jusqu’au prochain changement de filtres et ne figure pas dans le lien partagé.
 
 Les nombres indiquent le résultat de chaque changement. Sur une note ou un équipement déjà sélectionné, la flèche indique combien de logements seraient affichés si vous retiriez seulement ce critère.

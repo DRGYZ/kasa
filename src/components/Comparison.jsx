@@ -61,7 +61,8 @@ export default function Comparison({ hasChoices, listings, onRemove, onMoveFirst
       </div>
       {recovery && (
         <div className="comparison__recovery">
-          <p>Filtres à retirer pour retrouver toute la sélection · {recovery.label}</p>
+          {recovery.widerLabel && <p>Élargir à « {recovery.widerLabel} »</p>}
+          {recovery.label && <p>Filtres à retirer · {recovery.label}</p>}
           <button type="button" onClick={() => onInclude(recovery)}>
             Inclure {listings.length === 1 ? "ce logement" : "ces " + listings.length + " logements"} dans les résultats
           </button>

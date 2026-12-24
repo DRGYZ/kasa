@@ -1,7 +1,7 @@
 import { expect, it } from "vitest"
 import listings from "../data/logements.json"
 import { catalogueResults, filterParams, moreAmenities } from "./catalogue"
-import { alternatives } from "./alternatives"
+import { alternatives, includeSelection } from "./alternatives"
 import { amenitiesOf, amenityOptions, matchingAmenities } from "./amenities"
 import { areaOptions, matchesSectorFilter } from "./location"
 
@@ -119,4 +119,18 @@ it.each([
   expect(both.countsWithout.get(broad.selected[0])).toBe(1)
   expect(alternatives(exact.filteredListings, "all", broad.selected, false)).toEqual([])
   expect(amenitiesOf(exact.filteredListings[0]).has(broad.selected[0].label)).toBe(false)
+})
+
+it("élargit le secteur du comparatif seulement si chaque annonce reste dans la zone", () => {
+  const recover = (area, ...ids) => includeSelection(ids.map(id => listings.find(item => item.id === id)), area, [], false)
+  expect(recover("paris-17e", "c67ab8a7")).toBeNull()
+  expect(recover("paris-17e", "c67ab8a7", "b9123946")).toMatchObject({
+    sector: "rive-droite", widerLabel: "Paris Rive Droite", label: "", cost: 1,
+  })
+  expect(recover("paris-6e", "bc6f7112", "cb2f9222", "6ff132c6").sector).toBe("rive-gauche")
+  expect(recover("ecouen", "af6d2d48", "7cbb378e").sector).toBe("grand-paris")
+  expect(recover("paris-6e", "bc6f7112", "cb2f9222", "b9123946")).toMatchObject({
+    sector: "all", widerLabel: null, label: "secteur",
+  })
+  expect(recover("rive-gauche", "b9123946").sector).toBe("all")
 })

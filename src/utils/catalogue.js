@@ -23,12 +23,16 @@ export const moreAmenities = [...labels].sort((a, b) => a.localeCompare(b, "fr")
 }))
 const allAmenities = [...amenityOptions, ...moreAmenities]
 
+export function surroundingSector(area) {
+  if (!areas.some(option => option.id === area)) return null
+  const local = logements.find(item => matchesSectorFilter(item, area))
+  return FILTER_DEFS.find(option => option.id !== "all" && matchesSectorFilter(local, option.id))
+}
+
 // When an exact area is empty, the surrounding sector may be enough.
 // Skip it if clearing the location would give exactly the same homes.
 export function widerSector(area, matching) {
-  if (!areas.some(option => option.id === area)) return null
-  const local = logements.find(item => matchesSectorFilter(item, area))
-  const sector = FILTER_DEFS.find(option => option.id !== "all" && matchesSectorFilter(local, option.id))
+  const sector = surroundingSector(area)
   if (!sector) return null
   const count = matching.filter(item => matchesSectorFilter(item, sector.id)).length
   return count && count < matching.length ? { ...sector, count } : null
