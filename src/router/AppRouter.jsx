@@ -16,6 +16,23 @@ function RouteFocus() {
   const action = useNavigationType()
   const previous = useRef(null)
 
+  // Paper layouts hide the catalogue and can clamp the page offset to zero,
+  // even when a native print command was issued from the photo viewer.
+  useLayoutEffect(() => {
+    let top
+    function remember() { top = window.scrollY }
+    function restore() {
+      if (top !== undefined) window.scrollTo({ top, behavior: "instant" })
+      top = undefined
+    }
+    window.addEventListener("beforeprint", remember)
+    window.addEventListener("afterprint", restore)
+    return () => {
+      window.removeEventListener("beforeprint", remember)
+      window.removeEventListener("afterprint", restore)
+    }
+  }, [pathname])
+
   useLayoutEffect(() => {
     const from = previous.current
     const samePage = from?.pathname === pathname

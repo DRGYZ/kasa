@@ -22,6 +22,8 @@ Dans le volet des photos, ouvrez « Partager cette vue · Cuisine » puis « Cop
 
 Le panneau ne charge ses images qu’à l’ouverture et reste hors de l’impression. Les nombres indiquent les annonces ayant une photo de la pièce. Une vue manquante ne permet pas de conclure que la pièce n’existe pas. Les vues sont choisies par nom de fichier dans `src/utils/roomViews.js`, indépendamment de l’ordre des photos.
 
+Si vous lancez l’impression depuis la visionneuse, le document contient la fiche ou le comparatif, sans les commandes ni les messages de chargement des photos. La visionneuse reste ouverte à votre retour.
+
 Sur petit écran, appuyez sur un numéro du tableau pour retrouver le titre du logement et suivre sa colonne. Appuyez à nouveau pour retirer le repère. Ce choix reste hors du lien partagé et du document imprimé.
 
 Si les trois places sont prises, ouvrez « Remplacer un choix » sur la carte qui vous intéresse. Sélectionnez le logement à retirer ou appuyez sur Échap pour annuler. La nouvelle annonce prend le même numéro avec la photo affichée. Les filtres restent actifs et le focus revient au bouton « Comparer » de la carte.

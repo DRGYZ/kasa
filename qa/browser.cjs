@@ -268,6 +268,8 @@ async function check(page, width) {
   await enlarge.click()
   const viewer = page.getByRole('dialog')
   await viewer.waitFor()
+  await checkViewerPrint(page, '.housing__title')
+  await viewer.locator('.gallery-close').focus()
   assert.equal(await viewer.locator('img').evaluate(img => getComputedStyle(img).objectFit), 'contain')
   await page.keyboard.press('ArrowRight')
   await page.waitForURL(/photo=3/)
@@ -552,6 +554,7 @@ async function check(page, width) {
   await roomDialog.locator('.gallery-close:focus').waitFor()
   assert.match(await roomDialog.locator('strong').innerText(), /Logement 2/)
   await audit(page, 'Comparatif en grand')
+  await checkViewerPrint(page, '.comparison table')
   await page.keyboard.press('Escape')
   await rooms.locator('.room-views__expand:focus').waitFor()
   assert.equal(page.url(), beforeRoom)
@@ -665,6 +668,20 @@ async function check(page, width) {
   await page.locator('.compare-toggle').first().click()
   await page.waitForURL(/equipement=wifi&comparer=c67ab8a7/)
   await page.locator('#comparison article a[href$="photo=2"]').waitFor()
+}
+
+async function checkViewerPrint(page, content) {
+  const viewer = page.locator('.photo-viewer[open]')
+  // A forced screen medium also overrides Chromium's native PDF layout.
+  await page.emulateMedia({ media: null })
+  const position = await page.evaluate(() => scrollY)
+  await checkPaper(page, 'viewer ' + content)
+  assert.equal(await page.evaluate(() => scrollY), position)
+  await page.emulateMedia({ media: 'print' })
+  assert(await viewer.isHidden())
+  assert(await page.locator(content).isVisible())
+  await page.emulateMedia({ media: 'screen' })
+  assert(await viewer.isVisible())
 }
 
 async function checkCompact(page) {
@@ -782,6 +799,8 @@ async function checkTouch(page) {
 }
 
 async function checkDataSaver(page) {
+  // Retire the compact-view test's gallery before observing a fresh visit.
+  await page.goto('about:blank')
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'connection', { value: { saveData: true } })
   })
