@@ -11,6 +11,8 @@ npm run build
 node qa/browser.cjs
 ```
 
+Le parcours réduit les animations par défaut. Pour tester avec les animations habituelles, lancez `node qa/browser.cjs chromium --motion`. Dans les deux modes, le test change aussi la préférence en cours de navigation et vérifie la transition de la carte de logement.
+
 Pour contrôler aussi l’accessibilité de dix écrans, dont la liste compacte et le comparatif en grand, à chacune des deux largeurs, ajoutez `axe-core@4.13.0` à la commande d’installation de Playwright et lancez `node qa/browser.cjs chromium --axe`. Un échec indique la règle et les éléments concernés. Ces contrôles automatiques ne remplacent pas un essai au clavier et au lecteur d’écran.
 
 La grille affiche une, deux et trois colonnes à 320, 768 et 1366 px. Le parcours vérifie que la photo principale peut commencer à charger juste avant l’entrée de la carte dans la fenêtre. Les vues secondaires attendent que la carte apparaisse. Le test de la liste compacte contrôle les 40 liens et boutons du catalogue initial, l’absence d’images dans la liste, la hauteur du contenu, la conservation de la photo au retour et le remplacement d’un choix au clavier.

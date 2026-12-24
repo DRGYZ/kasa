@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const engine = process.argv[2] ?? 'chromium'
+const motion = process.argv.includes('--motion')
 assert(['chromium', 'firefox', 'webkit'].includes(engine), 'Unknown browser engine')
 const browserType = require('playwright-core')[engine]
 
@@ -95,7 +96,13 @@ async function check(page, width) {
     assert(await page.locator('.amenities input').first().isHidden())
     await page.locator('.equipment-toggle').click()
   }
-  assert.equal(await page.locator('.dir-a-card').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s')
+  // Exercise an element that really transitions, then restore the run's preference.
+  const transition = () => page.locator('.dir-a-card').first().evaluate(el =>
+    getComputedStyle(el).transitionDuration.split(',').some(time => parseFloat(time) > 0))
+  assert.equal(await transition(), motion)
+  await page.emulateMedia({ reducedMotion: motion ? 'reduce' : 'no-preference' })
+  assert.equal(await transition(), !motion)
+  await page.emulateMedia({ reducedMotion: motion ? 'no-preference' : 'reduce' })
   const searchShare = page.locator('.home > .share-link')
   assert(await searchShare.isHidden())
   await audit(page, 'Équipements')
@@ -1011,7 +1018,7 @@ async function run() {
         viewport: { width, height: 820 },
         hasTouch: touch,
         isMobile: touch && engine !== 'firefox',
-        reducedMotion: 'reduce',
+        reducedMotion: motion ? 'no-preference' : 'reduce',
       })
       page.setDefaultTimeout(5000)
       const errors = []
