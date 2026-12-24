@@ -755,6 +755,9 @@ async function check(page, width) {
         for (let i = 0; i < 121; i++) {
           rating.click()
           await new Promise(resolve => requestAnimationFrame(resolve))
+          if (rating.matches('[aria-pressed=true]') !== (i % 2 === 0)) {
+            throw new Error('Dropped rating toggle ' + (i + 1))
+          }
         }
         // Navigate immediately, before the queued URL catches up.
         document.querySelector('.listing-row h2 a').click()

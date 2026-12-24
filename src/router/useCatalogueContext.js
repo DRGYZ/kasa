@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import { useLocation, useSearchParams } from "react-router-dom"
 
 export const CatalogueRoute = createContext(null)
@@ -38,7 +39,9 @@ export function useCatalogueRoute() {
     function follow(event) {
       if (event.target.closest("a[href]")) flush()
     }
-    const timer = setTimeout(flush, pending.due - performance.now())
+    // Finish the timed route update before another press can create a
+    // draft against the old location and lose it on the next render.
+    const timer = setTimeout(() => flushSync(flush), pending.due - performance.now())
     document.addEventListener("click", follow, true)
     window.addEventListener("pagehide", flush)
     return () => {
