@@ -9,13 +9,6 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
   const [expanded, setExpanded] = useState(false)
   const stripRef = useRef(null)
   const total = pictures.length
-  // The thumbnail can have its own failed request for the same URL.
-  // Refresh only that image on retry, preserving the button and focus.
-  const [retries, setRetries] = useState({})
-  function retryThumbnail(src) {
-    setRetries(counts => ({ ...counts, [src]: (counts[src] ?? 0) + 1 }))
-  }
-
   const currentIndex = index >= total ? 0 : index
   const showControls = total > 1
   const caption = photoCaption(pictures[currentIndex])
@@ -49,7 +42,6 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
       key={pictures[currentIndex]}
       className="slideshow__img"
       retryable
-      onRetry={retryThumbnail}
       src={pictures[currentIndex]}
       alt={caption ?? title}
     />
@@ -112,7 +104,6 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
             >
               {!saveData && (
                 <ListingImage
-                  key={retries[pic] ?? 0}
                   src={pic}
                   alt=""
                   loading={idx < 4 ? "eager" : "lazy"}

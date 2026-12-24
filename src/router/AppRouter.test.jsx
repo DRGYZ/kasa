@@ -359,6 +359,12 @@ describe("Fiche logement", () => {
     expect(photo.alt).toContain("Photo indisponible")
     act(() => container.querySelector(".gallery-retry").click())
     expect(photo.getAttribute("src")).toBe(listing.pictures[1])
+    // A second failed request must not retry all of its previews.
+    expect(thumbnail.querySelector("img").getAttribute("src")).not.toBe(listing.pictures[1])
+    act(() => photo.dispatchEvent(new Event("error")))
+    expect(thumbnail.querySelector("img").getAttribute("src")).not.toBe(listing.pictures[1])
+    act(() => container.querySelector(".gallery-retry").click())
+    act(() => photo.dispatchEvent(new Event("load")))
     expect(thumbnail.querySelector("img").getAttribute("src")).toBe(listing.pictures[1])
     expect(container.querySelector(".stage-a__thumb:not(.is-active) img")).toBe(otherPhoto)
     expect(document.activeElement).toBe(photo)

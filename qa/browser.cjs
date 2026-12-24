@@ -599,7 +599,18 @@ async function check(page, width) {
   const roomDialog = page.getByRole('dialog')
   await roomDialog.locator('.gallery-retry').waitFor()
   assert.match(await roomDialog.locator('strong').innerText(), /Logement 1/)
-  await roomDialog.locator('.gallery-retry').press('End')
+  // A recovered full photo should also replace its failed room preview
+  // without changing the other home's placeholder or the active control.
+  const recovered = require('../src/data/logements.json')[0].pictures[0]
+  await page.route(recovered, route => route.fulfill({ path: path.join(root, 'images/banner-400.webp') }))
+  await roomDialog.locator('.gallery-retry').press('Enter')
+  await page.waitForFunction(url => {
+    const images = document.querySelectorAll('.photo-viewer[open] img, .room-views__photo img')
+    return Array.from(images).filter(img => img.src === url && img.naturalWidth === 400).length === 2
+  }, recovered)
+  assert.equal(await rooms.locator('.listing-image-caption').count(), 1)
+  await page.unroute(recovered)
+  await roomDialog.locator('img:focus').press('End')
   await roomDialog.locator('.gallery-close:focus').waitFor()
   assert.match(await roomDialog.locator('strong').innerText(), /Logement 2/)
   await audit(page, 'Comparatif en grand')
