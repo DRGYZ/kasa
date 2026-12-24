@@ -1,3 +1,4 @@
+import { saveData } from "../utils/saveData"
 import { photoCaption } from "../utils/photoCaption"
 import ListingImage from "./ListingImage"
 import { useLayoutEffect, useRef, useState } from "react"
@@ -141,7 +142,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
       </div>
 
       {showControls ? (
-        <div className="stage-a__grid" ref={stripRef} role="group" aria-label="Photos, utilisez les flèches gauche et droite">
+        <div className="stage-a__grid" data-numbered={saveData || undefined} ref={stripRef} role="group" aria-label="Photos, utilisez les flèches gauche et droite">
           {pictures.map((pic, idx) => (
             <button
               key={pic}
@@ -154,14 +155,17 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
               aria-description={photoCaption(pic)}
               aria-pressed={idx === currentIndex}
             >
-              <ListingImage
-                key={retries[pic] ?? 0}
-                src={pic}
-                alt=""
-                loading={idx < 4 ? "eager" : "lazy"}
-                decoding="async"
-              />
+              {!saveData && (
+                <ListingImage
+                  key={retries[pic] ?? 0}
+                  src={pic}
+                  alt=""
+                  loading={idx < 4 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              )}
               <span className="stage-a__thumb-num">{formatThumbNumber(idx)}</span>
+              {saveData && <span className="stage-a__description">{photoCaption(pic)}</span>}
             </button>
           ))}
         </div>

@@ -626,6 +626,40 @@ async function checkTouch(page) {
   assert(page.url().includes('equipement=wifi'))
 }
 
+async function checkDataSaver(page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } })
+  })
+  const requested = new Set()
+  page.on('request', request => {
+    const file = new URL(request.url()).pathname.split('/').pop()
+    if (/^(accommodation-|profile-picture-)/.test(file)) requested.add(file)
+  })
+  // A new document must read the preference before mounting any cards.
+  await page.goto(origin + '/kasa/?economy#/housing/c67ab8a7?photo=3')
+  await page.locator('.gallery-retry').waitFor()
+  const photos = page.locator('.stage-a__thumb')
+  assert.equal(await photos.count(), 5)
+  assert.equal(await photos.locator('img').count(), 0)
+  assert.deepEqual([...requested], ['accommodation-20-3.jpg'])
+  await photos.nth(2).press('ArrowRight')
+  await page.waitForURL(/photo=4$/)
+  await photos.nth(3).evaluate(button => {
+    if (!button.matches(':focus[aria-pressed=true]')) throw Error('Lost selection')
+  })
+  await page.locator('.gallery-retry').waitFor()
+  assert.deepEqual([...requested], ['accommodation-20-3.jpg', 'accommodation-20-4.jpg'])
+  await audit(page, 'Galerie économe')
+  await page.goto(origin + '/kasa/?economy-catalogue#/')
+  const card = page.locator('.dir-a-card').first()
+  await card.locator('.listing-image-caption').waitFor()
+  assert.equal(await page.locator('.triptych__thumb img, .host-mini img').count(), 0)
+  await card.locator('.triptych__thumb').first().click()
+  await card.locator('a.triptych__lead[href$="photo=2"]').waitFor()
+  await card.locator('.listing-image-caption').waitFor()
+  await audit(page, 'Catalogue économe')
+}
+
 async function run() {
   const browser = await browserType.launch({
     executablePath: engine === 'chromium' ? process.env.CHROMIUM_PATH : undefined,
@@ -656,6 +690,7 @@ async function run() {
         await checkTouch(page)
       } else {
         await check(page, width)
+        await checkDataSaver(page)
       }
       assert.deepEqual(errors, [])
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

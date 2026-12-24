@@ -2,6 +2,10 @@
 
 [Retour au projet](../README.md) · [Tests navigateur](../qa/README.md)
 
+## Économiser les données
+
+Quand le navigateur signale l’économie de données à l’ouverture du site, chaque carte charge uniquement sa photo principale. Les flèches numérotées affichent les autres vues à la demande. Sur les fiches, choisissez une photo par son numéro ou, sur grand écran, par sa description. Les initiales remplacent les portraits des hôtes.
+
 ## Comparer deux logements
 
 Ajoutez `#/?comparer=c67ab8a7&comparer=b9123946` à l’adresse de départ. Les deux annonces mentionnent le Wi-Fi. Seule celle du Canal Saint-Martin précise qu’un parking est disponible.

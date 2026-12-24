@@ -314,3 +314,36 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   min-height: 0;
   img { width: 100%; height: 100%; object-fit: contain; }
 }
+
+// Catalogue thumbnails use the same files as full photos. In data saver
+// mode show the photo index without initiating those downloads.
+.stage-a__grid[data-numbered] {
+  grid-template-columns: minmax(0, 1fr);
+  .stage-a__thumb {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    text-align: left;
+    color: $ink;
+    font: inherit;
+    &.is-active { color: $accent-ink; background: $accent-soft; font-weight: 700; }
+  }
+  .stage-a__thumb-num {
+    position: static;
+    display: block;
+    font-size: 14px;
+    background: transparent;
+    color: inherit;
+  }
+  .stage-a__description { font-size: 14px; overflow-wrap: anywhere; }
+  @media (min-width: 769px) {
+    grid-auto-rows: auto;
+    align-content: start;
+    .stage-a__thumb { padding: .6rem; }
+  }
+  @media (max-width: 768px) {
+    .stage-a__thumb { flex-basis: 44px; justify-content: center; }
+    .stage-a__description { display: none; }
+  }
+}

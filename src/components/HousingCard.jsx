@@ -1,3 +1,4 @@
+import { saveData } from "../utils/saveData"
 import HostAvatar from "./HostAvatar"
 import { photoCaption } from "../utils/photoCaption"
 import { housingLink } from "../utils/comparison"
@@ -68,12 +69,13 @@ export default function HousingCard({
               <button
                 key={slotIndex}
                 type="button"
-                className="triptych__thumb"
+                className="triptych__thumb" data-numbered={saveData || undefined}
                 aria-description={photoCaption(pics[picIdx])}
                 onClick={() => onPhoto(id, picIdx)}
                 aria-label={`${slotIndex === 0 ? "Photo suivante" : "Photo précédente"} · ${picIdx + 1} sur ${pics.length} · ${title}`}
               >
-                {loadImages && <ListingImage src={pics[picIdx]} alt="" loading={loading} fetchPriority="low" decoding="async" />}
+                {loadImages && !saveData && <ListingImage src={pics[picIdx]} alt="" loading={loading} fetchPriority="low" decoding="async" />}
+                {saveData && <strong aria-hidden="true">{picIdx + 1}</strong>}
                 <span aria-hidden="true">{slotIndex === 0 ? "→" : "←"}</span>
               </button>
             ))}
