@@ -1,3 +1,4 @@
+import { roomIndex, roomViews } from "../utils/roomViews"
 import { useCatalogueContext } from "../router/useCatalogueContext"
 import { usePhotoSelection } from "./usePhotoSelection"
 import { photoCaption } from "../utils/photoCaption"
@@ -48,6 +49,31 @@ export default function Housing({ photos, onPhoto }) {
     .sort((a, b) => b.shared.length - a.shared.length)
     .slice(0, 3)
   const photoLink = housingLink(id, index)
+  // Follow the same room only when the visitor came through its photo.
+  // Normal shortlist navigation keeps each listing's last viewed image.
+  const tour = state?.roomTour && roomViews.find(room => room.label === context.room)
+  const neighbors = included && selection.length > 1 && (
+    <nav className={tour ? "selection-nav room-tour" : "selection-nav"} aria-label="Autres logements du comparatif">
+      <h2>{tour ? `Comparatif · ${tour.label} · ${logement.title}` : "Dans votre comparatif"}</h2>
+      {selection.map((item, position) => {
+        if (item.id === id) return null
+        const photo = tour ? roomIndex(item, tour) : -1
+        const originId = photo >= 0 ? `room-${item.id}` : `selection-${item.id}`
+        const detailOrigin = `selection-${id}-${item.id}`
+        return (
+          <Link key={item.id} id={detailOrigin}
+            to={housingLink(item.id, photo >= 0 ? photo : photos[item.id])}
+            state={{ ...context, originId, detailOrigin, roomTour: Boolean(tour) }}>
+            <span className="comparison__number">{position + 1}</span>
+            <span>{item.title}
+              {tour && <small>{photo >= 0 ? `${tour.label} · photo ${photo + 1}` : "Voir la fiche · aucune vue de cette pièce"}</small>}
+            </span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        )
+      })}
+    </nav>
+  )
 
   return (
     <main className="housing" key={id}>
@@ -65,6 +91,7 @@ export default function Housing({ photos, onPhoto }) {
       </p>}
       <Slideshow index={index} onSelect={selectPhoto} pictures={logement.pictures} title={logement.title} />
 
+      {tour && neighbors}
       <ShareLink
         title="Partager cette vue"
         label={`Lien du logement · photo ${index + 1} sur ${logement.pictures.length}`}
@@ -151,23 +178,7 @@ export default function Housing({ photos, onPhoto }) {
           })}
         </ol>
       </section>
-      {included && selection.length > 1 && (
-        <nav className="selection-nav" aria-label="Autres logements du comparatif">
-          <h2>Dans votre comparatif</h2>
-          {selection.map((item, position) => item.id === id ? null : (
-            <Link
-              key={item.id}
-              to={housingLink(item.id, photos[item.id])}
-              id={`selection-${id}-${item.id}`}
-              state={{ ...context, originId: `selection-${item.id}`, detailOrigin: `selection-${id}-${item.id}` }}
-            >
-              <span className="comparison__number">{position + 1}</span>
-              <span>{item.title}</span>
-              <span aria-hidden="true">→</span>
-            </Link>
-          ))}
-        </nav>
-      )}
+      {!tour && neighbors}
       {suggestions.length > 0 && (
         <nav className="selection-nav nearby" aria-labelledby="nearby-title">
           <h2 id="nearby-title">{nearby.length ? `À découvrir aussi · ${locationTag}` : "Annonces avec des mots-clés en commun"}</h2>

@@ -10,7 +10,7 @@ Quand le navigateur signale l’économie de données à l’ouverture du site, 
 
 Ajoutez `#/?comparer=c67ab8a7&comparer=b9123946` à l’adresse de départ. Les deux annonces mentionnent le Wi-Fi. Seule celle du Canal Saint-Martin précise qu’un parking est disponible.
 
-Pour comparer trois cuisines, ouvrez `#/?comparer=c67ab8a7&comparer=46d188c5&comparer=bc6f7112`, puis « Comparer les photos par pièce » et « Cuisine ». Suivez une photo et revenez au comparatif avec Précédent ou « Retour aux annonces ». Le comparatif retrouve la pièce que vous consultiez.
+Pour comparer trois cuisines, ouvrez `#/?comparer=c67ab8a7&comparer=46d188c5&comparer=bc6f7112`, puis « Comparer les photos par pièce » et « Cuisine ». Suivez une photo et revenez au comparatif avec Précédent ou « Retour aux annonces ». Le comparatif retrouve la pièce que vous consultiez. Depuis une photo du comparatif, les liens sous la galerie ouvrent la même pièce dans les autres annonces. Si la vue manque, « Voir la fiche » ouvre le logement sans présumer de la présence de cette pièce.
 
 Dans le volet des photos, ouvrez « Partager cette vue · Cuisine » puis « Copier le lien ». L’adresse contient les identifiants des logements et `piece=cuisine`. Le destinataire arrive directement sur les cuisines, sans vos filtres. Pour envoyer les mêmes logements avec les photos repliées, choisissez « Partager uniquement ces logements ». Si le navigateur refuse la copie, sélectionnez le lien dans le champ et copiez-le manuellement.
 

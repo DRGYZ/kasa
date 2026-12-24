@@ -56,7 +56,7 @@ export default function RoomComparison({ listings }) {
                 <strong>{item.title}</strong>
                 {src ? (
                   <Link className="room-views__link" id={"room-" + item.id} to={housingLink(item.id, index)}
-                    state={{ ...context, originId: "room-" + item.id, room: active.room.label }}>
+                    state={{ ...context, originId: "room-" + item.id, roomTour: true, room: active.room.label }}>
                     <span className="room-views__photo">
                       <ListingImage key={src} src={src} alt={photoCaption(src)} showCaptionOnError />
                     </span>

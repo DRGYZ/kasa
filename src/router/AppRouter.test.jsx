@@ -402,6 +402,19 @@ describe("Fiche logement", () => {
     expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
   })
 
+  it("suit la cuisine entre annonces sans ajouter le comparatif au lien de la fiche", async () => {
+    await visit("/?comparer=c67ab8a7&comparer=46d188c5&comparer=bc6f7112&piece=cuisine")
+    await act(async () => container.querySelector("#room-c67ab8a7").click())
+    const links = container.querySelectorAll(".room-tour a")
+    expect(links[0].hash).toBe("#/housing/46d188c5?photo=3")
+    expect(links[1].hash).toBe("#/housing/bc6f7112?photo=4")
+    await act(async () => links[1].click())
+    expect(location.hash).toBe("#/housing/bc6f7112?photo=4")
+    expect(container.querySelector(".room-tour a").hash).toBe("#/housing/c67ab8a7?photo=3")
+    await act(async () => container.querySelector(".detail-crumb").click())
+    expect(document.activeElement.id).toBe("room-bc6f7112")
+  })
+
   it("conserve la photo d’un lien direct lors de l’ajout au comparatif", async () => {
     const listing = logements.find(item => item.pictures.length >= 3)
     const address = `/housing/${listing.id}?photo=3`
