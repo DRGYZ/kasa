@@ -9,7 +9,14 @@ import { housingLink, withSelection } from "../utils/comparison"
 import { photoCaption } from "../utils/photoCaption"
 import ListingImage from "./ListingImage"
 
-function RoomViewer({ listings, active }) {
+function roomDestination(context, room, item, index) {
+  return {
+    to: housingLink(item.id, index),
+    state: { ...context, originId: "room-" + item.id, roomTour: true, room: room.label },
+  }
+}
+
+function RoomViewer({ listings, active, context }) {
   const [index, setIndex] = useState(0)
   const [expanded, setExpanded] = useState(false)
   const controls = useGalleryControls(index, active.count, setIndex)
@@ -21,7 +28,14 @@ function RoomViewer({ listings, active }) {
     <PhotoViewer trigger="Comparer en grand" className="room-views__expand"
       title={`Comparatif · ${active.room.label}`} controls={controls} total={active.count}
       currentIndex={index} onExpanded={setExpanded}
-      caption={<><strong>Logement {position + 1} · {item.title}</strong>{photoCaption(src)}</>}>
+      caption={<>
+        <strong>
+          <Link {...roomDestination(context, active.room, item, active.indices[position])}>
+            <span>Logement {position + 1} · {item.title}<span aria-hidden="true">&nbsp;→</span></span>
+          </Link>
+        </strong>
+        {photoCaption(src)}
+      </>}>
       {expanded && <ListingImage key={src} src={src} alt={photoCaption(src)} retryable />}
     </PhotoViewer>
   )
@@ -68,7 +82,7 @@ export default function RoomComparison({ listings }) {
         <p role="status">{active.room.label} · {active.count} annonce{active.count > 1 ? "s" : ""} avec photo.
           {" "}Une pièce peut exister sans être photographiée.</p>
         {active.count > 1 && (
-          <RoomViewer key={link.toString()} listings={listings} active={active} />
+          <RoomViewer key={link.toString()} listings={listings} active={active} context={context} />
         )}
         <div className="room-views__grid">
           {listings.map((item, position) => {
@@ -79,8 +93,8 @@ export default function RoomComparison({ listings }) {
                 <span className="comparison__number">{position + 1}</span>
                 <strong>{item.title}</strong>
                 {src ? (
-                  <Link className="room-views__link" id={"room-" + item.id} to={housingLink(item.id, index)}
-                    state={{ ...context, originId: "room-" + item.id, roomTour: true, room: active.room.label }}>
+                  <Link className="room-views__link" id={"room-" + item.id}
+                    {...roomDestination(context, active.room, item, index)}>
                     <span className="room-views__photo">
                       <ListingImage key={src} src={src} alt={photoCaption(src)} showCaptionOnError />
                     </span>
