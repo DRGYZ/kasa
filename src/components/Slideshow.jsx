@@ -93,6 +93,7 @@ export default function Slideshow({ pictures = [], title = "", index, onSelect }
           {pictures.map((pic, idx) => (
             <button
               key={pic}
+              id={`photo-choice-${idx}`}
               type="button"
               className={`stage-a__thumb ${idx === currentIndex ? "is-active" : ""}`.trim()}
               tabIndex={idx === currentIndex ? 0 : -1}

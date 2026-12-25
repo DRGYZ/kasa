@@ -53,9 +53,25 @@ export default function Housing({ photos, onPhoto }) {
   // Follow the same room only when the visitor came through its photo.
   // Normal shortlist navigation keeps each listing's last viewed image.
   const tour = state?.roomTour && roomViews.find(room => room.label === context.room)
+  const tourPhoto = tour ? roomIndex(logement, tour) : -1
   const neighbors = included && selection.length > 1 && (
     <nav className={tour ? "selection-nav room-tour" : "selection-nav"} aria-label="Autres logements du comparatif">
       <h2>{tour ? `Comparatif · ${tour.label} · ${logement.title}` : "Dans votre comparatif"}</h2>
+      {tour && tourPhoto < 0 && (
+        <p className="room-tour__note">Aucune vue de cette pièce dans cette annonce. La galerie montre les autres photos du logement.</p>
+      )}
+      {tour && tourPhoto >= 0 && tourPhoto !== index && (
+        <button type="button" className="room-tour__return" onClick={() => {
+          selectPhoto(tourPhoto)
+          const thumb = document.getElementById(`photo-choice-${tourPhoto}`)
+          // The thumbnail can already be visible while the full photo
+          // is above the viewport. Bring both back together.
+          thumb.closest("section").scrollIntoView?.({ block: "center", behavior: "instant" })
+          thumb.focus()
+        }}>
+          Revoir la vue comparée · photo {tourPhoto + 1}
+        </button>
+      )}
       {selection.map((item, position) => {
         if (item.id === id) return null
         const photo = tour ? roomIndex(item, tour) : -1

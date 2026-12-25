@@ -218,6 +218,21 @@
 
   h2 { grid-column: 1 / -1; margin: 0; font-size: 15px; }
   a { margin: 0; padding: 10px 12px; }
+  &__note, &__return { grid-column: 1 / -1; margin: 0; font-size: 14px; }
+  &__note { color: $ink-muted; line-height: 1.5; }
+  &__return {
+    justify-self: start;
+    color: $accent-ink;
+    background: none;
+    border: 0;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    min-height: 44px;
+    padding: 0;
+    cursor: pointer;
+  }
 }
 
 .print-listing {
