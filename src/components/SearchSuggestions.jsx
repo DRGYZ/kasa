@@ -2,9 +2,9 @@ import logements from "../data/logements.json"
 import { alternatives } from "../utils/alternatives"
 import { widerSector } from "../utils/catalogue"
 
-// If every visible home is already selected, count only the homes that
-// could fill another slot. A selection outside the search is still taken.
-export default function SearchSuggestions({ target, sector, amenities, topRated, matching, wider, excluded, onChoose }) {
+// A suggestion must offer a new home when there is a slot to fill.
+// The comparison has its own action to include already selected homes.
+export default function SearchSuggestions({ target, sector, amenities, topRated, matching, wider, exhausted, excluded, onChoose }) {
   const adding = excluded.length > 0
   const available = item => !excluded.includes(item)
   const nearby = adding ? widerSector(sector, matching.filter(available)) : wider
@@ -15,9 +15,11 @@ export default function SearchSuggestions({ target, sector, amenities, topRated,
 
   return (
     <div className="no-matches" role="region" aria-label="Recherches proches" ref={target} tabIndex={-1}>
-      <p>{adding
-        ? "Tous les résultats sont déjà dans le comparatif. Élargissez la recherche pour ajouter un autre logement."
-        : "Aucun logement ne réunit ces critères. Essayez une recherche proche."}</p>
+      <p>{exhausted
+        ? "Tous les résultats sont déjà dans le comparatif."
+        : "Aucun logement ne réunit ces critères."} {adding
+          ? "Élargissez la recherche pour ajouter un autre logement."
+          : "Essayez une recherche proche."}</p>
       {nearby && (
         <button type="button" className="filter-pill" onClick={() => onChoose(nearby.id, amenities)}>
           Élargir à « {nearby.label} » · {count(nearby.count)}

@@ -1,3 +1,4 @@
+import { CatalogueRoute, useCatalogueRoute } from "./useCatalogueContext"
 import listings from "../data/logements.json"
 import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import { HashRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom"
@@ -16,28 +17,60 @@ function RouteFocus() {
   const action = useNavigationType()
   const previous = useRef(null)
 
+  // Paper layouts hide the catalogue and can clamp the page offset to zero,
+  // even when a native print command was issued from the photo viewer.
+  useLayoutEffect(() => {
+    let top
+    function remember() { top = window.scrollY }
+    function restore() {
+      if (top !== undefined) window.scrollTo({ top, behavior: "instant" })
+      top = undefined
+    }
+    window.addEventListener("beforeprint", remember)
+    window.addEventListener("afterprint", restore)
+    return () => {
+      window.removeEventListener("beforeprint", remember)
+      window.removeEventListener("afterprint", restore)
+    }
+  }, [pathname])
+
   useLayoutEffect(() => {
     const from = previous.current
     const samePage = from?.pathname === pathname
     // A pasted shortlist or photo is a new hash entry, even on the same
     // page. Local updates replace the current entry and keep focus.
-    const shared = !state && action === "POP" && (pathname === "/" || pathname.startsWith("/housing/"))
+    // A reload can retain thumbnail positions in history.state, even for
+    // a shared URL. Those positions shouldn't suppress the initial focus.
+    const shared = (!from || !state) && action === "POP" && (pathname === "/" || pathname.startsWith("/housing/"))
     if (samePage && !shared) return
     const main = document.querySelector("main")
     const title = main?.querySelector("h1")?.textContent
     document.title = pathname === "/" ? "Kasa · Catalogue de démonstration" : `${title || "Logement"} · Kasa`
     if (main) main.tabIndex = -1
     previous.current = { pathname, state }
-    if (!from || samePage) {
-      // A shared shortlist contains just the chosen IDs. Leave mixed links
-      // at the top so filter choices and recovery notices remain visible.
+    // A public comparison can replace a detail route in the same tab.
+    // Back to the original search still takes precedence over its deep link.
+    const newComparison = shared && pathname === "/" && from?.state?.catalogueSearch !== search
+    if (!from || samePage || newComparison) {
+      // Jump straight to a shared room or shortlist. Keep mixed links at
+      // the top so filter choices and recovery notices remain visible.
       const params = new URLSearchParams(search)
-      const title = document.getElementById("comparison-title")
-      if (shared && title && [...params.keys()].every(key => key === "comparer")
+      const destination = params.has("piece")
+        ? document.querySelector('.room-views__toggle[aria-expanded="true"]')
+        : document.getElementById("comparison-title")
+      if (shared && destination && [...params.keys()].every(key => key === "comparer" || key === "piece")
           && params.getAll("comparer").length === document.querySelectorAll("#comparison article").length) {
-        title.focus({ preventScroll: true })
-        title.scrollIntoView?.({ block: "start" })
-      } else if (samePage && main) {
+        // On reload, scroll restoration can run after React has aligned
+        // the deep link. Only override it during this initial page load.
+        if (!from && document.readyState !== "complete" && window.history.scrollRestoration === "auto") {
+          window.history.scrollRestoration = "manual"
+          window.addEventListener("pageshow", () => requestAnimationFrame(() => {
+            window.history.scrollRestoration = "auto"
+          }), { once: true })
+        }
+        destination.focus({ preventScroll: true })
+        destination.scrollIntoView?.({ block: "start" })
+      } else if (from && main) {
         // The previous control can be far below new search criteria,
         // a partial-link notice or the requested photo.
         main.focus({ preventScroll: true })
@@ -47,7 +80,9 @@ function RouteFocus() {
     }
 
     const returnId = action === "POP" ? from.state?.originId : state?.originId
-    const target = pathname === "/" && returnId && document.getElementById(returnId)
+    const detailOrigin = action === "POP" && pathname.startsWith("/housing/") && from.state?.detailOrigin
+    const focusId = pathname === "/" ? returnId : detailOrigin
+    const target = focusId && document.getElementById(focusId)
     if (target) {
       target.focus({ preventScroll: true })
       target.scrollIntoView?.({ block: "center" })
@@ -81,16 +116,27 @@ export default function AppRouter() {
 }
 
 function AppRoutes() {
-  const { state } = useLocation()
+  const catalogue = useCatalogueRoute()
+  const { location } = catalogue
+  const { state } = location
+  const action = useNavigationType()
+  // A pasted catalogue hash can replace the view without unmounting Home.
+  // Start fresh panels and undo history, but retain local photo and layout
+  // preferences. In-page filter changes use REPLACE and keep their controls.
+  const [visit, setVisit] = useState({ location, revision: 0 })
+  if (location.pathname === "/" && !state && action === "POP" && visit.location !== location) {
+    setVisit({ location, revision: visit.revision + 1 })
+  }
   // Retain explicit photo choices while cards are filtered out or unmounted.
   // Shared catalogue URLs still contain only filters and the comparison.
+  const [compact, setCompact] = useState(false)
   const [photos, setPhotos] = useState(() => restorePhotos(state?.photoPositions))
   const rememberPhoto = useCallback((id, index) => {
     setPhotos(previous => (previous[id] ?? 0) === index ? previous : { ...previous, [id]: index })
   }, [])
 
   return (
-    <>
+    <CatalogueRoute.Provider value={catalogue}>
       <RouteFocus />
       <button className="skip-link" type="button" onClick={() => document.querySelector("main")?.focus()}>
         Aller au contenu
@@ -98,7 +144,7 @@ function AppRoutes() {
       <Header />
 
       <Routes>
-        <Route path="/" element={<Home photos={photos} onPhoto={rememberPhoto} />} />
+        <Route path="/" element={<Home key={visit.revision} compact={compact} setCompact={setCompact} photos={photos} onPhoto={rememberPhoto} />} />
         <Route path="/about" element={<About />} />
         <Route path="/housing/:id" element={<Housing photos={photos} onPhoto={rememberPhoto} />} />
         <Route path="/404" element={<Error />} />
@@ -106,6 +152,6 @@ function AppRoutes() {
       </Routes>
 
       <Footer />
-    </>
+    </CatalogueRoute.Provider>
   )
 }

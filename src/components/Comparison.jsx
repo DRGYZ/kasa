@@ -1,9 +1,10 @@
+import { useCatalogueContext } from "../router/useCatalogueContext"
 import { useState } from "react"
 import RoomComparison from "./RoomComparison"
 import ShareLink from "./ShareLink"
 import { housingLink, withSelection } from "../utils/comparison"
-import { amenitiesOf } from "../utils/amenities"
-import { Link, useLocation } from "react-router-dom"
+import { amenitiesOf, amenityCategory, matchingAmenities } from "../utils/amenities"
+import { Link } from "react-router-dom"
 import { parseLocation } from "../utils/location"
 import { filterGaps, includeSelection } from "../utils/alternatives"
 
@@ -21,18 +22,25 @@ function SearchMatch({ item, sector, selected, topRated }) {
   )
 }
 
-export default function Comparison({ hasChoices, listings, onRemove, onInclude, photos, sector, selected, topRated }) {
-  const { search } = useLocation()
+export default function Comparison({ hasChoices, listings, onRemove, onMoveFirst, onRoomChange, onInclude, photos, sector, selected, topRated }) {
+  const context = useCatalogueContext()
   const [markedId, setMarkedId] = useState(null)
   const marked = listings.find(item => item.id === markedId)
   if (!listings.length) return null
   const recovery = includeSelection(listings, sector, selected, topRated)
-  const equipment = listings.map(amenitiesOf)
-  const common = [...(equipment[0] ?? [])].filter((name) =>
-    equipment.every((items) => items.has(name)),
-  )
+  // Show only labels mentioned by a host. A specific appliance can
+  // satisfy a common category without adding a duplicate equipment row.
+  const labels = [...new Set(listings.flatMap(item => [...amenitiesOf(item)]))]
+  const equipment = listings.map(matchingAmenities)
+  const common = labels.filter(name => equipment.every(items => items.has(name)))
   const priorities = new Set(selected.map(option => option.label))
-  const differences = [...new Set(equipment.flatMap((items) => [...items]))]
+  // If only a specific model is mentioned, its row also carries the
+  // broader filter. Keep the distinction when both labels are present.
+  for (const label of labels) {
+    const category = amenityCategory(label)
+    if (priorities.has(category) && !labels.includes(category)) priorities.add(label)
+  }
+  const differences = labels
     .filter((name) => !common.includes(name))
     .sort((a, b) => Number(priorities.has(b)) - Number(priorities.has(a)) || a.localeCompare(b, "fr"))
 
@@ -43,18 +51,24 @@ export default function Comparison({ hasChoices, listings, onRemove, onInclude, 
       <div className="comparison__list">
         {listings.map((item, index) => (
           <article key={item.id}>
-            <span className="comparison__number">{index + 1}</span>
+            <span className="comparison__number" aria-hidden="true">{index + 1}</span>
             <Link id={`selection-${item.id}`} to={housingLink(item.id, photos[item.id])}
-              state={{ catalogueSearch: search, originId: `selection-${item.id}` }}>{item.title}</Link>
+              aria-label={`${item.title} · Logement ${index + 1} sur ${listings.length}`}
+              state={{ ...context, originId: `selection-${item.id}` }}>{item.title}</Link>
             <p>{parseLocation(item.location).area ?? item.location} · {item.rating}/5</p>
             <SearchMatch item={item} sector={sector} selected={selected} topRated={topRated} />
+            {index > 0 && (
+              <button type="button" className="comparison__first" onClick={() => onMoveFirst(item)}
+                aria-label={`Placer en tête · ${item.title}`}>Placer en tête ↑</button>
+            )}
             <button type="button" aria-label={`Retirer ${item.title}`} onClick={() => onRemove(item)}>Retirer</button>
           </article>
         ))}
       </div>
       {recovery && (
         <div className="comparison__recovery">
-          <p>Filtres à retirer pour retrouver toute la sélection · {recovery.label}</p>
+          {recovery.widerLabel && <p>Élargir à « {recovery.widerLabel} »</p>}
+          {recovery.label && <p>Filtres à retirer · {recovery.label}</p>}
           <button type="button" onClick={() => onInclude(recovery)}>
             Inclure {listings.length === 1 ? "ce logement" : "ces " + listings.length + " logements"} dans les résultats
           </button>
@@ -62,7 +76,7 @@ export default function Comparison({ hasChoices, listings, onRemove, onInclude, 
       )}
       {listings.length > 1 && (
         <>
-          <RoomComparison listings={listings} />
+          <RoomComparison listings={listings} onRoomChange={onRoomChange} />
           <p><strong>En commun</strong> · {common.join(", ") || "Aucun équipement commun indiqué"}</p>
           <p className="comparison__short">✓ = indiqué · — = non indiqué</p>
           <div className="comparison__scroll" role="region" aria-label="Différences entre logements" tabIndex={0}>

@@ -37,7 +37,18 @@ function areaId(area) {
   return area.toLowerCase().normalize("NFD").replace(/\p{Mark}/gu, "").replaceAll(" ", "-")
 }
 
+// These tags name places, but do not establish an address or distance.
+// Keep them separate from administrative areas and generic tags like "Parc".
+export const places = [
+  "Batignolles", "Buttes-Chaumont", "Canal Saint-Martin", "Goncourt", "Laumière",
+  "Marais", "Montmartre", "Montparnasse", "Musée d’Écouen", "Parmentier",
+  "Père-Lachaise", "République", "Tour Eiffel",
+].map(label => ({ id: "lieu-" + areaId(label).replaceAll("’", "-"), label }))
+
+const placeLabels = new Map(places.map(({ id, label }) => [id, label]))
+
 export function matchesSectorFilter(item, filterId) {
+  if (placeLabels.has(filterId)) return item.tags.includes(placeLabels.get(filterId))
   const { area } = parseLocation(item.location)
   if (filterId === "rive-droite") return RIVE_DROITE.has(area)
   if (filterId === "rive-gauche") return RIVE_GAUCHE.has(area)

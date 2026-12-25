@@ -1,9 +1,12 @@
+import { useCatalogueContext } from "../router/useCatalogueContext"
+import { saveData } from "../utils/saveData"
 import HostAvatar from "./HostAvatar"
-import { photoCaption } from "../utils/photoCaption"
+import { photoCaption, photoLabel } from "../utils/photoCaption"
 import { housingLink } from "../utils/comparison"
 import ListingImage from "./ListingImage"
+import { useGalleryControls } from "./useGalleryControls"
 import { useNearbyImages } from "./useNearbyImages"
-import { Link, useLocation } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { parseLocation } from "../utils/location"
 
 export default function HousingCard({
@@ -12,6 +15,8 @@ export default function HousingCard({
   cover,
   compared,
   comparisonCount,
+  compact,
+  children,
   onViewComparison,
   onCompare,
   pictures = [],
@@ -23,13 +28,14 @@ export default function HousingCard({
   host = null,
   loading = "lazy",
 }) {
-  const { search } = useLocation()
-  const [card, loadImages] = useNearbyImages(loading === "eager")
+  const context = useCatalogueContext()
+  const [card, loadCover, loadExtras] = useNearbyImages(loading === "eager", saveData, compact)
 
   const pics = pictures && pictures.length > 0 ? pictures : [cover]
   const safeIdx = activePhotoIndex >= pics.length ? 0 : activePhotoIndex
+  const { touch, navigate } = useGalleryControls(safeIdx, pics.length, index => onPhoto(id, index))
   const details = housingLink(id, safeIdx)
-  const returnState = { catalogueSearch: search, originId: `listing-${id}` }
+  const returnState = { ...context, originId: `listing-${id}` }
   // The same two buttons let keyboard and touch users reach the whole gallery.
   const secondaryIndices = pics.length > 2
     ? [(safeIdx + 1) % pics.length, (safeIdx + pics.length - 1) % pics.length]
@@ -39,16 +45,59 @@ export default function HousingCard({
   const areaLabel = area || label
   const full = comparisonCount === 3 && !compared
 
+  const heading = (
+    <h2 className="card__title dir-a-card__title">
+      <Link id={returnState.originId} to={details} state={returnState}>{title}</Link>
+    </h2>
+  )
+  const stars = (
+    <span className="rating-inline" aria-label={`Note ${rating} sur 5`}>
+      <span className="rating-inline__star" aria-hidden="true">★</span>
+      <span>{rating}/5</span>
+    </span>
+  )
+  const controls = (
+    <>
+      {!full && <button type="button" className="compare-toggle" id={`compare-${id}`}
+        aria-label={`Comparer ${title}`}
+        aria-pressed={compared}
+        onClick={onCompare}>
+        {compared ? "✓ Comparer" : "+ Comparer"}
+      </button>}
+      {(compared || (full && !compact)) && (
+        <button type="button" className="view-comparison" aria-controls="comparison"
+          onClick={onViewComparison}>
+          Voir le comparatif ({comparisonCount}/3)
+        </button>
+      )}
+    </>
+  )
+
+  if (compact) return (
+    <article className="listing-row">
+      {heading}
+      <span className="arr-chip">{areaLabel}</span>
+      {stars}
+      <div className="listing-row__actions">
+        {controls}
+        {children}
+      </div>
+    </article>
+  )
+
   return (
     <article className="card dir-a-card" ref={card}>
-      <div className={`triptych ${isSingle ? "triptych--single" : ""}`.trim()}>
+      <div className={`triptych ${isSingle || saveData ? "triptych--single" : ""}`.trim()}>
         <Link
           to={details} state={returnState}
           className="triptych__lead"
+          {...(!isSingle && touch)}
+          onKeyDown={isSingle ? undefined : navigate}
+          aria-keyshortcuts={isSingle ? undefined : "ArrowLeft ArrowRight Home End"}
           aria-description={photoCaption(pics[safeIdx])}
           aria-label={`Ouvrir ${title} · photo ${safeIdx + 1} sur ${pics.length}`}
         >
-          {loadImages && <ListingImage
+          {loadCover && <ListingImage
             className="card__img"
             showCaptionOnError
             src={pics[safeIdx]}
@@ -61,7 +110,20 @@ export default function HousingCard({
           </span>
         </Link>
 
-        {!isSingle ? (
+        {!isSingle && saveData && (
+          <details className="card-views">
+            <summary aria-description={title}>Choisir la vue · {photoLabel(pics[safeIdx]) ?? safeIdx + 1}</summary>
+            <div role="group" aria-label={title}>
+              {pics.map((pic, index) => (
+                <button key={pic} type="button" aria-pressed={index === safeIdx}
+                  aria-description={photoCaption(pic)} onClick={() => onPhoto(id, index)}>
+                  <b>{index + 1}</b> {photoLabel(pic) ?? "Photo"}
+                </button>
+              ))}
+            </div>
+          </details>
+        )}
+        {!isSingle && !saveData ? (
           <div className="triptych__side" data-count={secondaryIndices.length}>
             {/* Keep the button slots mounted when their photos change. */}
             {secondaryIndices.map((picIdx, slotIndex) => (
@@ -73,7 +135,7 @@ export default function HousingCard({
                 onClick={() => onPhoto(id, picIdx)}
                 aria-label={`${slotIndex === 0 ? "Photo suivante" : "Photo précédente"} · ${picIdx + 1} sur ${pics.length} · ${title}`}
               >
-                {loadImages && <ListingImage src={pics[picIdx]} alt="" loading={loading} fetchPriority="low" decoding="async" />}
+                {loadExtras && <ListingImage src={pics[picIdx]} alt="" loading={loading} fetchPriority="low" decoding="async" />}
                 <span aria-hidden="true">{slotIndex === 0 ? "→" : "←"}</span>
               </button>
             ))}
@@ -84,27 +146,13 @@ export default function HousingCard({
       <div className="dir-a-card__body">
         <div className="dir-a-card__meta">
           {areaLabel ? <span className="arr-chip">{areaLabel}</span> : <span />}
-          {!full && <button type="button" className="compare-toggle" id={`compare-${id}`}
-            aria-label={`Comparer ${title}`}
-            aria-pressed={compared}
-            onClick={onCompare}>
-            {compared ? "✓ Comparer" : "+ Comparer"}
-          </button>}
-          {(compared || full) && (
-            <button type="button" className="view-comparison" aria-controls="comparison"
-              onClick={onViewComparison}>
-              Voir le comparatif ({comparisonCount}/3)
-            </button>
-          )}
-          <span className="rating-inline" aria-label={`Note ${rating} sur 5`}>
-            <span className="rating-inline__star" aria-hidden="true">★</span>
-            <span>{rating}/5</span>
-          </span>
+          {controls}
+          {stars}
         </div>
 
-        <h2 className="card__title dir-a-card__title">
-          <Link id={returnState.originId} to={details} state={returnState}>{title}</Link>
-        </h2>
+        {heading}
+
+        {children}
 
         {tags.length > 0 ? (
           <ul className="card-tags">
@@ -119,7 +167,7 @@ export default function HousingCard({
         <div className="dir-a-card__footer">
           <div className="host-mini">
             {host?.name && (
-              <HostAvatar className="host-mini__avatar" name={host.name} picture={loadImages ? host.picture : null} />
+              <HostAvatar className="host-mini__avatar" name={host.name} picture={loadExtras ? host.picture : null} />
             )}
             <span className="host-mini__name">Hôte : {host?.name || ""}</span>
           </div>

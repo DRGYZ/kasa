@@ -4,7 +4,7 @@ Catalogue de locations réalisé pour le parcours Développeur d’application J
 
 [Voir la démo](https://drgyz.github.io/kasa/) · [Guide détaillé](docs/guide.md) · [Tests navigateur](qa/README.md)
 
-![Filtres de recherche et galeries de deux logements parisiens](docs/screenshots/accueil.jpg)
+![Filtres et galeries de trois logements parisiens côte à côte](docs/screenshots/accueil.jpg)
 
 ## Démarrer
 
@@ -25,7 +25,7 @@ Ajoutez `#/?comparer=c67ab8a7&comparer=b9123946` à l’adresse de départ. Les 
 
 Choisissez une autre photo sur la carte, puis ouvrez la fiche. La galerie reprend sur cette vue. Vous pouvez partager la photo seule ou les logements retenus, sans les autres filtres.
 
-Ouvrez « Comparer les photos par pièce » pour voir les cuisines, les couchages, les séjours ou les sanitaires. Chaque photo mène à sa place dans la galerie de l’annonce.
+Ouvrez « Comparer les photos par pièce » pour voir les cuisines, les coins repas, les couchages, les séjours ou les sanitaires. Chaque photo mène à sa place dans la galerie de l’annonce. « Partager cette vue » ouvre directement les photos de la pièce choisie, sans transmettre vos filtres. Le lien du comparatif général garde les photos repliées. Ouvrez une pièce avant d’imprimer pour ajouter sa photo sous chaque logement. Repliez les photos pour imprimer uniquement les caractéristiques.
 
 ![Trois cuisines dans le comparatif](docs/screenshots/pieces.jpg)
 

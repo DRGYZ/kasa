@@ -16,11 +16,13 @@ export default function EquipmentFilters({ selected, countsWithout, listings, on
             ? [...selected, option]
             : selected.filter(item => item !== option))}
         />
-        {option.label}
-        {checked && <span className="visually-hidden">Résultats sans cet équipement</span>}
-        <span className="filter-pill__count">
-          {checked && <span aria-hidden="true">→ </span>}
-          {countsWithout.get(option) ?? listings.filter(item => equipmentByListing.get(item).has(option.label)).length}
+        <span className="amenity-label">
+          {option.label}
+          {checked && <span className="visually-hidden">Résultats sans cet équipement</span>}
+          <span className="filter-pill__count">
+            {checked && <span aria-hidden="true">→ </span>}
+            {countsWithout.get(option) ?? listings.filter(item => equipmentByListing.get(item).has(option.label)).length}
+          </span>
         </span>
       </label>
     )

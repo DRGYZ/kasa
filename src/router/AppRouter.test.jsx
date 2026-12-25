@@ -40,30 +40,41 @@ function findButtonByText(selector, label) {
 
 describe("Page d'accueil et comparaison", () => {
   it("observe les cartes éloignées ensemble et libère celles qui quittent la recherche", async () => {
-    const pending = new Set()
-    let instances = 0
-    let notify
+    const observers = []
     vi.stubGlobal("IntersectionObserver", class {
-      constructor(callback) { instances++; notify = callback }
-      observe(node) { pending.add(node) }
-      unobserve(node) { pending.delete(node) }
-      disconnect() { pending.clear() }
+      pending = new Set()
+      constructor(callback) {
+        this.notify = target => callback([{ target, isIntersecting: true }])
+        observers.push(this)
+      }
+      observe(node) { this.pending.add(node) }
+      unobserve(node) { this.pending.delete(node) }
+      disconnect() { this.pending.clear() }
     })
     await visit("/")
-    expect(instances).toBe(1)
-    expect(pending.size).toBe(logements.length - 1)
+    expect(observers).toHaveLength(2)
+    const extras = observers.find(item => item.pending.size === logements.length)
+    const covers = observers.find(item => item !== extras)
+    expect(covers.pending.size).toBe(logements.length - 1)
     expect(container.querySelectorAll(".card__img")).toHaveLength(1)
-    const [revealed, removed] = pending
+    const [revealed, removed] = covers.pending
     expect(revealed.querySelector("img")).toBeNull()
+    act(() => covers.notify(revealed))
+    expect(revealed.querySelectorAll("img")).toHaveLength(1)
     expect(revealed.querySelector(".host-initials")).toBeTruthy()
-    act(() => notify([{ target: revealed, isIntersecting: true }]))
-    expect(revealed.querySelector("img")).toBeTruthy()
-    expect(pending.has(revealed)).toBe(false)
+    expect(covers.pending.has(revealed)).toBe(false)
+    expect(extras.pending.has(revealed)).toBe(true)
+    act(() => extras.notify(revealed))
+    expect(revealed.querySelectorAll(".triptych__thumb img")).toHaveLength(2)
+    expect(revealed.querySelector(".host-mini img")).toBeTruthy()
+    expect(extras.pending.has(revealed)).toBe(false)
     act(() => findButtonByText(".filter-pill", "Hors Paris").click())
-    expect(pending.has(removed)).toBe(false)
-    act(() => notify([{ target: removed, isIntersecting: true }]))
+    for (const observer of observers) {
+      expect(observer.pending.has(removed)).toBe(false)
+      act(() => observer.notify(removed))
+    }
     expect(removed.querySelector("img")).toBeNull()
-    expect(instances).toBe(1)
+    expect(observers).toHaveLength(2)
   })
 
   it("attend que les cartes approchent avant de charger les photos sous un comparatif partagé", async () => {
@@ -192,10 +203,12 @@ describe("Page d'accueil et comparaison", () => {
   it("réintègre le comparatif en gardant les critères communs et les deux choix", async () => {
     await visit("/?secteur=paris-17e&note=5&equipement=wifi&equipement=parking&comparer=c67ab8a7&comparer=b9123946")
     const recovery = container.querySelector(".comparison__recovery")
-    expect(recovery.textContent).toContain("Parking, secteur, note 5/5")
+    expect(recovery.textContent).toContain("Paris Rive Droite")
+    expect(recovery.textContent).toContain("Parking, note 5/5")
     act(() => recovery.querySelector("button").click())
     expect(location.hash).toContain("equipement=wifi")
-    expect(location.hash).not.toMatch(/parking|secteur|note=/)
+    expect(location.hash).toContain("secteur=rive-droite")
+    expect(location.hash).not.toMatch(/parking|note=/)
     expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
     expect(container.querySelector(".comparison__recovery")).toBeNull()
     expect(container.querySelector("#listing-c67ab8a7")).toBeTruthy()
@@ -225,9 +238,21 @@ describe("Page d'accueil et comparaison", () => {
     expect(container.querySelector(".no-matches")).toBeNull()
   })
 
+  it("évite de proposer uniquement un logement déjà retenu quand la recherche est vide", async () => {
+    await visit("/?secteur=paris-14e&note=5&comparer=cb2f9222")
+    expect(container.querySelector(".no-matches").textContent).toContain("Aucun logement")
+    expect(findButtonByText(".no-matches button", "Retirer note")).toBeUndefined()
+    expect(findButtonByText(".comparison__recovery button", "Inclure ce logement")).toBeTruthy()
+    act(() => findButtonByText(".no-matches button", "Paris Rive Gauche » · +1 autre logement").click())
+    expect(container.querySelectorAll('.dir-a-card .compare-toggle[aria-pressed="false"]')).toHaveLength(1)
+    expect(container.querySelector(".no-matches")).toBeNull()
+    expect(location.hash).toContain("note=5")
+    expect(location.hash).toContain("comparer=cb2f9222")
+  })
+
   it("élargit Écouen aux communes hors Paris sans perdre le Wi-Fi ni le comparatif", async () => {
     await visit("/?secteur=ecouen&equipement=wifi&comparer=c67ab8a7")
-    const wider = findButtonByText(".no-matches button", "Élargir à « Hors Paris » · 4 logements")
+    const wider = findButtonByText(".no-matches button", "Élargir à « Hors Paris » · +4 autres logements")
     act(() => wider.click())
     expect(container.querySelectorAll(".dir-a-card")).toHaveLength(4)
     expect(location.hash).toContain("secteur=grand-paris")
@@ -348,6 +373,12 @@ describe("Fiche logement", () => {
     expect(photo.alt).toContain("Photo indisponible")
     act(() => container.querySelector(".gallery-retry").click())
     expect(photo.getAttribute("src")).toBe(listing.pictures[1])
+    // A second failed request must not retry all of its previews.
+    expect(thumbnail.querySelector("img").getAttribute("src")).not.toBe(listing.pictures[1])
+    act(() => photo.dispatchEvent(new Event("error")))
+    expect(thumbnail.querySelector("img").getAttribute("src")).not.toBe(listing.pictures[1])
+    act(() => container.querySelector(".gallery-retry").click())
+    act(() => photo.dispatchEvent(new Event("load")))
     expect(thumbnail.querySelector("img").getAttribute("src")).toBe(listing.pictures[1])
     expect(container.querySelector(".stage-a__thumb:not(.is-active) img")).toBe(otherPhoto)
     expect(document.activeElement).toBe(photo)
@@ -365,10 +396,27 @@ describe("Fiche logement", () => {
     }
   })
 
+  it("échange une annonce depuis la grille et garde les filtres et le focus", async () => {
+    const [a, b, c] = logements
+    const query = [a, b, c].map(item => "comparer=" + item.id).join("&")
+    await visit("/?secteur=rive-droite&" + query)
+    const panel = container.querySelector(".dir-a-card .swap-choice")
+    const card = panel.closest("article")
+    const title = card.querySelector("h2").textContent
+    await act(async () => panel.querySelector("summary").click())
+    await act(async () => panel.querySelectorAll("button")[1].click())
+    const links = [...container.querySelectorAll(".comparison article a")]
+    expect(links.map(link => link.textContent)).toEqual([a.title, title, c.title])
+    expect(document.activeElement).toBe(card.querySelector(".compare-toggle"))
+    expect(location.hash).toContain("secteur=rive-droite")
+  })
+
   it("remplace uniquement le choix désigné et conserve la photo et le filtre", async () => {
     const [a, b, c] = logements
     const query = [a, b, c].map(item => "comparer=" + item.id).join("&")
     await visit("/?secteur=rive-droite&" + query)
+    await act(async () => container.querySelector(".room-views__toggle").click())
+    const room = container.querySelector(".room-views__choices [aria-pressed=true]").textContent
     const card = [...container.querySelectorAll(".dir-a-card")].find(el => !el.querySelector(".compare-toggle"))
     const title = card.querySelector("h2").textContent
     await act(async () => card.querySelector(".card-cta").click())
@@ -380,6 +428,7 @@ describe("Fiche logement", () => {
     const links = [...container.querySelectorAll(".comparison article a")]
     expect(links.map(link => link.textContent)).toEqual([a.title, title, c.title])
     expect(links[1].hash).toContain("?photo=2")
+    expect(container.querySelector(".room-views__choices [aria-pressed=true]").textContent.split(" ")[0]).toBe(room.split(" ")[0])
     expect(document.activeElement).toBe(links[1])
     expect(location.hash).toContain("secteur=rive-droite")
   })
@@ -400,6 +449,122 @@ describe("Fiche logement", () => {
     expect(container.querySelector(".card__img").getAttribute("src")).toBe(listing.pictures[2])
     expect(container.querySelector(".comparison article a").hash).toContain("?photo=3")
     expect(container.querySelectorAll(".comparison article")).toHaveLength(1)
+  })
+
+  it.each([
+    ["frigo", "0979876d", "Frigo américain"],
+    ["lit", "bc6f7112", "Lit king size"],
+  ])("repère le filtre %s même si seul le modèle précis est annoncé", async (filter, id, label) => {
+    await visit(`/?equipement=${filter}&comparer=${id}&comparer=b9123946`)
+    const row = container.querySelector(".comparison tbody tr")
+    expect(row.querySelector("th").textContent).toBe(label + "Votre filtre")
+    expect([...row.querySelectorAll("td")].map(cell => cell.getAttribute("aria-label"))).toEqual(["Oui", "Non indiqué"])
+    expect(container.querySelectorAll(".comparison__priority")).toHaveLength(1)
+  })
+
+  it("rapproche les frigos annoncés sans masquer la précision du modèle", async () => {
+    await visit("/?equipement=frigo&comparer=0979876d&comparer=c67ab8a7")
+    const matches = [...container.querySelectorAll(".comparison__match")]
+    expect(matches.map(el => el.textContent)).toEqual(["Correspond à vos filtres", "Correspond à vos filtres"])
+    expect(container.querySelector(".comparison > p").textContent).toContain("Frigo")
+    const rows = [...container.querySelectorAll(".comparison tbody th")].map(el => el.textContent)
+    expect(rows.filter(name => name.startsWith("Frigo"))).toEqual(["Frigo américain"])
+  })
+
+  it("ouvre les critères du nouveau lien sans réutiliser l’annulation du catalogue précédent", async () => {
+    await visit("/?comparer=c67ab8a7&comparer=b9123946")
+    await act(async () => container.querySelector(".compact-toggle").click())
+    await act(async () => container.querySelector(".comparison article button").click())
+    expect(container.querySelector(".selection-undo")).toBeTruthy()
+    await act(async () => {
+      history.pushState(null, "", "/#/?comparer=b9123946&equipement=lift")
+      window.dispatchEvent(new PopStateEvent("popstate"))
+    })
+    expect(container.querySelector(".equipment-toggle").getAttribute("aria-expanded")).toBe("true")
+    expect(container.querySelector(".selection-undo")).toBeNull()
+    expect(container.querySelector(".compact-toggle").getAttribute("aria-pressed")).toBe("true")
+    await act(async () => container.querySelector(".equipment-toggle").click())
+    await act(async () => container.querySelector(".rating-filter").click())
+    expect(container.querySelector(".equipment-toggle").getAttribute("aria-expanded")).toBe("false")
+  })
+
+  it("partage les filtres valides seuls sans la pièce ni les choix privés", async () => {
+    await visit("/?secteur=rive-gauche&note=5&equipement=wifi&equipement=wifi&equipement=inconnu&comparer=c67ab8a7&comparer=b9123946&piece=cuisine&source=extra")
+    const field = () => container.querySelector(".home > .share-link input")
+    expect(new URL(field().value).hash).toBe("#/?note=5&secteur=rive-gauche&equipement=wifi")
+    await act(async () => container.querySelector(".rating-filter").click())
+    expect(new URL(field().value).hash).toBe("#/?secteur=rive-gauche&equipement=wifi")
+    expect(location.hash).toContain("piece=cuisine")
+    expect(container.querySelectorAll(".comparison article")).toHaveLength(2)
+  })
+
+  it("rétablit le dernier logement retiré sans revenir aux anciens filtres", async () => {
+    await visit("/?comparer=c67ab8a7")
+    await act(async () => container.querySelector(".comparison article button").click())
+    expect(container.querySelector(".comparison")).toBeNull()
+    await act(async () => container.querySelector(".rating-filter").click())
+    await act(async () => container.querySelector(".selection-undo button").click())
+    expect(location.hash).toContain("note=5")
+    expect(location.hash).toContain("comparer=c67ab8a7")
+    expect(document.activeElement.id).toBe("selection-c67ab8a7")
+    expect(container.querySelector(".selection-undo")).toBeNull()
+  })
+
+  it("respecte la fermeture des photos après le retrait du seul logement avec cuisine", async () => {
+    await visit("/?comparer=c67ab8a7&comparer=b9123946&comparer=f72a452f&piece=cuisine")
+    const toggle = () => container.querySelector(".room-views__toggle")
+    expect(toggle().getAttribute("aria-expanded")).toBe("true")
+    await act(async () => container.querySelector(".comparison article button").click())
+    expect(location.hash).not.toContain("piece=")
+    expect(toggle().getAttribute("aria-expanded")).toBe("false")
+    await act(async () => toggle().click())
+    await act(async () => toggle().click())
+    await act(async () => container.querySelector(".rating-filter").click())
+    await act(async () => container.querySelector(".selection-undo button").click())
+    expect(location.hash).toContain("comparer=c67ab8a7")
+    expect(location.hash).not.toContain("piece=")
+    expect(toggle().getAttribute("aria-expanded")).toBe("false")
+  })
+
+  it("ne rétablit pas un ancien retrait après un nouvel ajout", async () => {
+    await visit("/?comparer=c67ab8a7&comparer=b9123946")
+    await act(async () => container.querySelector(".comparison article button").click())
+    expect(container.querySelector(".selection-undo")).toBeTruthy()
+    await act(async () => container.querySelector("#compare-bc6f7112").click())
+    expect(container.querySelector(".selection-undo")).toBeNull()
+    expect(location.hash).not.toContain("c67ab8a7")
+  })
+
+  it("place le logement en tête dans le tableau et les photos sans perdre les critères", async () => {
+    await visit("/?secteur=paris-11e&comparer=c67ab8a7&comparer=46d188c5&comparer=bc6f7112&piece=cuisine")
+    await act(async () => container.querySelectorAll(".comparison__first")[1].click())
+    const params = new URLSearchParams(location.hash.split("?")[1])
+    const order = ["bc6f7112", "c67ab8a7", "46d188c5"]
+    expect(params.getAll("comparer")).toEqual(order)
+    expect(params.get("secteur")).toBe("paris-11e")
+    expect(params.get("piece")).toBe("cuisine")
+    expect(document.activeElement.id).toBe("selection-bc6f7112")
+    expect(document.activeElement.getAttribute("aria-label")).toMatch(/Logement 1 sur 3$/)
+    expect([...container.querySelectorAll(".room-views__grid a")].map(link => link.id)).toEqual(order.map(id => "room-" + id))
+    const columns = [...container.querySelectorAll(".comparison thead th[aria-label]")]
+    expect(columns.map(th => th.getAttribute("aria-label"))).toEqual(order.map(id => logements.find(item => item.id === id).title))
+  })
+
+  it("suit la cuisine entre annonces sans ajouter le comparatif au lien de la fiche", async () => {
+    await visit("/?comparer=c67ab8a7&comparer=46d188c5&comparer=bc6f7112&piece=cuisine")
+    await act(async () => container.querySelector("#room-c67ab8a7").click())
+    const links = container.querySelectorAll(".room-tour a")
+    expect(links[0].hash).toBe("#/housing/46d188c5?photo=3")
+    expect(links[1].hash).toBe("#/housing/bc6f7112?photo=4")
+    await act(async () => links[1].click())
+    expect(location.hash).toBe("#/housing/bc6f7112?photo=4")
+    await act(async () => container.querySelector(".stage-a__thumb").click())
+    await act(async () => container.querySelector(".room-tour__return").click())
+    expect(location.hash).toBe("#/housing/bc6f7112?photo=4")
+    expect(document.activeElement.getAttribute("aria-pressed")).toBe("true")
+    expect(container.querySelector(".room-tour a").hash).toBe("#/housing/c67ab8a7?photo=3")
+    await act(async () => container.querySelector(".detail-crumb").click())
+    expect(document.activeElement.id).toBe("room-bc6f7112")
   })
 
   it("conserve la photo d’un lien direct lors de l’ajout au comparatif", async () => {
@@ -429,15 +594,19 @@ describe("Fiche logement", () => {
     vi.useFakeTimers()
     try {
       const next = galleryButton("Image suivante")
-      for (let i = 0; i < 3; i++) act(() => next.click())
-      expect(location.hash).toBe("#" + path + "?photo=2")
+      const count = listing.pictures.length
+      const changes = count * 5 + 3
+      for (let i = 0; i < changes; i++) act(() => next.click())
       expect(container.querySelector(".slideshow__img").getAttribute("src")).toBe(listing.pictures[3])
       expect(container.querySelector(".share-link input").value).toContain("?photo=4")
-      act(() => vi.advanceTimersByTime(170))
+      act(() => vi.advanceTimersByTime(500))
       expect(location.hash).toBe("#" + path + "?photo=4")
       act(() => next.click())
+      act(() => window.dispatchEvent(new Event("pagehide")))
+      expect(location.hash).toBe("#" + path + (count === 4 ? "" : "?photo=5"))
+      act(() => next.click())
       act(() => container.querySelector(".detail-crumb").click())
-      act(() => vi.advanceTimersByTime(170))
+      act(() => vi.advanceTimersByTime(5000))
       expect(location.hash).toBe("#/")
     } finally {
       vi.useRealTimers()
