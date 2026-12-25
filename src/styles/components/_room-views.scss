@@ -87,4 +87,35 @@
   }
 }
 
-@media print { .room-views { display: none; } }
+@media print {
+  .room-views {
+    display: none;
+    &:has(.room-views__grid) {
+      display: block;
+      margin: 0 0 6pt;
+      border: none;
+      break-inside: avoid;
+    }
+    &__choices, &__action, &__grid strong, &__grid .comparison__number { display: none; }
+    &__grid {
+      // Keep the images in the same columns as the numbered homes above.
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+      > div { display: block; align-self: center; }
+      a, p { display: block; margin: 0; color: black; text-align: center; }
+      img { height: 36mm; aspect-ratio: auto; background: none; border-radius: 0; }
+    }
+    &__photo {
+      margin: 0;
+      &:has(.listing-image-caption) img { display: none; }
+      .listing-image-caption {
+        display: block;
+        padding: 2pt;
+        color: black;
+        font-size: 9pt;
+        &::before { display: block; }
+      }
+    }
+  }
+}

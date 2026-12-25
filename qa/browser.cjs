@@ -727,7 +727,11 @@ async function checkRoomTour(page, address) {
   assert(await rooms.evaluate(el => el.scrollWidth <= el.clientWidth))
   await audit(page, 'Pièces')
   await page.emulateMedia({ media: 'print' })
-  assert(await rooms.isHidden())
+  assert(await rooms.isVisible())
+  assert(await caption.isVisible())
+  assert(await rooms.locator('img').isHidden())
+  assert.match(await rooms.innerText(), /Aucune vue/)
+  assert(await rooms.locator('button:visible').count() === 0)
   await page.emulateMedia({ media: 'screen' })
   // A deliberate room choice supersedes an earlier card preview.
   await page.locator('.dir-a-card').first().locator('.triptych__thumb').first().click()
@@ -919,6 +923,11 @@ async function checkViewerPrint(page, content) {
   await page.emulateMedia({ media: 'print' })
   assert(await viewer.isHidden())
   assert(await page.locator(content).isVisible())
+  if (content === '.comparison table') {
+    assert(await page.locator('.room-views__grid').isVisible())
+    assert(await page.locator('.room-views__action').first().isHidden())
+    assert(await page.locator('.room-views__grid .listing-image-caption').first().isVisible())
+  }
   await page.emulateMedia({ media: 'screen' })
   assert(await viewer.isVisible())
 }

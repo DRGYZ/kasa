@@ -509,7 +509,7 @@
       &__list { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
       &__list article { border: 1px solid #999; }
       &__scroll { overflow: visible; }
-      table { table-layout: fixed; font-size: 10pt; }
+      table { table-layout: fixed; font-size: 10pt; line-height: 1.25; }
       tr { break-inside: avoid; }
       th, td { min-width: 0; padding: 4pt; text-align: center; overflow-wrap: anywhere; }
       th:first-child { width: 34%; text-align: left; }
